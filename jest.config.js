@@ -1,7 +1,7 @@
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'ts-jest',
-  testEnvironment: 'jsdom',
+  testEnvironment: 'node',
   // jsdom defaults to customExportConditions: ['browser'], which selects
   // uuid's ESM browser build (dist/esm-browser/index.js) under pnpm.
   // ts-jest only transforms *.tsx?, not raw .js ESM — so the load fails
