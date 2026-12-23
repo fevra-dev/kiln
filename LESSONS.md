@@ -1,0 +1,106 @@
+# Lessons
+
+Newest first. Words marked with * are in the glossary at the bottom.
+
+## 2026-12-23 — The pre-launch review
+
+### 1. Invented test data hid a feature that never worked
+
+**What happened.** Compressed NFT* burns had tests, and the tests passed. Against real NFTs, 0 of 4 worked. We had
+written the sample data ourselves and assumed Solana's hashes arrive in hex. They arrive in base58*. The code and the
+sample data shared the same wrong guess, so they agreed with each other.
+
+**Why it was dangerous.** It looked finished. The first person to learn otherwise would have been a user.
+
+**What we do now.** Test data is recorded from mainnet by a script, and `pnpm simulate:burns` tries real burns without
+signing. When you write both the code and the sample, the test only proves that you agree with yourself.
+
+### 2. A memo is not proof
+
+**What happened.** The verify page looked for a teleburn memo that mentioned the NFT. Anyone can send a transaction
+that mentions somebody else's NFT and add any memo to it.
+
+**Why it was dangerous.** A stranger could make a living NFT look teleburned, or point a burned one at the wrong
+inscription. The proof is the whole product.
+
+**What we do now.** One successful transaction must both burn that exact NFT and carry the memo. If we could not read
+the full history, the page says it could not tell.
+
+### 3. A quiet backup plan hid a dead key
+
+**What happened.** When the main Solana connection failed, the code switched to a public one. The public one could not
+answer the question we needed, so every burn failed with a vague error. The real cause, a dead API key, was never shown.
+
+**Why it was dangerous.** The live site was broken for every NFT and nothing said so.
+
+**What we do now.** There is one connection. If it fails, the site says it cannot reach Solana and the log says why.
+
+### 4. `NEXT_PUBLIC_` means public
+
+**What happened.** The API key was in a variable starting with `NEXT_PUBLIC_`. Next.js copies those into the JavaScript
+sent to every visitor, and the key was in 7 files on the live site.
+
+**Why it was dangerous.** Anyone could copy the key and spend our quota.
+
+**What we do now.** The key stays on the server, and the browser asks our server for three specific things. A key that
+has been published must be replaced. Removing it from the page is not enough.
+
+### 5. Check the transaction where it gets signed
+
+**What happened.** The browser asked the server for a transaction and passed it straight to the wallet.
+
+**Why it was dangerous.** If the server were ever compromised, it could hand users a transaction that takes something
+else. The preview would not help, because the same server produced it.
+
+**What we do now.** The browser reads the transaction itself and refuses anything except the burn the user chose.
+
+### 6. Tests that nobody runs go bad
+
+**What happened.** 48 of 269 tests were failing. CI* ran the security checks but never the tests. CI also skipped any
+pull request aimed at a branch other than `main`, and that looked the same as passing.
+
+**Why it was dangerous.** A green tick meant less than we thought.
+
+**What we do now.** Type-check and tests run inside the check that `main` requires.
+
+### 7. Accepted risks expire, and then everything stops
+
+**What happened.** Our list of accepted security warnings had end dates, and they passed in October. From then on every
+pull request would fail, whatever it changed. Most of the warnings came from packages we never use, which had been
+installed automatically as optional partners of other packages.
+
+**What we do now.** We removed those packages and reviewed the list again. Look at the dates before a release.
+
+### 8. A button that moves eats the click
+
+**What happened.** Clicking Continue made the inscription field lose focus. That made a new line appear, which pushed
+the button down before the click finished. The first click did nothing.
+
+**What we do now.** The line appears as soon as the ID is valid. Only a test in a real browser could find this.
+
+### 9. An error can restart the thing that failed
+
+**What happened.** The preview ran whenever there was no result yet. After an error there was still no result, so it
+ran again, forever.
+
+**Why it was dangerous.** One failed preview could use up the rate limit and our Solana quota.
+
+**What we do now.** An error counts as an answer. The user chooses when to retry.
+
+### 10. A security fix can break something small
+
+**What happened.** The new content security policy* blocked the site's own burn sounds. Tests, types and the build all
+passed. The browser console showed it only when a burn completed.
+
+**What we do now.** After changing the policy, walk through the whole flow in a browser and read the console.
+
+## Glossary
+
+- **Base58** — A way of writing bytes as text that avoids lookalike characters. Solana addresses use it.
+- **CI** — The checks GitHub runs automatically on every pull request.
+- **Compressed NFT (cNFT)** — An NFT stored as one entry in a large shared tree instead of in its own account.
+- **Content security policy** — A list the site sends to the browser of the places it may load things from.
+- **Memo** — A short text attached to a Solana transaction. Anyone can write one.
+- **pNFT** — A programmable NFT. Its token account is locked, so it needs a special burn instruction.
+- **RPC** — The service a site uses to read from and send to Solana. Ours is Helius.
+- **Simulation** — Asking Solana what a transaction would do, without sending it.

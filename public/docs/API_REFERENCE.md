@@ -1,313 +1,94 @@
 # API Reference
 
-Complete API documentation for the KILN Teleburn Protocol v1.0.
+HTTP endpoints served by [kiln.hot](https://kiln.hot), and the memo helpers in this repository.
 
-## 🔧 Core Functions
+The endpoints exist for the Kiln site. They refuse requests sent from another site's page and are
+rate limited per IP address. To build teleburns into your own product, use the
+[Integration Guide](/docs/INTEGRATION_GUIDE.md) and your own Solana RPC.
 
-### `buildTeleburnMemo(inscriptionId: string): string`
+## Endpoints
 
-Builds a teleburn memo string in v1.0 format.
+All endpoints are `POST` with a JSON body, except the inscription lookup. Failures return
+`{ "error": string, "errorCode"?: string }`.
 
-**Parameters:**
-- `inscriptionId` (string): Bitcoin inscription ID in format `<txid>i<index>`
+| Endpoint | Per minute | What it does |
+|---|---|---|
+| `/api/tx/simulate` | 10 | Builds, decodes and simulates a burn. Nothing is signed or sent. |
+| `/api/tx/burn-memo` | 10 | Builds the unsigned burn and memo transaction. |
+| `/api/verify` | 10 | Reports whether an NFT was teleburned, and the transaction that proves it. |
+| `/api/history` | 10 | Lists a wallet's teleburns. |
+| `/api/rpc` | 90 | Passes `getBalance`, `getSignatureStatuses` and `sendTransaction` to Solana. |
+| `GET /api/inscription/preflight?id=` | 30 | Looks up a Bitcoin inscription. |
 
-**Returns:**
-- `string`: Memo string in format `teleburn:<inscription_id>`
+### `/api/tx/simulate` and `/api/tx/burn-memo`
 
-**Example:**
-```typescript
-import { buildTeleburnMemo } from '@/lib/teleburn';
+Both take the same body. `mint` is the mint address, or the asset ID of a compressed NFT.
 
-const memo = buildTeleburnMemo('6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799i0');
-console.log(memo); // "teleburn:6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799i0"
-```
-
-### `parseTeleburnMemo(memo: string): string`
-
-Parses a teleburn memo and extracts the inscription ID.
-
-**Parameters:**
-- `memo` (string): Memo string starting with `teleburn:`
-
-**Returns:**
-- `string`: Extracted inscription ID
-
-**Example:**
-```typescript
-import { parseTeleburnMemo } from '@/lib/teleburn';
-
-const inscriptionId = parseTeleburnMemo('teleburn:abc123...i0');
-console.log(inscriptionId); // "abc123...i0"
-```
-
-### `parseAnyTeleburnMemo(memo: string): MemoParseResult`
-
-Parses any supported memo format (v1.0 or legacy).
-
-**Parameters:**
-- `memo` (string): Memo string (v1.0 format or legacy JSON)
-
-**Returns:**
-```typescript
-interface MemoParseResult {
-  inscriptionId: string;
-  format: 'v1' | 'legacy-prefix' | 'legacy-json';
+```json
+{
+  "mint": "98HS6b3LySdiyGmiq3LsJTsVndTd68wH7KGpi3ScQFg",
+  "owner": "<wallet that holds the NFT>",
+  "inscriptionId": "6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799i0"
 }
 ```
 
-**Example:**
-```typescript
-import { parseAnyTeleburnMemo } from '@/lib/teleburn';
+`/api/tx/burn-memo` returns:
 
-const result = parseAnyTeleburnMemo('teleburn:abc123...i0');
-console.log(result.inscriptionId); // "abc123...i0"
-console.log(result.format); // "v1"
+```json
+{ "transaction": "<base64 unsigned VersionedTransaction>", "nftKind": "pnft", "nftName": "Mad Lads #8825" }
 ```
 
-### `isTeleburnMemo(memo: string): boolean`
+`/api/tx/simulate` returns `{ "report": … }` with the decoded `instructions`, `feeLamports`,
+`unitsConsumed`, `logs`, and `error`. `error` is `null` when the simulated burn succeeded.
 
-Checks if a string is a valid teleburn memo.
+### `/api/verify`
 
-**Parameters:**
-- `memo` (string): String to check
-
-**Returns:**
-- `boolean`: True if valid teleburn memo
-
-**Example:**
-```typescript
-import { isTeleburnMemo } from '@/lib/teleburn';
-
-const isValid = isTeleburnMemo('teleburn:abc123...i0');
-console.log(isValid); // true
+```json
+{ "mint": "98HS6b3LySdiyGmiq3LsJTsVndTd68wH7KGpi3ScQFg" }
 ```
 
-### `isValidInscriptionId(inscriptionId: string): boolean`
+Returns `mint`, `compressed`, `teleburn` (the proof, or `null`) and `status`:
 
-Validates an inscription ID format.
+| Status | Meaning |
+|---|---|
+| `teleburned` | A transaction burned this NFT and carried a teleburn memo. |
+| `burned` | The NFT is gone, and no teleburn was found. |
+| `active` | The NFT still exists. |
+| `inconclusive` | The full history could not be read, so Kiln will not guess. |
 
-**Parameters:**
-- `inscriptionId` (string): Inscription ID to validate
+A memo alone never counts. Anyone can write a memo that mentions someone else's NFT.
 
-**Returns:**
-- `boolean`: True if format is valid
+### Error codes
 
-**Example:**
-```typescript
-import { isValidInscriptionId } from '@/lib/teleburn';
+| Code | HTTP | Meaning |
+|---|---|---|
+| `NOT_AN_NFT` | 400 | The address is a fungible token. |
+| `NOT_YET_IMPLEMENTED` | 400 | Kiln recognizes this standard and cannot burn it yet. |
+| `UNSUPPORTED_STANDARD` | 400 | Kiln does not recognize this asset. |
+| `CNFT_TOO_DEEP` | 400 | The Merkle proof does not fit in one transaction. |
+| `NOT_OWNER` | 403 | The wallet does not hold the NFT. |
+| `ASSET_NOT_FOUND` | 404 | No NFT at that address. |
+| `ALREADY_BURNED` | 409 | The NFT was already burned. |
+| `CNFT_DELEGATED` | 409 | The compressed NFT is delegated, usually because it is listed. |
+| `RATE_LIMITED` | 429 | Wait for the number of seconds in `Retry-After`. |
+| `MALFORMED_DAS_RESPONSE` | 502 | Solana returned incomplete data. |
+| `RPC_UNAVAILABLE`, `EMERGENCY_SHUTDOWN` | 503 | Try again later. |
 
-const valid = isValidInscriptionId('6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799i0');
-console.log(valid); // true
-```
+## Memo helpers
 
-### `parseInscriptionId(inscriptionId: string): ParsedInscriptionId`
+Exported from `src/lib/teleburn.ts`.
 
-Parses an inscription ID into its components.
+| Function | Returns |
+|---|---|
+| `buildTeleburnMemo(inscriptionId)` | `teleburn:<inscription_id>`. Throws on an invalid ID. |
+| `parseTeleburnMemo(memo)` | The inscription ID from a v1.0 memo. Throws if it is not one. |
+| `parseAnyTeleburnMemo(memo)` | `{ inscriptionId, format }`, where `format` is `v1`, `legacy-prefix` or `legacy-json`. |
+| `isTeleburnMemo(memo)` | Whether the text is a teleburn memo. |
+| `isValidInscriptionId(id)` | Whether the ID is 64 lowercase hex characters, `i`, and an index. |
+| `parseInscriptionId(id)` | `{ txid, index }`. |
 
-**Returns:**
-```typescript
-interface ParsedInscriptionId {
-  txid: string;      // Transaction ID (64 hex characters)
-  index: number;     // Inscription index
-}
-```
+## Related
 
-**Example:**
-```typescript
-import { parseInscriptionId } from '@/lib/teleburn';
-
-const parsed = parseInscriptionId('6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799i0');
-console.log(parsed.txid);  // "6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799"
-console.log(parsed.index); // 0
-```
-
-## 🏗️ Transaction Builder
-
-### `TransactionBuilder`
-
-Main class for building teleburn transactions.
-
-**Constructor:**
-```typescript
-new TransactionBuilder(rpcUrl: string)
-```
-
-**Methods:**
-
-#### `buildSealTransaction(params: SealTransactionParams): Promise<BuiltTransaction>`
-
-Builds a seal transaction to record inscription proof on-chain.
-
-**Parameters:**
-```typescript
-interface SealTransactionParams {
-  payer: PublicKey;           // Transaction payer
-  mint: PublicKey;           // NFT mint address
-  inscriptionId: string;     // Bitcoin inscription ID
-  authority?: PublicKey[];   // Optional multi-sig authorities
-  rpcUrl?: string;           // Optional RPC URL
-  priorityFee?: PriorityFeeConfig; // Optional priority fee
-}
-```
-
-**Returns:**
-```typescript
-interface BuiltTransaction {
-  transaction: Transaction;
-  description: string;
-  estimatedFee: number; // in lamports
-}
-```
-
-#### `buildRetireTransaction(params: RetireTransactionParams): Promise<BuiltTransaction>`
-
-Builds a retire transaction to burn the NFT.
-
-**Parameters:**
-```typescript
-interface RetireTransactionParams {
-  payer: PublicKey;           // Transaction payer
-  owner: PublicKey;           // NFT owner
-  mint: PublicKey;           // NFT mint address
-  inscriptionId: string;     // Bitcoin inscription ID
-  method: TeleburnMethod;    // 'teleburn-burn' | 'teleburn-incinerate' | 'teleburn-derived' (legacy support)
-  amount?: bigint;           // Amount to retire (default: 1 for NFTs)
-  rpcUrl?: string;           // Optional RPC URL
-  priorityFee?: PriorityFeeConfig; // Optional priority fee
-}
-```
-
-**Example:**
-```typescript
-import { TransactionBuilder } from '@/lib/transaction-builder';
-
-const builder = new TransactionBuilder('https://api.mainnet-beta.solana.com');
-
-const result = await builder.buildRetireTransaction({
-  payer: wallet.publicKey,
-  owner: wallet.publicKey,
-  mint: nftMint,
-  inscriptionId: 'abc123...i0',
-  method: 'teleburn-burn'
-});
-
-// Sign and send
-const signed = await wallet.signTransaction(result.transaction);
-await connection.sendRawTransaction(signed.serialize());
-```
-
-## 📝 Memo Format
-
-### v1.0 Format
-
-The v1.0 protocol uses a simple string format:
-
-```
-teleburn:<inscription_id>
-```
-
-**Example:**
-```
-teleburn:6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799i0
-```
-
-**Size:** ~78 bytes
-
-### Legacy Format Support
-
-The parser also supports legacy formats for backwards compatibility:
-- `kiln:<inscription_id>` (legacy prefix)
-- JSON format with `standard: "Kiln"` (v0.1.x)
-
-## 🔍 Verification
-
-### `verifyMemo(memo: string): TeleburnVerification`
-
-Verifies a memo and extracts teleburn data.
-
-**Returns:**
-```typescript
-interface TeleburnVerification {
-  valid: boolean;
-  inscriptionId: string | null;
-  format: 'v1' | 'legacy-prefix' | 'legacy-json' | null;
-  error: string | null;
-}
-```
-
-**Example:**
-```typescript
-import { verifyMemo } from '@/lib/teleburn';
-
-const verification = verifyMemo('teleburn:abc123...i0');
-if (verification.valid) {
-  console.log('Inscription ID:', verification.inscriptionId);
-  console.log('Format:', verification.format);
-}
-```
-
-## 🛠️ Utility Functions
-
-### `createMemoInstruction(memo: string): TransactionInstruction`
-
-Creates an SPL Memo instruction with the memo string.
-
-**Parameters:**
-- `memo` (string): Memo string to include
-
-**Returns:**
-- `TransactionInstruction`: Memo instruction ready to add to transaction
-
-**Example:**
-```typescript
-import { createMemoInstruction, buildTeleburnMemo } from '@/lib/teleburn';
-
-const memo = buildTeleburnMemo('abc123...i0');
-const instruction = createMemoInstruction(memo);
-transaction.add(instruction);
-```
-
-## 🔐 Security Notes
-
-- Memo format is minimal (~78 bytes vs ~250+ bytes for JSON)
-- No derived addresses needed (Solana burns destroy tokens directly)
-- Simple string format is easy to parse and index
-- Legacy format support ensures backwards compatibility
-
-## 🎯 NFT Compatibility
-
-### Supported NFT Types
-
-- **✅ SPL Token NFTs**: Standard Solana NFTs work perfectly
-- **✅ Token-2022 pNFTs**: Programmable NFTs supported with SPL Token compatibility
-- **✅ Frozen pNFTs**: Can be burned using SPL Token program
-- **✅ All Solana NFTs**: Compatible with existing burn tools and wallets
-
-### Token Program Detection
-
-The `TransactionBuilder` automatically detects the token program:
-
-```typescript
-// Automatically detects Token-2022 but uses SPL Token for compatibility
-const tokenProgram = await getTokenProgramId(connection, mint);
-// Returns TOKEN_PROGRAM_ID for maximum compatibility
-```
-
-### Error Handling
-
-Common error scenarios and solutions:
-
-- **"Invalid inscription ID"**: Check format is `<64-hex-chars>i<number>`
-- **"Insufficient SOL"**: Ensure wallet has at least 0.00001 SOL for fees
-- **"Token account not found"**: Refresh wallet connection or check NFT ownership
-- **"Account is frozen"**: Use SPL Token program instead of Token-2022
-
-## 📚 Examples
-
-See the [Integration Guide](/docs/INTEGRATION_GUIDE.md) for complete examples and use cases.
-
-## 🔗 Related Documentation
-
-- [Teleburn Protocol Specification](/docs/TELEBURN_SPEC_v1.0.md)
-- [User Guide](/docs/USER_GUIDE.md)
+- [Protocol Specification](/docs/TELEBURN_SPEC_v1.0.md)
 - [Integration Guide](/docs/INTEGRATION_GUIDE.md)
+- [User Guide](/docs/USER_GUIDE.md)

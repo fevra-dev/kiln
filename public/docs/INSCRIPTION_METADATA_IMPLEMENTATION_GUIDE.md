@@ -454,7 +454,7 @@ const generateInscriptionMetadata = async (
   try {
     // Fetch NFT metadata from Solana
     const connection = new Connection(
-      process.env['NEXT_PUBLIC_SOLANA_RPC'] || 'https://api.mainnet-beta.solana.com',
+      serverRpcUrl(), // src/lib/server-rpc.ts: run this in an API route, never in the browser
       'confirmed'
     );
     
