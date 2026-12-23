@@ -98,11 +98,17 @@ All standards produce the **same** `teleburn:` memo and are verified identically
 | Programmable NFT (pNFT) | ✅ Supported | Metaplex Token Metadata `burnV1` |
 | NFT with a Metaplex or LibrePlex Inscription | ✅ Supported | Token Metadata `burnV1`. The inscription data stays on Solana, and you confirm that first |
 | Compressed NFT (Bubblegum V1) | ✅ Supported | Bubblegum `burn` + Merkle proof (owner-only) |
+| Metaplex Core | ✅ Supported | Core `BurnV1` (owner-only, see below) |
 | Compressed NFT (Bubblegum V2) | 🔜 Planned | — |
-| Metaplex Core | 🔜 Planned | — |
 | Print editions | 🔜 Planned | — |
 
 Kiln refuses the planned types with a clear message before anything is signed.
+
+It also refuses a Metaplex Core asset that:
+
+- is frozen, unless its owner holds the permanent burn right
+- may need another program's approval to burn
+- still has SOL, tokens or NFTs in the asset's own wallet, because the burn would lock them away forever
 
 ## 🏗 Project Structure
 

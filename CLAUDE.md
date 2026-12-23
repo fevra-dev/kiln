@@ -33,12 +33,18 @@ Both tx routes call `buildBurnMemoTransaction` (`src/lib/local-burn/build-burn-m
 |---|---|---|
 | `regular`, `pnft` | ✅ | Token Metadata `burnV1` |
 | `cnft` (Bubblegum V1) | ✅ | Bubblegum `burn` + fresh DAS proof, canopy sliced off, ≤ 1232 B, owner only |
-| `cnft-v2`, `print-edition`, `core` | ⛔ `NotYetImplementedError` | each needs a spec |
+| `core` | ✅ | Core `BurnV1`, built by hand in `core-burn.ts`; owner only |
+| `cnft-v2`, `print-edition` | ⛔ `NotYetImplementedError` | each needs a spec |
 | `unknown` | ⛔ `UnsupportedStandardError` | — |
 
 **Solana inscriptions** (Metaplex, LibrePlex) are not a kind. A `regular` or `pnft` may carry them, and it burns the
 normal way. The holder cannot close them, so they stay on chain: `solana-inscriptions.ts` finds them, and Step 3
 will not continue until the user accepts that. It says "locked" only when the account proves nobody has authority.
+
+**Metaplex Core** has no mint and no token account. A burned asset leaves one zero byte on chain, and Metaplex's fee
+collection later hands that byte to the System Program, so `/verify` accepts both owners. Every asset also owns a
+wallet (PDA of `mpl-core-execute` + asset), so `core-burn.ts` refuses while anything is in it. A plugin on the asset
+overrides the same plugin on its collection, and DAS's `ownership.frozen` misses permanent and collection freezes.
 
 Refusals are `BurnRefusedError` subclasses (`local-burn/errors.ts`). Their messages are shown to users as written.
 

@@ -1,0 +1,17 @@
+{
+  "context": {
+    "apiVersion": "4.5.1",
+    "slot": 485138802
+  },
+  "value": {
+    "data": [
+      "BVR7EQMqUIKQdjv8Wpuq3ABV+of7B0+2PKPBrpPDaubLCQAAAFBoeWdpdGFsc1QAAABodHRwczovL2Nyb3NzbWludC5teWZpbGViYXNlLmNvbS9pcGZzL1FtZjZoOGVVelhVNk40UUV0VFo3azE4dmZZUW0yTUNpRXdYRHdFWG1reEpXZ2h9WQYAC68FAAObAAAAAAAAAAUABwgEAwAAAAUClwAAAAAAAAAHApkAAAAAAAAACAKaAAAAAAAAAAAAAAA=",
+      "base64"
+    ],
+    "executable": false,
+    "lamports": 2241120,
+    "owner": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d",
+    "rentEpoch": 18446744073709552000,
+    "space": 194
+  }
+}

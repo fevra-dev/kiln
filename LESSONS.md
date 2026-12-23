@@ -2,6 +2,26 @@
 
 Newest first. Words marked with * are in the glossary at the bottom.
 
+## 2026-12-23 — Metaplex Core
+
+### 14. Check what happens to the evidence afterwards, not only right after the burn
+
+**What happened.** A burned Core NFT leaves one byte on chain, and `/verify` looked for it. Our tests used a real burned
+NFT and passed. A reviewer read more of the program and found that Metaplex later collects its fees from burned NFTs,
+which changes who owns that byte. `/verify` would then have said "not found" for a real teleburn. On the day we checked,
+Metaplex had done this to 46 burned NFTs that morning.
+
+**What we do now.** Before relying on something left on chain, look for every instruction that can change it later.
+
+### 13. When your rule and the real program disagree, find out why
+
+**What happened.** Kiln refused one NFT as frozen, but the same burn had worked in an earlier simulation. The NFT was
+frozen forever by its creator, and its owner held a special right to burn it anyway. Our rule did not know that right
+existed. It was tempting to call it an odd case and move on.
+
+**What we do now.** Compare every refusal with a raw simulation of the same burn. A wrong refusal is safe, but it is
+still wrong, and it tells the user something untrue.
+
 ## 2026-12-23 — Inscribed NFTs
 
 ### 12. Find out what is possible before designing it

@@ -22,7 +22,7 @@ All endpoints are `POST` with a JSON body, except the inscription lookup. Failur
 
 ### `/api/tx/simulate` and `/api/tx/burn-memo`
 
-Both take the same body. `mint` is the mint address, or the asset ID of a compressed NFT.
+Both take the same body. `mint` is the mint address, or the asset ID of a compressed or Metaplex Core NFT.
 
 ```json
 {
@@ -65,13 +65,16 @@ A memo alone never counts. Anyone can write a memo that mentions someone else's 
 
 | Code | HTTP | Meaning |
 |---|---|---|
-| `NOT_AN_NFT` | 400 | The address is a fungible token. |
+| `NOT_AN_NFT` | 400 | The address is a fungible token or a Metaplex Core collection. |
 | `NOT_YET_IMPLEMENTED` | 400 | Kiln recognizes this standard and cannot burn it yet. |
 | `UNSUPPORTED_STANDARD` | 400 | Kiln does not recognize this asset. |
 | `CNFT_TOO_DEEP` | 400 | The Merkle proof does not fit in one transaction. |
 | `NOT_OWNER` | 403 | The wallet does not hold the NFT. |
 | `ASSET_NOT_FOUND` | 404 | No NFT at that address. |
 | `ALREADY_BURNED` | 409 | The NFT was already burned. |
+| `ASSET_FROZEN` | 409 | The Metaplex Core NFT is frozen. |
+| `ASSET_WALLET_NOT_EMPTY` | 409 | The Core NFT's own wallet still holds something. The message names the wallet. |
+| `BURN_NEEDS_APPROVAL` | 400 | Another program may have to approve the burn, which Kiln doesn't support. |
 | `CNFT_DELEGATED` | 409 | The compressed NFT is delegated, usually because it is listed. |
 | `RATE_LIMITED` | 429 | Wait for the number of seconds in `Retry-After`. |
 | `MALFORMED_DAS_RESPONSE` | 502 | Solana returned incomplete data. |

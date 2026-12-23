@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Records real mainnet responses into tests/fixtures/mainnet/. Read-only.
 // Usage: node scripts/record-fixtures.mjs [name…]   (all of them if no name is given)
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { PublicKey } from '@solana/web3.js';
 
 const RPC = process.env.FIXTURE_RPC_URL ?? 'https://api.mainnet-beta.solana.com';
@@ -13,11 +13,20 @@ const ASSETS = {
   pnft: '98HS6b3LySdiyGmiq3LsJTsVndTd68wH7KGpi3ScQFg',
   regular: 'RY7LfpDp5Q3sLRP4W7NWAq5aM3ApnheXt2sDQ7oYV5h',
   'print-edition': 'NLpiVTL4P9rpf3Z1acPGsfZP5VXU9JL24fh6oRWWYjy',
-  core: '2HF5KcaZUdVoUwn4fYyCFGSXDzeAudjrAd6eauQvafUy',
+  core: 'D3rzCi6bCxJuBFpYmYeZ2QDn1mpDnLDSHpzRdCTrZRxd',
+  'core-frozen': '2HF5KcaZUdVoUwn4fYyCFGSXDzeAudjrAd6eauQvafUy',
+  'core-collection': 'phygZDQZJZVHvJGYPGoKPYUtXw7mstSYtTtcuh8LJcC',
+  'core-soulbound': 'GdK1g89CDCo7jK44JJTSF1wDWxjA8knfZfSMaW29CWhb',
+  'core-soulbound-collection': '9BSPDYdLa3qAUEwinRZ2R1psekpP31RqPAScL3n2JVgN',
+  'core-burned': 'Fmgu8ixtz1PijtCE2oDWLawVi8YSD8rDRgaVYPtGNBas',
+  'core-collected': 'GGcYSMCjRg9BFSYFtziVoHewayA2PqcyngF3EPDKj99Q',
   fungible: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
   'cnft-burned': 'JEKN8CVP7xLgggqTM6ghiPDutc6EeWcThmDtEPbogaX6',
   'pnft-burned': 'JEKNNk32A6Vg6wG4q9b3mN5J6W5d9QiXGRYcS1JLTQjN',
 };
+
+const CORE_BURN =
+  '638BwsFke6cVr1Ge7Qi69kK9RsLyQ82VbqQYGTACEGuP3AscP6Xw7RxGPxdJQVXnXDrkjwhXdZCp6GESP9tiyowi';
 
 const INSCRIBED = {
   'inscribed-metaplex': 'JEGrd3hGwAj9tLUjTERphJcRWBYeEvX3Gz4nBzSExib4',
@@ -56,6 +65,13 @@ const getTx = (signature) =>
 for (const [name, id] of Object.entries(ASSETS)) {
   if (wanted(name)) save(`asset-${name}`, await rpc('getAsset', { id }));
 }
+
+for (const name of ['core', 'core-burned', 'core-collected', 'core-collection']) {
+  if (!wanted(`account-${name}`)) continue;
+  const { id } = JSON.parse(readFileSync(new URL(`asset-${name}.json`, OUT), 'utf8'));
+  save(`account-${name}`, await rpc('getAccountInfo', [id, { encoding: 'jsonParsed' }]));
+}
+if (wanted('tx-core-burn')) save('tx-core-burn', await getTx(CORE_BURN));
 
 const pda = (program, ...seeds) =>
   PublicKey.findProgramAddressSync(

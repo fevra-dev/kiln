@@ -64,9 +64,16 @@ async function classify(asset: DasAsset, rpcUrl: string): Promise<NftKind> {
     case 'V1_PRINT':
     case 'V2_NFT':
       return classifyTokenMetadataNft(new PublicKey(asset.id), iface, rpcUrl);
-    case 'MplCoreAsset':
+    case 'MplCoreAsset': {
+      const collection = asset.grouping?.find((g) => g.group_key === 'collection')?.group_value;
+      return {
+        kind: 'core',
+        assetId: new PublicKey(asset.id),
+        collection: collection ? new PublicKey(collection) : null,
+      };
+    }
     case 'MplCoreCollection':
-      return { kind: 'core', assetId: new PublicKey(asset.id) };
+      throw new NotAnNftError('a Metaplex Core collection');
     case 'FungibleToken':
     case 'FungibleAsset':
       throw new NotAnNftError();

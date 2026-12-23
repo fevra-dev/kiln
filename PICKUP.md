@@ -4,12 +4,13 @@
 
 ## Exact next task
 
-Finish the go-live steps below, then write the spec for Metaplex Core (see "After launch").
+Finish the go-live steps below, then write the spec for print editions (see "After launch").
 
 | Work | Where |
 |---|---|
 | Pre-launch safety, dependencies, docs | on `main` since 2026-12-23 (PR 3 and PR 4, merge d01c1d1) and deployed to kiln.hot |
-| Inscribed NFTs | branch `feat/inscribed-nfts` |
+| Inscribed NFTs | on `main` since 2026-12-23 (PR 5, merge 8c4222f) |
+| Metaplex Core | branch `feat/core-nfts` |
 
 First file to read: `src/lib/local-burn/detect.ts`.
 
@@ -23,7 +24,7 @@ right now". It is safe to add a key now.
 3. Delete `NEXT_PUBLIC_SOLANA_RPC` from Vercel and `.env.local`. **Revoke every older Helius key**,
    not only the one in use today.
 4. Redeploy. Check that `/verify` answers for a known NFT.
-5. Burn one cheap NFT of each supported type: regular, pNFT, and compressed (V1). Look each up on `/verify`.
+5. Burn one cheap NFT of each supported type: regular, pNFT, compressed (V1), inscribed and Metaplex Core. Look each up on `/verify`.
    No real burn has been signed with this code. Everything so far is simulation.
 
 If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. Every API route then answers 503.
@@ -39,6 +40,19 @@ If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. E
 - One independent review of the safety code. It found one launch blocker: a stranger could make `/verify` call an NFT
   in the incinerator "teleburned". That and two smaller findings are fixed, each with a test. The rest are listed below.
 - **Not tested:** a real wallet extension, a phone, Safari, and a real burn.
+
+On `feat/core-nfts`:
+
+- Jest: 149 of 149 passed. 22 deliberate breakages of the Core code: tests caught all 22, one of them only after a
+  test was added.
+- Simulated on mainnet: 5 of 5 burnable Core NFTs succeeded, including a soulbound one. A frozen one, a collection and
+  an already burned one were refused.
+- Browser with a stand-in wallet at 390 px: the burn reached the wallet. The same burn with another NFT swapped in was
+  refused before the wallet was asked. Nothing was sent.
+- `/verify` on real data: "burned" for an asset whose fee Metaplex had collected, "active" for a live one.
+- One independent review: no way found to burn the wrong thing or fake a proof. It found that fee collection made a
+  finished teleburn look like "not found". Fixed.
+- **Not tested on a real asset:** an outside approval program, or a Core wallet that holds something. No example turned up.
 
 On `feat/inscribed-nfts`:
 
@@ -57,6 +71,13 @@ On `feat/inscribed-nfts`:
    compressed NFTs, and it does not say the burn must be of the same NFT.
 
 ## Known limits
+
+- **A stranger can block a Core burn** by sending any token or NFT to the asset's own wallet. Kiln then refuses, and
+  the owner has to move it out with another tool. Nothing is lost. If this happens in practice, consider a notice with
+  a checkbox for tokens and NFTs, and keep the refusal for SOL.
+- The Core wallet check skips empty token accounts (about 0.002 SOL of rent each), hidden Token-2022 confidential
+  balances, and any authority the wallet holds. Those become unreachable after the burn.
+- A Core asset added directly to a Core group fails in simulation with a technical message instead of a plain one.
 
 - **Spam can hide a real teleburn.** For very little SOL, someone can send about 41 memo transactions that name an NFT.
   `/verify` then says "could not tell" instead of "teleburned". It never gives a wrong answer. A fix would be to let
@@ -77,12 +98,13 @@ On `feat/inscribed-nfts`:
 ## After launch
 
 **Decided by the operator on 2026-12-23: Kiln should cover every type of NFT on Solana, including inscribed ones.**
-Today it refuses the types below. Items 2 to 6 each need a spec before code, because a wrong burn cannot be undone.
+Today it refuses the types below. Items 3 to 6 each need a spec before code, because a wrong burn cannot be undone.
 
-1. **NFTs with a Metaplex or LibrePlex Inscription: built** on `feat/inscribed-nfts`. The holder cannot close these
+1. **NFTs with a Metaplex or LibrePlex Inscription: built** (PR 5). The holder cannot close these
    accounts. All 100 SMB Gen2 NFTs sampled have no authority left, so nobody can. The burn is the normal one, plus a
    notice and a checkbox. Real NFTs of both kinds simulated successfully.
-2. **Metaplex Core.**
+2. **Metaplex Core: built** on `feat/core-nfts`, by hand, with no new dependency. Decided by the operator on 2026-12-23:
+   refuse collections, assets that may need another program's approval, and assets whose own wallet is not empty.
 3. **Print editions.**
 4. **Bubblegum V2 compressed NFTs.**
 5. **Token-2022 NFTs, and NFTs held outside the usual token account.** The review expects these to fail in simulation

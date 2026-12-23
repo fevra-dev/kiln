@@ -1,0 +1,184 @@
+{
+  "interface": "MplCoreAsset",
+  "id": "Fmgu8ixtz1PijtCE2oDWLawVi8YSD8rDRgaVYPtGNBas",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "https://arweave.net/5saLnUx5-UKDFiruhNYBuDxPrbSm-J0753mEi0Nw1FU",
+    "files": [
+      {
+        "uri": "https://nft.collectorcrypt.com/front/2026100734C277798",
+        "mime": "image/jpeg"
+      },
+      {
+        "uri": "https://nft.collectorcrypt.com/back/2026100734C277798",
+        "mime": "image/jpeg"
+      }
+    ],
+    "metadata": {
+      "attributes": [
+        {
+          "value": "2026100734C277798",
+          "trait_type": "Collector Crypt ID"
+        },
+        {
+          "value": "265",
+          "trait_type": "Serial Number"
+        },
+        {
+          "value": "Card",
+          "trait_type": "Type"
+        },
+        {
+          "value": "Pokemon",
+          "trait_type": "Category"
+        },
+        {
+          "value": "Valid",
+          "trait_type": "Status"
+        },
+        {
+          "value": "2026",
+          "trait_type": "Year"
+        },
+        {
+          "value": "20",
+          "trait_type": "Insured Value"
+        },
+        {
+          "value": "OmniVault",
+          "trait_type": "Vault"
+        },
+        {
+          "value": "",
+          "trait_type": "Location"
+        },
+        {
+          "value": "ZDQD2B4Z",
+          "trait_type": "Vault ID"
+        },
+        {
+          "value": "155340393",
+          "trait_type": "Grading ID"
+        },
+        {
+          "value": "PSA",
+          "trait_type": "Grading Company"
+        },
+        {
+          "value": "false",
+          "trait_type": "Autographed"
+        },
+        {
+          "value": "MINT 9",
+          "trait_type": "The Grade"
+        },
+        {
+          "value": "true",
+          "trait_type": "Authenticated"
+        },
+        {
+          "value": "Pokemon Asc EN-Ascended Heroes",
+          "trait_type": "Set"
+        },
+        {
+          "value": "4461101181a8ecba862c0bc77f4f5bbd0e8e0e58",
+          "trait_type": "Gemrate Id"
+        },
+        {
+          "value": "4461101181a8ecba862c0bc77f4f5bbd0e8e0e58",
+          "trait_type": "Gemrate Universal Id"
+        },
+        {
+          "value": "g9",
+          "trait_type": "Gemrate Grade"
+        },
+        {
+          "value": "Mega Froslass EX",
+          "trait_type": "Card Name"
+        },
+        {
+          "value": "2026 Pokemon Asc EN-Ascended Heroes Mega Froslass EX Mega Attack Rare 265",
+          "trait_type": "Description"
+        },
+        {
+          "value": "15299736",
+          "trait_type": "Spec Id"
+        },
+        {
+          "value": "https://www.psacard.com/pop/tcg-cards/2026/pokemon-asc-en-ascended-heroes/329259",
+          "trait_type": "Set Url"
+        },
+        {
+          "value": "Mega Attack Rare",
+          "trait_type": "Parallel"
+        }
+      ],
+      "description": "2026 #265 Mega Froslass EX PSA 9 Asc EN-Ascended Heroes",
+      "name": "2026 #265 Mega Froslass EX PSA 9",
+      "symbol": ""
+    },
+    "links": {
+      "external_url": "https://collectorcrypt.com/assets/solana/Fmgu8ixtz1PijtCE2oDWLawVi8YSD8rDRgaVYPtGNBas",
+      "image": "https://nft.collectorcrypt.com/front/2026100734C277798"
+    }
+  },
+  "authorities": [
+    {
+      "address": "DQPERZ9e86pNJ4mhUnCEP8V75yxZofsipoVrRWT5Wdxd",
+      "scopes": ["full"]
+    }
+  ],
+  "compression": {
+    "eligible": false,
+    "compressed": false,
+    "data_hash": "",
+    "creator_hash": "",
+    "asset_hash": "",
+    "tree": "",
+    "seq": 0,
+    "leaf_id": 0
+  },
+  "grouping": [
+    {
+      "group_key": "collection",
+      "group_value": "CCryptUfeFSZ3Fgc9FLeKrhLVAP67FSqi1GuVoj9CRac"
+    }
+  ],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0,
+    "basis_points": 0,
+    "primary_sale_happened": false,
+    "locked": false
+  },
+  "creators": [],
+  "ownership": {
+    "frozen": false,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "single",
+    "owner": "EVMDhjXdFJsA9GFDP6PXAtPHxvhtD9JUiLTxAhLNTiLw"
+  },
+  "mutable": true,
+  "burnt": true,
+  "plugins": {
+    "permanent_freeze_delegate": {
+      "data": {
+        "frozen": false
+      },
+      "index": 0,
+      "offset": 179,
+      "authority": {
+        "type": "Address",
+        "address": "EZnkm3wLDss1voAv6NioqWDRVW3n9DTevCLeRcUWAMxg"
+      }
+    }
+  },
+  "mpl_core_info": {
+    "plugins_json_version": 1
+  },
+  "external_plugins": [],
+  "is_agent": false,
+  "asset_signer": "5BZupMSCYdaMmYVksWqRTzca9crqRLygpfxA7TJVLyLG"
+}
