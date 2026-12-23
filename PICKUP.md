@@ -4,7 +4,7 @@
 
 ## Exact next task
 
-The operator does the go-live steps below, starting with step 2. Claude's next task: `/scope`
+The Solana key has worked on kiln.hot since 2026-12-23. The operator finishes steps 2, 3 and 5 below. Claude's next task: `/scope`
 semi-fungible tokens (see "After launch", item 6), or a real example of one of the refused types if one turns up.
 
 | Work | Where |
@@ -22,8 +22,9 @@ First file to read: `src/lib/local-burn/detect.ts`.
 
 ## Go-live steps, in this order
 
-The new code is live, but it has no working Solana key yet, so every burn and lookup answers "Kiln can't reach Solana
-right now". It is safe to add a key now.
+Checked on kiln.hot on 2026-12-23 after the new key: `/verify` answers, and a pNFT, a Wen New Standard NFT and a V2
+compressed NFT simulate without error. An Orca position is refused. No Helius address or key is in the browser code.
+Still open: `.env.local` names `NEXT_PUBLIC_SOLANA_RPC`, the old keys must be revoked, and no real burn has been signed.
 
 1. Done on 2026-12-23: both branches merged and deployed.
 2. Create a new Helius key. In Vercel, set it as `SOLANA_RPC_URL`. Put the same value in `.env.local`.
@@ -143,6 +144,8 @@ On `feat/inscribed-nfts`:
   balances, and any authority the wallet holds. Those become unreachable after the burn.
 - A Core asset added directly to a Core group fails in simulation with a technical message instead of a plain one.
 
+- **A living NFT with 1,000 or more transactions reads as "inconclusive"**, not "active" (Mad Lads #8825 on kiln.hot,
+  2026-12-23). `verifyMint` cannot rule out an old retire to the incinerator. Checking who holds the NFT would settle it.
 - **Spam can hide a real teleburn.** For very little SOL, someone can send about 41 memo transactions that name an NFT.
   `/verify` then says "could not tell" instead of "teleburned". It never gives a wrong answer. A fix would be to let
   people paste the burn's transaction signature. The review rated this "should fix"; it does not put an NFT at risk.
