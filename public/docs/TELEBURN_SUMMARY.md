@@ -43,9 +43,9 @@ teleburn:6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799i0
 ## NFT Compatibility
 
 - **✅ Standard NFTs**: SPL Token program NFTs work perfectly
-- **✅ Programmable NFTs (pNFTs)**: Token-2022 NFTs supported with SPL Token compatibility
+- **✅ Programmable NFTs (pNFTs)**: Burned through Metaplex Token Metadata
+- **✅ Token-2022 NFTs**: Wen New Standard only. Others are refused, because many stand for money in a liquidity pool
 - **✅ Frozen pNFTs**: Can be burned using SPL Token program
-- **✅ All Solana NFTs**: Compatible with existing burn tools and wallets
 
 ## Bidirectional Verification
 

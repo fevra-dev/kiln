@@ -6,8 +6,9 @@
 import { isValidLeafSchemaV2Flags } from '@metaplex-foundation/mpl-bubblegum';
 import { PublicKey } from '@solana/web3.js';
 import { publicKeyBytes } from '@metaplex-foundation/umi';
-import { TOKEN_METADATA_PROGRAM } from '../programs';
+import { TOKEN_METADATA_PROGRAM, TOKEN_PROGRAM } from '../programs';
 import { RpcResponseError, rpcCall } from '../server-rpc';
+import { classifyToken2022 } from './token-2022-burn';
 import type { NftKind, DasAsset } from './types';
 import { AssetNotFoundError, MalformedDasResponseError, NotAnNftError } from './errors';
 import {
@@ -57,6 +58,13 @@ async function classify(asset: DasAsset, rpcUrl: string): Promise<NftKind> {
   // DAS labels some fungible tokens "Custom" (USDC is one), so the numbers decide, not the label.
   const { supply = 1, decimals = 0 } = asset.token_info ?? {};
   if (supply > 1 || decimals > 0) throw new NotAnNftError();
+
+  // DAS labels Token-2022 tokens like any other NFT, and sometimes returns no token data for them.
+  const isCore = iface === 'MplCoreAsset' || iface === 'MplCoreCollection';
+  if (!isCore && asset.token_info?.token_program !== TOKEN_PROGRAM.toBase58()) {
+    const token2022 = await classifyToken2022(new PublicKey(asset.id), rpcUrl);
+    if (token2022) return token2022;
+  }
 
   switch (iface) {
     case 'ProgrammableNFT':

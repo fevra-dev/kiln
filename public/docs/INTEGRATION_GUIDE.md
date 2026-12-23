@@ -31,6 +31,7 @@ NFTs, because their token accounts are frozen.
 | Compressed NFT (Bubblegum V1) | Bubblegum `burn` with a fresh Merkle proof | `src/lib/local-burn/cnft-burn.ts` |
 | Compressed NFT (Bubblegum V2) | Bubblegum `burnV2` with a fresh Merkle proof | `src/lib/local-burn/cnft-burn.ts` |
 | Metaplex Core | Core `BurnV1` | `src/lib/local-burn/core-burn.ts` |
+| Token-2022 (Wen New Standard only) | Token-2022 `BurnChecked`, then `CloseAccount` | `src/lib/local-burn/token-2022-burn.ts` |
 | Numbered print | Token Metadata `burnV1`, naming the original | `src/lib/local-burn/print-burn.ts` |
 
 Before asking anyone to sign:

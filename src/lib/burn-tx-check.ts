@@ -10,6 +10,7 @@ import {
   CORE_BURN_DATA,
   MEMO_PROGRAM,
   MPL_CORE_PROGRAM,
+  TOKEN_2022_PROGRAM,
   TOKEN_METADATA_PROGRAM,
   burnedCnft,
   burnedCoreAsset,
@@ -41,6 +42,9 @@ const MAX_COMPUTE_UNIT_PRICE = 1_000_000n;
 const BURN_ONE_TOKEN = [41, 0, 1, 0, 0, 0, 0, 0, 0, 0].join();
 const TOKEN_METADATA_BURN_MINT_ACCOUNT = 4;
 const CORE_BURN_ACCOUNTS = 6;
+/** Token-2022 `BurnChecked`: instruction 15, the amount as a little-endian u64, then no decimals. */
+const BURN_ONE_TOKEN_2022 = [15, 1, 0, 0, 0, 0, 0, 0, 0, 0].join();
+const CLOSE_ACCOUNT = [9].join();
 
 export function checkBurnTransaction(
   tx: VersionedTransaction,
@@ -58,6 +62,7 @@ export function checkBurnTransaction(
 
   let burns = 0;
   let memos = 0;
+  let emptiedAccount: string | undefined;
   const described = message.compiledInstructions.map((ix): DescribedInstruction => {
     const program = keys[ix.programIdIndex];
     const accounts = ix.accountKeyIndexes.map((index) => keys[index] ?? '');
@@ -74,6 +79,27 @@ export function checkBurnTransaction(
         }
         burns++;
         return { programName: 'Metaplex Token Metadata', instructionName: 'Burn NFT' };
+
+      case TOKEN_2022_PROGRAM.toBase58(): {
+        const programName = 'Token-2022';
+        if (data.join() === CLOSE_ACCOUNT) {
+          const allowed = [emptiedAccount, expected.owner, expected.owner];
+          if (accounts.join() !== allowed.join()) refuse('it closes an account it should not');
+          emptiedAccount = undefined;
+          return {
+            programName,
+            instructionName: 'Close the empty token account and return its rent',
+          };
+        }
+        if (data.join() !== BURN_ONE_TOKEN_2022 || accounts.length !== 3) {
+          refuse('it does not burn exactly one token');
+        }
+        if (accounts[1] !== expected.mint) refuse('it burns a different NFT');
+        if (accounts[2] !== expected.owner) refuse('it burns an NFT this wallet does not own');
+        emptiedAccount = accounts[0];
+        burns++;
+        return { programName, instructionName: 'Burn NFT' };
+      }
 
       case BUBBLEGUM_PROGRAM.toBase58():
         if (burnedCnft(data, accounts, [expected.owner]) !== expected.mint) {

@@ -1,0 +1,59 @@
+{
+  "interface": "V1_NFT",
+  "id": "EzqdQyZL2Vys6A12WYW5m3ZHfGPvTbUjuC1Huhoczkn1",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "",
+    "files": [],
+    "metadata": {},
+    "links": {}
+  },
+  "authorities": [],
+  "compression": {
+    "eligible": false,
+    "compressed": false,
+    "data_hash": "",
+    "creator_hash": "",
+    "asset_hash": "",
+    "tree": "",
+    "seq": 0,
+    "leaf_id": 0
+  },
+  "grouping": [],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0,
+    "basis_points": 0,
+    "primary_sale_happened": false,
+    "locked": false
+  },
+  "creators": [],
+  "ownership": {
+    "frozen": false,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "single",
+    "owner": "G76NUSNtyfAspQtJjCzCiuBrpuXHNovf6n6bcZqMgoJ2"
+  },
+  "supply": {
+    "print_max_supply": 0,
+    "print_current_supply": 0,
+    "edition_nonce": null
+  },
+  "mutable": false,
+  "burnt": false,
+  "mint_extensions": {
+    "mint_close_authority": {
+      "close_authority": "Bgxii7ZbuLtTdrCPB3ameChuAUWjnaiwev1ib6CWuadi"
+    }
+  },
+  "token_info": {
+    "supply": 1,
+    "decimals": 0,
+    "token_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "freeze_authority": "Bgxii7ZbuLtTdrCPB3ameChuAUWjnaiwev1ib6CWuadi",
+    "balance": 1,
+    "associated_token_address": "5UsS6w2hkvnUJkY1f7E5tvpwRr2RfupSRoE66tF68kNd"
+  }
+}

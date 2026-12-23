@@ -1,0 +1,123 @@
+{
+  "interface": "V1_NFT",
+  "id": "BtjK95fu66gdjYEbVJKbZkbG8xufYX4fUeLA1FN8NvkH",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "https://storage.googleapis.com/assetdash-elements-collection/meta/929.json",
+    "files": [
+      {
+        "uri": "https://storage.googleapis.com/assetdash-elements-collection/meta/929.png",
+        "mime": "image/png"
+      }
+    ],
+    "metadata": {
+      "attributes": [
+        {
+          "value": "Ocean",
+          "trait_type": "Background"
+        },
+        {
+          "value": "Battle Axe",
+          "trait_type": "Back"
+        },
+        {
+          "value": "Carbon Wick",
+          "trait_type": "Skins"
+        },
+        {
+          "value": "Pink Open Tee",
+          "trait_type": "Clothing"
+        },
+        {
+          "value": "None",
+          "trait_type": "Mouth"
+        },
+        {
+          "value": "Eyes",
+          "trait_type": "Eyes"
+        },
+        {
+          "value": "None",
+          "trait_type": "Hat"
+        }
+      ],
+      "description": "Elements is the first generative PFP collection ever minted on WNS. Provenance and History intertwined with the power of AssetDash.",
+      "name": "Elements #929",
+      "symbol": "ELMNTS"
+    },
+    "links": {
+      "image": "https://storage.googleapis.com/assetdash-elements-collection/meta/929.png"
+    },
+    "category": "image"
+  },
+  "authorities": [],
+  "compression": {
+    "eligible": false,
+    "compressed": false,
+    "data_hash": "",
+    "creator_hash": "",
+    "asset_hash": "",
+    "tree": "",
+    "seq": 0,
+    "leaf_id": 0
+  },
+  "grouping": [],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0,
+    "basis_points": 0,
+    "primary_sale_happened": false,
+    "locked": false
+  },
+  "creators": [],
+  "ownership": {
+    "frozen": false,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "single",
+    "owner": "2fZdvneUT2YVoUbSJG5qL12XReFZFhEj8y9KGbUZxNRV"
+  },
+  "supply": {
+    "print_max_supply": 0,
+    "print_current_supply": 0,
+    "edition_nonce": null
+  },
+  "mutable": true,
+  "burnt": false,
+  "mint_extensions": {
+    "metadata": {
+      "uri": "https://storage.googleapis.com/assetdash-elements-collection/meta/929.json",
+      "mint": "BtjK95fu66gdjYEbVJKbZkbG8xufYX4fUeLA1FN8NvkH",
+      "name": "Elements #929",
+      "symbol": "ELMNTS",
+      "update_authority": "5AdNuK2RfGxKhk7gGQZxN6S4a5LNRUn8Q1ry6fSWg85n",
+      "additional_metadata": [
+        ["royalty_basis_points", "500"],
+        ["5AdNuK2RfGxKhk7gGQZxN6S4a5LNRUn8Q1ry6fSWg85n", "100"]
+      ]
+    },
+    "transfer_hook": {
+      "authority": "5AdNuK2RfGxKhk7gGQZxN6S4a5LNRUn8Q1ry6fSWg85n",
+      "program_id": "wns1gDLt8fgLcGhWi5MqAqgXpwEP1JftKE9eZnXS1HM"
+    },
+    "metadata_pointer": {
+      "metadata_address": "BtjK95fu66gdjYEbVJKbZkbG8xufYX4fUeLA1FN8NvkH"
+    },
+    "group_member_pointer": {
+      "member_address": "HWPMXrrVYKAVKS1o2JJd76zBiPsaHnaASF59Ex2pHCRj"
+    },
+    "mint_close_authority": {
+      "close_authority": "9SUrE3EPBoXVjNywEDHSJKJdxebs8H8sLgEWdueEvnKX"
+    }
+  },
+  "token_info": {
+    "supply": 1,
+    "decimals": 0,
+    "token_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "mint_authority": "9SUrE3EPBoXVjNywEDHSJKJdxebs8H8sLgEWdueEvnKX",
+    "freeze_authority": "9SUrE3EPBoXVjNywEDHSJKJdxebs8H8sLgEWdueEvnKX",
+    "balance": 1,
+    "associated_token_address": "EJK7dZFFCBcA4UrdzhNzg6zhG4HFJsxy4aSZcg7a7VYR"
+  }
+}

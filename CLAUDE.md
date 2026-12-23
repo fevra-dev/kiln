@@ -35,6 +35,7 @@ Both tx routes call `buildBurnMemoTransaction` (`src/lib/local-burn/build-burn-m
 | `cnft` (Bubblegum V1, V2) | ✅ | Bubblegum `burn` or `burnV2` + fresh DAS proof, canopy sliced off, ≤ 1232 B, owner only |
 | `core` | ✅ | Core `BurnV1`, built by hand in `core-burn.ts`; owner only |
 | `print-edition` | ✅ | Token Metadata `burnV1` that also names the original (`print-burn.ts`); programmable prints are refused |
+| `token-2022` (Wen New Standard only) | ✅ | Token-2022 `BurnChecked` + `CloseAccount` (`token-2022-burn.ts`) |
 | `unknown` | ⛔ `UnsupportedStandardError` | — |
 
 **Solana inscriptions** (Metaplex, LibrePlex) are not a kind. A `regular` or `pnft` may carry them, and it burns the
@@ -52,6 +53,10 @@ wallet holds both, the burn frees the print's number, so Step 3 requires a check
 name somebody who may burn its holders' NFTs, and a V1 owner can name a delegate, so `burnedCnft` counts a burn only if
 the leaf owner approved it.
 
+**Token-2022** is an allow-list, and it must stay one. Most Token-2022 "NFTs" are liquidity positions: DAS labels them
+`V1_NFT`, and Solana burns them without complaint. `classifyToken2022` reads the mint account itself and accepts only the
+Wen New Standard's own authorities. Do not use that standard's burn instruction: it deletes the mint, which `/verify` needs.
+
 **Metaplex Core** has no mint and no token account. A burned asset leaves one zero byte on chain, and Metaplex's fee
 collection later hands that byte to the System Program, so `/verify` accepts both owners. Every asset also owns a
 wallet (PDA of `mpl-core-execute` + asset), so `core-burn.ts` refuses while anything is in it. A plugin on the asset
@@ -66,7 +71,7 @@ Refusals are `BurnRefusedError` subclasses (`local-burn/errors.ts`). Their messa
 - Every route calls `guard()` first and `errorResponse()` on failure (`src/lib/api-guard.ts`). Input goes through
   `request-schemas.ts`. Callers never choose an RPC URL.
 - **A memo alone is not proof.** `burn-proof.ts` requires the burn of that exact NFT and the memo in one successful
-  transaction. `verify-teleburn.ts` answers `inconclusive` when it could not read the whole history.
+  transaction, and the holder's signature: a delegate can burn a token somebody else holds. `verify-teleburn.ts` answers `inconclusive` when it could not read the whole history.
 - **Read transactions only through `fetchTransaction`** (`burn-proof.ts`). Solana answers with an error for any
   transaction newer than the version a caller names, and anyone can send one that names an NFT.
 

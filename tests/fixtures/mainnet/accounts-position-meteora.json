@@ -1,0 +1,80 @@
+{
+  "mkxYSRbRabsZGwpiocQ7E6Zgh6RSetwLinU71shcj6g": {
+    "data": {
+      "parsed": {
+        "info": {
+          "decimals": 0,
+          "extensions": [
+            {
+              "extension": "metadataPointer",
+              "state": {
+                "authority": "FSUXyUKbTJ4A5Ccz5M6Uo4J2myc3RsDKTPU9vZwyeXru",
+                "metadataAddress": "mkxYSRbRabsZGwpiocQ7E6Zgh6RSetwLinU71shcj6g"
+              }
+            },
+            {
+              "extension": "mintCloseAuthority",
+              "state": {
+                "closeAuthority": "FSUXyUKbTJ4A5Ccz5M6Uo4J2myc3RsDKTPU9vZwyeXru"
+              }
+            },
+            {
+              "extension": "tokenMetadata",
+              "state": {
+                "additionalMetadata": [],
+                "mint": "mkxYSRbRabsZGwpiocQ7E6Zgh6RSetwLinU71shcj6g",
+                "name": "Meteora Pool: AV3uusRwX13kvqN83FKW89jVTJCpuooWeURPHo29JDXS",
+                "symbol": "MP",
+                "updateAuthority": "FSUXyUKbTJ4A5Ccz5M6Uo4J2myc3RsDKTPU9vZwyeXru",
+                "uri": "https://raw.githubusercontent.com/MeteoraAg/token-metadata/main/meteora_dlmm_pro_position_nft.png"
+              }
+            }
+          ],
+          "freezeAuthority": "AV3uusRwX13kvqN83FKW89jVTJCpuooWeURPHo29JDXS",
+          "isInitialized": true,
+          "mintAuthority": "FSUXyUKbTJ4A5Ccz5M6Uo4J2myc3RsDKTPU9vZwyeXru",
+          "supply": "1"
+        },
+        "type": "mint"
+      },
+      "program": "spl-token-2022",
+      "space": 511
+    },
+    "executable": false,
+    "lamports": 1645425,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "rentEpoch": 18446744073709552000,
+    "space": 511
+  },
+  "3ZA4erNBDwQ9FoiKDqcmvMi6iTLCgNCuWFoHEkTJC9o1": {
+    "data": {
+      "parsed": {
+        "info": {
+          "extensions": [
+            {
+              "extension": "immutableOwner"
+            }
+          ],
+          "isNative": false,
+          "mint": "mkxYSRbRabsZGwpiocQ7E6Zgh6RSetwLinU71shcj6g",
+          "owner": "CBRSiXuPjFTx55VDTTfBK5pp7HjHFMkzgixANzAccGWp",
+          "state": "initialized",
+          "tokenAmount": {
+            "amount": "1",
+            "decimals": 0,
+            "uiAmount": 1,
+            "uiAmountString": "1"
+          }
+        },
+        "type": "account"
+      },
+      "program": "spl-token-2022",
+      "space": 170
+    },
+    "executable": false,
+    "lamports": 767350,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "rentEpoch": 18446744073709552000,
+    "space": 170
+  }
+}
