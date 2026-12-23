@@ -27,6 +27,7 @@ export type NftKind =
       originalEdition: string;
     }
   | { kind: 'core'; assetId: PublicKey; collection: PublicKey | null }
+  | { kind: 'token-2022'; mint: PublicKey }
   | { kind: 'unknown'; daInterface: string; identifier: string };
 
 /** A Core plugin that lives outside the Core program. */
@@ -61,7 +62,7 @@ export interface DasAsset {
     json_uri?: string;
   };
   /** Absent for compressed and Core assets. */
-  token_info?: { supply?: number; decimals?: number };
+  token_info?: { supply?: number; decimals?: number; token_program?: string };
   /** The update authority, for a Core asset. */
   authorities?: Array<{ address: string }>;
   /** Core assets and collections only. */

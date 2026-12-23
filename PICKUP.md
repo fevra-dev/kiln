@@ -4,8 +4,8 @@
 
 ## Exact next task
 
-The operator pushes the two fix branches below, in order, then does the go-live steps. Claude's next task: **build
-Token-2022 support** as decided on 2026-12-23 (see "After launch", item 5).
+The operator pushes the three branches below, in order, then does the go-live steps. Claude's next task: `/scope`
+semi-fungible tokens (see "After launch", item 6), or a real example of one of the refused types if one turns up.
 
 | Work | Where |
 |---|---|
@@ -14,8 +14,9 @@ Token-2022 support** as decided on 2026-12-23 (see "After launch", item 5).
 | Metaplex Core | on `main` since 2026-12-23 (PR 6, merge f4280bd) |
 | Print editions | on `main` since 2026-12-23 (PR 7, merge adf5b12) |
 | Bubblegum V2 compressed NFTs | on `main` since 2026-12-23 (PR 8, merge 24ed5d6) |
-| `/verify` needs the owner's approval for a V1 burn | branch `fix/v1-owner-approval` |
-| Kiln reads version 1 transactions | branch `fix/version-1-transactions`, on top of the one above. Worktree: `../kiln-next` |
+| `/verify` needs the owner's approval for a V1 burn | branch `fix/v1-owner-approval`, PR 9, checks passed |
+| Kiln reads version 1 transactions | branch `fix/version-1-transactions`, on top of the one above |
+| Token-2022 NFTs (Wen New Standard) | branch `feat/token-2022`, on top of both. Worktree: `../kiln-next` |
 
 First file to read: `src/lib/burn-proof.ts`.
 
@@ -30,7 +31,7 @@ right now". It is safe to add a key now.
    not only the one in use today.
 4. Redeploy. Check that `/verify` answers for a known NFT.
 5. Burn one cheap NFT of each supported type: regular, pNFT, compressed (V1 and V2), inscribed,
-   Metaplex Core and a numbered print. Look each up on `/verify`.
+   Metaplex Core, a numbered print and a Wen New Standard one. Look each up on `/verify`.
    No real burn has been signed with this code. Everything so far is simulation.
 
 If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. Every API route then answers 503.
@@ -46,6 +47,15 @@ If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. E
 - One independent review of the safety code. It found one launch blocker: a stranger could make `/verify` call an NFT
   in the incinerator "teleburned". That and two smaller findings are fixed, each with a test. The rest are listed below.
 - **Not tested:** a real wallet extension, a phone, Safari, and a real burn.
+
+On `feat/token-2022` (spec: `docs/superpowers/specs/2026-12-23-token-2022-wns-design.md`):
+
+- Jest: 214 of 214 passed. 15 deliberate breakages of the new rules: tests caught all 15. Production build passed.
+- One independent review: no way found to burn the wrong thing. It found two rules without a test, and that a Wen New
+  Standard collection would have passed as an NFT. All fixed.
+- Simulated on mainnet: 4 of 4 Wen New Standard NFTs succeeded. An Orca and a Meteora position were refused.
+- **Not tested on a real asset:** a frozen (listed or staked) one and a collection, both tested by editing real data. No
+  browser walk was done; the wizard has no new screen for this type.
 
 On `fix/version-1-transactions`:
 
@@ -115,11 +125,12 @@ On `feat/inscribed-nfts`:
 
 ## Known limits
 
-- **`/verify` cannot always tell who approved a burn.** A token delegate of a regular NFT or pNFT, or a Core
-  collection's permanent burn delegate, can burn the NFT with a teleburn memo of their own. `/verify` would call that a
-  teleburn. Compressed NFTs are checked for the owner's approval. Regular NFTs and pNFTs could be: the transaction's token
-  balances name the owner. Core's burn instruction does not, so it would need another source.
-- A compressed NFT owned by a program and also delegated reads as "burned", not "teleburned". Kiln cannot build that burn.
+- **`/verify` cannot tell who approved a Core burn.** A collection's permanent burn delegate can burn the NFT with a
+  teleburn memo of their own, and `/verify` would call that a teleburn. Core's burn instruction does not name the owner,
+  so it would need another source. Every other type is checked for the owner's approval.
+- An NFT held by a program (a vault, for example) reads as "burned", not "teleburned", because a program cannot appear
+  among the signers. The exception is a compressed NFT without a delegate. Kiln cannot build such burns.
+- A Token-2022 NFT burned with the Wen New Standard's own burn instruction reads as "not found": that deletes the mint.
 - A creator who holds their own frozen V2 NFT, and has the collection's burn rights, could burn it on Solana. Kiln refuses.
 
 - **A print whose original was burned, or is of a very old type, cannot be burned** by Solana's own program. Kiln refuses,
@@ -163,15 +174,16 @@ Today it refuses the types below. Items 5 and 6 each need a spec before code, be
    prints until a real one can be simulated. None turned up in 35,000 Token Metadata transactions from four periods.
 4. **Bubblegum V2 compressed NFTs: built** (PR 8), sharing the V1 path. Decided by the operator on
    2026-12-23: refuse frozen and delegated ones, allow soulbound ones.
-5. **Token-2022 NFTs, and NFTs held outside the usual token account: scoped 2026-12-23.** Decided by the operator that day:
+5. **Token-2022 NFTs, and NFTs held outside the usual token account: Wen New Standard built** (`feat/token-2022`). Decided by the operator on 2026-12-23:
    allow only Wen New Standard art and refuse everything else on Token-2022; wait with Metaplex NFTs on Token-2022 and
    unusual token accounts until a real example turns up; count a Token-2022, regular or pNFT burn in `/verify` only if
    the owner signed; close the empty token account in the same transaction.
-   - Kiln refuses Token-2022 NFTs or fails in simulation today [measured on 2 real ones].
    - **Many are money, not art.** Of 31 found in 9 recent blocks, 26 were liquidity positions (24 Meteora, 2 Orca) and 5
      were already closed. DAS labels most of them `V1_NFT`, like art. Solana would burn one without complaint [2 Orca positions simulated].
    - Real art: the "Elements" collection on the Wen New Standard, for example
      `BtjK95fu66gdjYEbVJKbZkbG8xufYX4fUeLA1FN8NvkH`. A plain Token-2022 burn plus memo simulated for 4 of 4.
+   - Older positions on the classic token program cannot be burned by Kiln: Token Metadata's burn needs a master
+     edition, and Raydium's and Orca's programs never create one [read in their source].
    - Token Metadata's `burnV1` also takes Token-2022, and any token account the owner holds [read in its source]. No real
      Metaplex NFT on Token-2022 turned up.
    - 0 of 600 SMB Gen2 and Mad Lads NFTs were wallet-held outside the usual account. No real example yet.

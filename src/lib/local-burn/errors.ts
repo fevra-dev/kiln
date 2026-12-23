@@ -13,6 +13,7 @@ export const ErrorCode = {
   ORIGINAL_NOT_FOUND: 'ORIGINAL_NOT_FOUND',
   ASSET_WALLET_NOT_EMPTY: 'ASSET_WALLET_NOT_EMPTY',
   BURN_NEEDS_APPROVAL: 'BURN_NEEDS_APPROVAL',
+  TOKEN_2022_NOT_ALLOWED: 'TOKEN_2022_NOT_ALLOWED',
   MALFORMED_DAS_RESPONSE: 'MALFORMED_DAS_RESPONSE',
 } as const;
 
@@ -24,7 +25,12 @@ export abstract class BurnRefusedError extends Error {
 
 export class NotAnNftError extends BurnRefusedError {
   readonly code = ErrorCode.NOT_AN_NFT;
-  constructor(actual: 'a fungible token' | 'a Metaplex Core collection' = 'a fungible token') {
+  constructor(
+    actual:
+      | 'a fungible token'
+      | 'a Metaplex Core collection'
+      | 'a Wen New Standard collection' = 'a fungible token',
+  ) {
     super(`That address is ${actual}, not an NFT. Kiln only burns NFTs.`);
   }
 }
@@ -60,7 +66,9 @@ export class AlreadyBurnedError extends BurnRefusedError {
 export class NotOwnerError extends BurnRefusedError {
   readonly code = ErrorCode.NOT_OWNER;
   constructor() {
-    super("The connected wallet doesn't hold this NFT. It may be in another wallet or listed.");
+    super(
+      "The connected wallet doesn't hold this NFT. It may be in another wallet, listed, or in an unusual token account.",
+    );
   }
 }
 
@@ -112,6 +120,16 @@ export class BurnNeedsApprovalError extends BurnRefusedError {
   readonly code = ErrorCode.BURN_NEEDS_APPROVAL;
   constructor() {
     super("This NFT may need another program's approval to burn, which Kiln can't get yet.");
+  }
+}
+
+export class Token2022NotAllowedError extends BurnRefusedError {
+  readonly code = ErrorCode.TOKEN_2022_NOT_ALLOWED;
+  constructor() {
+    super(
+      'Kiln only burns Token-2022 NFTs made with the Wen New Standard. Many others stand for money in a ' +
+        'liquidity pool, and burning one would lose that money.',
+    );
   }
 }
 

@@ -19,6 +19,7 @@ import { buildRegularBurn } from './regular-burn';
 import { buildCnftBurn } from './cnft-burn';
 import { buildCoreBurn } from './core-burn';
 import { buildPrintBurn, findOriginal } from './print-burn';
+import { buildToken2022Burn } from './token-2022-burn';
 import {
   AlreadyBurnedError,
   NotOwnerError,
@@ -88,6 +89,9 @@ export async function buildBurnMemoTransaction(args: BuildBurnMemoArgs): Promise
       break;
     case 'core':
       tb = await buildCoreBurn({ ...common, kindInfo: kind });
+      break;
+    case 'token-2022':
+      tb = await buildToken2022Burn({ ...common, kindInfo: kind });
       break;
     case 'print-edition': {
       if (kind.programmable) throw new NotYetImplementedError();

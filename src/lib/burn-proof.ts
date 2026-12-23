@@ -100,7 +100,12 @@ export function extractTeleburn(tx: RawTransaction): Teleburn | null {
 
   const burned = [
     ...burnedByInstruction,
-    ...burnedMints(tx.meta.preTokenBalances, tx.meta.postTokenBalances, memo.format !== 'v1'),
+    ...burnedMints(
+      tx.meta.preTokenBalances,
+      tx.meta.postTokenBalances,
+      signers,
+      memo.format !== 'v1',
+    ),
   ];
   const [asset, ...otherAssets] = burned;
   if (!asset || otherAssets.length > 0) return null;
@@ -108,10 +113,11 @@ export function extractTeleburn(tx: RawTransaction): Teleburn | null {
   return { ...memo, asset, blockTime: tx.blockTime ?? null, burner: keys[0] ?? '' };
 }
 
-/** Mints whose single token existed before the transaction and nowhere after it. */
+/** Mints whose single token existed before the transaction and nowhere after it, burned by its holder. */
 function burnedMints(
   pre: TokenBalance[] | null | undefined,
   post: TokenBalance[] | null | undefined,
+  signers: string[],
   incineratorCounts: boolean,
 ): string[] {
   const total = (balances: TokenBalance[], mint: string) =>
@@ -124,7 +130,14 @@ function burnedMints(
   const before = held(pre);
   const after = held(post);
   const nftMints = new Set(before.filter((b) => b.uiTokenAmount.decimals === 0).map((b) => b.mint));
-  return [...nftMints].filter((mint) => total(before, mint) === 1n && total(after, mint) === 0n);
+  // A delegate can burn a token that somebody else holds. Only the holder can teleburn.
+  const holderSigned = (mint: string) =>
+    before.some(
+      (b) => b.mint === mint && b.uiTokenAmount.amount === '1' && signers.includes(b.owner ?? ''),
+    );
+  return [...nftMints].filter(
+    (mint) => total(before, mint) === 1n && total(after, mint) === 0n && holderSigned(mint),
+  );
 }
 
 /** Solana refuses to return a transaction newer than the version named here. */

@@ -101,6 +101,8 @@ All standards produce the **same** `teleburn:` memo and are verified identically
 | Compressed NFT (Bubblegum V2) | ✅ Supported | Bubblegum `burnV2` + Merkle proof (owner-only) |
 | Numbered print edition | ✅ Supported | Token Metadata `burnV1`. If you also hold the original, the print's number could be used again, and you confirm that first |
 | Metaplex Core | ✅ Supported | Core `BurnV1` (owner-only, see below) |
+| Token-2022 NFT made with the Wen New Standard | ✅ Supported | Token-2022 `BurnChecked`, then `CloseAccount` (the rent goes back to you) |
+| Any other Token-2022 NFT | ⛔ Refused | Many stand for money in a liquidity pool, and burning one would lose it |
 | Programmable print editions | 🔜 Planned | — |
 
 Kiln refuses the planned types with a clear message before anything is signed.

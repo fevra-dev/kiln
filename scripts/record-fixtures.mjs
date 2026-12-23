@@ -26,6 +26,10 @@ const ASSETS = {
   'cnft-burned': 'JEKN8CVP7xLgggqTM6ghiPDutc6EeWcThmDtEPbogaX6',
   'cnft-v2-burned': 'BRS3akBZDXCZwa7xGaMqCik8VRHpkK8Y6EitWrwqdtPD',
   'cnft-v2-collection': '7skF9ipY3X96BpD8mYNvzE59qBQcuj1rPUk6EGWAj3ms',
+  wns: 'BtjK95fu66gdjYEbVJKbZkbG8xufYX4fUeLA1FN8NvkH',
+  'wns-unindexed': 'BsBhXtJX29QDPypENqkAeY5H9TnWq9XqeKDY2Hu56ogn',
+  'position-orca': 'EzqdQyZL2Vys6A12WYW5m3ZHfGPvTbUjuC1Huhoczkn1',
+  'position-meteora': 'mkxYSRbRabsZGwpiocQ7E6Zgh6RSetwLinU71shcj6g',
   'pnft-burned': 'JEKNNk32A6Vg6wG4q9b3mN5J6W5d9QiXGRYcS1JLTQjN',
 };
 
@@ -39,6 +43,10 @@ const PRINT_BURN =
 /** An ordinary trade in the transaction format Solana added in 2026. */
 const VERSION_1 =
   '5CQo24LVYEv66n7bfg7wB8wcE4iK2jGUbp51hGZt9vNygQwMjBWKFu75rxVZ5rZYYevSQSjVuAjwhL6ZV27YRuTi';
+
+/** Closing a liquidity position, which burns its Token-2022 NFT. */
+const TOKEN_2022_BURN =
+  '2M1DUoQsnH1gMw1n1H1Y6uZrCdtekzn6YWZbTyDqbs1ofLafq2RzEbem7d1TrQoFTLmayUFKci7mQB3rBqhUCJQC';
 
 const INSCRIBED = {
   'inscribed-metaplex': 'JEGrd3hGwAj9tLUjTERphJcRWBYeEvX3Gz4nBzSExib4',
@@ -106,6 +114,18 @@ for (const name of ['print-edition', 'print-reprintable']) {
   const { value } = await rpc('getAccountInfo', [address, { encoding: 'base64' }]);
   save(`accounts-${name}`, { [address]: value });
 }
+const TOKEN_2022 = new PublicKey('TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb');
+const ASSOCIATED_TOKEN = new PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL');
+for (const name of ['wns', 'wns-unindexed', 'position-orca', 'position-meteora']) {
+  if (!wanted(`accounts-${name}`)) continue;
+  const { ownership } = await rpc('getAsset', { id: ASSETS[name] });
+  const holder = new PublicKey(ownership.owner);
+  const account = pda(ASSOCIATED_TOKEN, holder, TOKEN_2022, new PublicKey(ASSETS[name]));
+  const addresses = [ASSETS[name], account.toBase58()];
+  const { value } = await rpc('getMultipleAccounts', [addresses, { encoding: 'jsonParsed' }]);
+  save(`accounts-${name}`, Object.fromEntries(addresses.map((a, i) => [a, value[i]])));
+}
+if (wanted('tx-token-2022-burn')) save('tx-token-2022-burn', await getTx(TOKEN_2022_BURN));
 if (wanted('tx-print-burn')) save('tx-print-burn', await getTx(PRINT_BURN));
 if (wanted('history-print-edition')) {
   const history = await rpc('getSignaturesForAddress', [ASSETS['print-edition'], { limit: 1000 }]);

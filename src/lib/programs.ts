@@ -12,6 +12,25 @@ export const LIBREPLEX_INSCRIPTION_PROGRAM = new PublicKey(
   'inscokhJarcjaEs59QbQ7hYjrKz25LEPRfCbP8EmdUp',
 );
 
+const ASSOCIATED_TOKEN_PROGRAM = new PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL');
+const WNS_PROGRAM = new PublicKey('wns1gDLt8fgLcGhWi5MqAqgXpwEP1JftKE9eZnXS1HM');
+/** The Wen New Standard makes this address the freeze and mint authority of every NFT. */
+export const WNS_MANAGER = PublicKey.findProgramAddressSync(
+  [new TextEncoder().encode('manager')],
+  WNS_PROGRAM,
+)[0];
+
+export function associatedTokenAddress(
+  mint: PublicKey,
+  owner: PublicKey,
+  tokenProgram: PublicKey,
+): PublicKey {
+  return PublicKey.findProgramAddressSync(
+    [owner.toBytes(), tokenProgram.toBytes(), mint.toBytes()],
+    ASSOCIATED_TOKEN_PROGRAM,
+  )[0];
+}
+
 /** First eight bytes of sha256("global:burn") and sha256("global:burn_v2"). */
 const BUBBLEGUM_BURN = [116, 110, 29, 56, 107, 219, 42, 93];
 const BUBBLEGUM_BURN_V2 = [115, 210, 34, 240, 232, 143, 183, 16];
