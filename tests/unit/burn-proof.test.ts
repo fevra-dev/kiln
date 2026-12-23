@@ -1,16 +1,19 @@
+import { SystemProgram } from '@solana/web3.js';
 import bs58 from 'bs58';
 import { extractTeleburn, findTeleburns, type RawTransaction } from '@/lib/burn-proof';
-import { MEMO_PROGRAM } from '@/lib/programs';
+import { MEMO_PROGRAM, MPL_CORE_PROGRAM } from '@/lib/programs';
 import { INCINERATOR } from '@/lib/teleburn';
 import { verifyTeleburn } from '@/lib/verify-teleburn';
 import { INSCRIPTION, RPC_URL, mainnet, mockRpc } from '../helpers';
 
 const PNFT = 'JEKNNk32A6Vg6wG4q9b3mN5J6W5d9QiXGRYcS1JLTQjN';
 const CNFT = 'JEKN8CVP7xLgggqTM6ghiPDutc6EeWcThmDtEPbogaX6';
+const CORE = 'Fmgu8ixtz1PijtCE2oDWLawVi8YSD8rDRgaVYPtGNBas';
 const MEMO = `teleburn:${INSCRIPTION}`;
 
 /** A real burn from mainnet with memo instructions added. */
-function burnWithMemo(fixture: 'tx-pnft-burn' | 'tx-cnft-burn', ...memos: string[]) {
+type BurnFixture = 'tx-pnft-burn' | 'tx-cnft-burn' | 'tx-core-burn';
+function burnWithMemo(fixture: BurnFixture, ...memos: string[]) {
   const tx = mainnet<RawTransaction>(fixture);
   const { message } = tx.transaction;
   const loaded = tx.meta?.loadedAddresses;
@@ -37,6 +40,7 @@ describe('extractTeleburn', () => {
   it.each([
     ['tx-pnft-burn', PNFT],
     ['tx-cnft-burn', CNFT],
+    ['tx-core-burn', CORE],
   ] as const)('accepts a real %s that carries a memo', (fixture, asset) => {
     expect(extractTeleburn(burnWithMemo(fixture, MEMO))).toMatchObject({
       asset,
@@ -53,6 +57,16 @@ describe('extractTeleburn', () => {
   it('rejects a memo whose transaction burned nothing', () => {
     const tx = burnWithMemo('tx-pnft-burn', MEMO);
     meta(tx).postTokenBalances = meta(tx).preTokenBalances;
+    expect(extractTeleburn(tx)).toBeNull();
+  });
+
+  it('does not count a Core transfer as a burn', () => {
+    const tx = burnWithMemo('tx-core-burn', MEMO);
+    const { accountKeys, instructions } = tx.transaction.message;
+    const core = accountKeys.indexOf(MPL_CORE_PROGRAM.toBase58());
+    const call = instructions.find((ix) => ix.programIdIndex === core);
+    if (!call) throw new Error('fixture has no Core call');
+    call.data = bs58.encode(Uint8Array.from([14, 0]));
     expect(extractTeleburn(tx)).toBeNull();
   });
 
@@ -155,6 +169,45 @@ describe('verifyTeleburn', () => {
 
   it('admits it cannot tell when spam hides the answer', async () => {
     expect(await verifyMint('0', spoof(), 41)).toBe('inconclusive');
+  });
+
+  describe('Metaplex Core', () => {
+    const verifyCore = (fixture: string, tx: RawTransaction, account = fixture) => {
+      mockRpc({
+        getAsset: mainnet(`asset-${fixture}`),
+        getAccountInfo: mainnet(`account-${account}`),
+        getSignaturesForAddress: [{ signature: 's', err: null, memo: MEMO }],
+        getTransaction: tx,
+      });
+      const { id } = mainnet<{ id: string }>(`asset-${fixture}`);
+      return verifyTeleburn(id, RPC_URL).then(
+        ({ status }) => status,
+        (error: { code?: string }) => error.code,
+      );
+    };
+
+    it('confirms a real burn that carries the memo', async () => {
+      const burn = burnWithMemo('tx-core-burn', MEMO);
+      expect(await verifyCore('core-burned', burn)).toBe('teleburned');
+    });
+
+    it('is not fooled by a memo beside something other than the burn', async () => {
+      const otherBurn = burnWithMemo('tx-pnft-burn', MEMO);
+      expect(await verifyCore('core-burned', otherBurn)).toBe('burned');
+      expect(await verifyCore('core', otherBurn)).toBe('active');
+    });
+
+    it('still sees the burn after Metaplex collects its fee from what is left', async () => {
+      const { value } = mainnet<{ value: { owner: string } }>('account-core-collected');
+      expect(value.owner).toBe(SystemProgram.programId.toBase58());
+      expect(await verifyCore('core-collected', burnWithMemo('tx-pnft-burn', MEMO))).toBe('burned');
+    });
+
+    it('does not treat a collection as an NFT, even once it is burned', async () => {
+      const burn = burnWithMemo('tx-core-burn', MEMO);
+      expect(await verifyCore('core-collection', burn)).toBe('NOT_AN_NFT');
+      expect(await verifyCore('core-collection', burn, 'core-burned')).toBe('NOT_AN_NFT');
+    });
   });
 
   it('verifies compressed NFTs', async () => {

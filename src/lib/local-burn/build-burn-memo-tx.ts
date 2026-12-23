@@ -17,6 +17,7 @@ import { detectAssetKind } from './detect';
 import { buildPnftBurn } from './pnft-burn';
 import { buildRegularBurn } from './regular-burn';
 import { buildCnftBurn } from './cnft-burn';
+import { buildCoreBurn } from './core-burn';
 import {
   AlreadyBurnedError,
   NotOwnerError,
@@ -83,9 +84,11 @@ export async function buildBurnMemoTransaction(args: BuildBurnMemoArgs): Promise
     case 'cnft':
       tb = await buildCnftBurn({ ...common, kindInfo: kind });
       break;
+    case 'core':
+      tb = await buildCoreBurn({ ...common, kindInfo: kind });
+      break;
     case 'cnft-v2':
     case 'print-edition':
-    case 'core':
       throw new NotYetImplementedError(kind.kind);
     case 'unknown':
       throw new UnsupportedStandardError();

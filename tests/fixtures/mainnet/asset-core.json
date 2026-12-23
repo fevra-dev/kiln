@@ -1,39 +1,85 @@
 {
   "interface": "MplCoreAsset",
-  "id": "2HF5KcaZUdVoUwn4fYyCFGSXDzeAudjrAd6eauQvafUy",
+  "id": "D3rzCi6bCxJuBFpYmYeZ2QDn1mpDnLDSHpzRdCTrZRxd",
   "content": {
     "$schema": "https://schema.metaplex.com/nft1.0.json",
-    "json_uri": "https://akrd.net/6-7t4Z4UZZtRE1dWe5qeplUc4JuKIyxROtbX_9jbv0k",
+    "json_uri": "https://metadata.phygitals.com/D3rzCi6bCxJuBFpYmYeZ2QDn1mpDnLDSHpzRdCTrZRxd",
     "files": [
       {
-        "uri": "https://akrd.net/Zu3bXjc4KokWaW1gk9vFCM0-DFlSTmzEVt0C7qaIcAA",
-        "mime": "image/gif"
+        "uri": "https://img.phygitals.com/edcx2PBVYsZgZMojV0WiXKj5ISj0jU3vzxDNPfo_nlI",
+        "mime": "image/png"
+      },
+      {
+        "uri": "https://img.phygitals.com/MeHzxwXiTEFRWYNNAPF_6XCtVmSpa0AO7VMKPaQ0bXk",
+        "mime": "image/png"
       }
     ],
     "metadata": {
       "attributes": [
         {
-          "value": "Badge",
+          "value": "Alolan Exeggutor",
+          "trait_type": "Name"
+        },
+        {
+          "value": "30th Celebration",
+          "trait_type": "Set"
+        },
+        {
+          "value": "129",
+          "trait_type": "Number"
+        },
+        {
+          "value": "2026",
+          "trait_type": "Set Release Date"
+        },
+        {
+          "value": "Pokemon",
+          "trait_type": "Category"
+        },
+        {
+          "value": "CGC 10.5",
+          "trait_type": "Grade"
+        },
+        {
+          "value": "CGC",
+          "trait_type": "Grader"
+        },
+        {
+          "value": "6286018018",
+          "trait_type": "Cert Number"
+        },
+        {
+          "value": "2026 30th Celebration #129 Alolan Exeggutor CGC 10.5",
+          "trait_type": "Title"
+        },
+        {
+          "value": "GRADED-RIPDE11CAC53E04",
+          "trait_type": "Vault ID"
+        },
+        {
+          "value": "716218",
+          "trait_type": "TCGPlayer ID"
+        },
+        {
+          "value": "Pokemon",
           "trait_type": "Type"
         },
         {
-          "value": "Rare",
-          "trait_type": "Rarity"
+          "value": "Grass",
+          "trait_type": "Energy Type"
         }
       ],
-      "description": "Lowlife Forms Artifacts [1]. Only for the true 0.Gs. Only the true Lowlifes. Crafted from Alien prisoners blood and cosmic dust.",
-      "name": "LLF 0.G Badge",
+      "description": "2026 30th Celebration #129 Alolan Exeggutor CGC 10.5",
+      "name": "2026 30th Celebration #129 Alola",
       "symbol": ""
     },
     "links": {
-      "image": "https://akrd.net/Zu3bXjc4KokWaW1gk9vFCM0-DFlSTmzEVt0C7qaIcAA",
-      "external_url": "https://lowlifeforms.com/"
-    },
-    "category": "image"
+      "image": "https://img.phygitals.com/edcx2PBVYsZgZMojV0WiXKj5ISj0jU3vzxDNPfo_nlI"
+    }
   },
   "authorities": [
     {
-      "address": "CcZGJdvTgbU64DMZVjs6pxVb5BJCaCHDeMgUWxwYPp9h",
+      "address": "6gn64NNTDS4sNDfAq6Qk6cdgPeCWjupPbUVLfNSHeY4S",
       "scopes": ["full"]
     }
   ],
@@ -50,113 +96,32 @@
   "grouping": [
     {
       "group_key": "collection",
-      "group_value": "F9bxFXkaByBXNaviacFpcLxFezXwsfq9DtCTCMDQ8EZK"
+      "group_value": "phygZDQZJZVHvJGYPGoKPYUtXw7mstSYtTtcuh8LJcC"
     }
   ],
   "royalty": {
     "royalty_model": "creators",
     "target": null,
-    "percent": 0.05,
-    "basis_points": 500,
+    "percent": 0,
+    "basis_points": 0,
     "primary_sale_happened": false,
     "locked": false
   },
-  "creators": [
-    {
-      "address": "rYwh1NJTb4d3XBhWNinRaJWZqyJM7CMXVNEXA3jGFBB",
-      "share": 100,
-      "verified": true
-    }
-  ],
+  "creators": [],
   "ownership": {
     "frozen": false,
     "delegated": false,
     "delegate": null,
     "ownership_model": "single",
-    "owner": "BMaLYu2akppioNgrU6cabaKhUHNwfWiUhRVRcHWCUPGF"
+    "owner": "62Q9eeDY3eM8A5CnprBGYMPShdBjAzdpBdr71QHsS8dS"
   },
   "mutable": true,
   "burnt": false,
-  "plugins": {
-    "royalties": {
-      "data": {
-        "creators": [
-          {
-            "address": "rYwh1NJTb4d3XBhWNinRaJWZqyJM7CMXVNEXA3jGFBB",
-            "percentage": 100
-          }
-        ],
-        "rule_set": "None",
-        "basis_points": 500
-      },
-      "index": 0,
-      "offset": 157,
-      "authority": {
-        "type": "UpdateAuthority",
-        "address": null
-      }
-    },
-    "attributes": {
-      "data": {
-        "attribute_list": [
-          {
-            "key": "key",
-            "value": "value"
-          }
-        ]
-      },
-      "index": 3,
-      "offset": 201,
-      "authority": {
-        "type": "UpdateAuthority",
-        "address": null
-      }
-    },
-    "update_delegate": {
-      "data": {
-        "additional_delegates": []
-      },
-      "index": 4,
-      "offset": 222,
-      "authority": {
-        "type": "Address",
-        "address": "7VrSdYVAVZ6mSeekuHNNdxaqq5eKQJZdVa172kx6bN7C"
-      }
-    },
-    "permanent_burn_delegate": {
-      "data": {},
-      "index": 5,
-      "offset": 227,
-      "authority": {
-        "type": "Address",
-        "address": "7VrSdYVAVZ6mSeekuHNNdxaqq5eKQJZdVa172kx6bN7C"
-      }
-    },
-    "permanent_freeze_delegate": {
-      "data": {
-        "frozen": true
-      },
-      "index": 1,
-      "offset": 198,
-      "authority": {
-        "type": "Address",
-        "address": "7VrSdYVAVZ6mSeekuHNNdxaqq5eKQJZdVa172kx6bN7C"
-      }
-    },
-    "permanent_transfer_delegate": {
-      "data": {},
-      "index": 2,
-      "offset": 200,
-      "authority": {
-        "type": "Address",
-        "address": "7VrSdYVAVZ6mSeekuHNNdxaqq5eKQJZdVa172kx6bN7C"
-      }
-    }
-  },
+  "plugins": {},
   "mpl_core_info": {
     "plugins_json_version": 1
   },
   "external_plugins": [],
   "is_agent": false,
-  "asset_signer": "5Ka2iY5ks78b3p71YbtsXZaGEwxeeQHReNoGMjrkG52K"
+  "asset_signer": "Avuxbn7MUmTSMmH5uTu3GGmoTpz7YdsmEskn5wsba2d7"
 }

@@ -1,0 +1,93 @@
+{
+  "interface": "MplCoreCollection",
+  "id": "9BSPDYdLa3qAUEwinRZ2R1psekpP31RqPAScL3n2JVgN",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "https://bafybeihrhcezyclxlyxjvljpchgo46b7an7agfklkseeedy6faboq2kgby.ipfs.w3s.link/0.json",
+    "files": [],
+    "metadata": {
+      "name": "Lucky Emmy",
+      "symbol": ""
+    },
+    "links": {}
+  },
+  "authorities": [
+    {
+      "address": "9xbgs9qkz1KYSqp191x2kuNzJeuFpze556jGRfMSEza3",
+      "scopes": ["full"]
+    }
+  ],
+  "compression": {
+    "eligible": false,
+    "compressed": false,
+    "data_hash": "",
+    "creator_hash": "",
+    "asset_hash": "",
+    "tree": "",
+    "seq": 0,
+    "leaf_id": 0
+  },
+  "grouping": [],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0,
+    "basis_points": 0,
+    "primary_sale_happened": false,
+    "locked": false
+  },
+  "creators": [],
+  "ownership": {
+    "frozen": false,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "single",
+    "owner": "9xbgs9qkz1KYSqp191x2kuNzJeuFpze556jGRfMSEza3"
+  },
+  "mutable": true,
+  "burnt": false,
+  "plugins": {
+    "master_edition": {
+      "data": {
+        "uri": "https://bafybeihrhcezyclxlyxjvljpchgo46b7an7agfklkseeedy6faboq2kgby.ipfs.w3s.link/0.json",
+        "name": "Lucky Emmy",
+        "max_supply": null
+      },
+      "index": 2,
+      "offset": 163,
+      "authority": {
+        "type": "UpdateAuthority",
+        "address": null
+      }
+    },
+    "update_delegate": {
+      "data": {
+        "additional_delegates": []
+      },
+      "index": 1,
+      "offset": 158,
+      "authority": {
+        "type": "Address",
+        "address": "CvE4XrkkUcgtqGUP86omxhNezFDoLVPNYdihEt8fEVhi"
+      }
+    },
+    "permanent_freeze_delegate": {
+      "data": {
+        "frozen": true
+      },
+      "index": 0,
+      "offset": 156,
+      "authority": {
+        "type": "None",
+        "address": null
+      }
+    }
+  },
+  "mpl_core_info": {
+    "num_minted": 2095227,
+    "current_size": 1273231,
+    "plugins_json_version": 1
+  },
+  "external_plugins": [],
+  "is_agent": false
+}

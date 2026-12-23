@@ -19,6 +19,9 @@ const SAMPLES = [
   '45ajCnCxYqhgwnE8uz5JHvE6qZKHrkZJSKLZ6ukfFF8x',
   'NLpiVTL4P9rpf3Z1acPGsfZP5VXU9JL24fh6oRWWYjy',
   '3Q7VbBfJigVbrcWB7C3bWg9bXqZpTYmV9pLASKDBZ2GC',
+  'D3rzCi6bCxJuBFpYmYeZ2QDn1mpDnLDSHpzRdCTrZRxd',
+  'GdK1g89CDCo7jK44JJTSF1wDWxjA8knfZfSMaW29CWhb',
+  'EjjW9ZeG9aWZNLyX6uo86bEcmmmyJrz8pZZRAXzybMc6',
   '2HF5KcaZUdVoUwn4fYyCFGSXDzeAudjrAd6eauQvafUy',
 ];
 

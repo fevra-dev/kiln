@@ -31,6 +31,11 @@ describe('detectAssetKind', () => {
     expect(await kindOf()).toBe(kind);
   });
 
+  it('refuses a real Core collection: it is a container, not an NFT', async () => {
+    mockAsset(mainnet('asset-core-collection'));
+    await expect(kindOf()).rejects.toBeInstanceOf(NotAnNftError);
+  });
+
   it('decodes cNFT hashes to the bytes the tree committed to', async () => {
     const asset = mainnet<DasAsset>('asset-cnft-v1');
     mockAsset(asset);

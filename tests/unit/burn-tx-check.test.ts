@@ -10,7 +10,7 @@ import {
 import { checkBurnTransaction } from '@/lib/burn-tx-check';
 import { buildBurnMemoTransaction } from '@/lib/local-burn/build-burn-memo-tx';
 import type { DasAsset } from '@/lib/local-burn/types';
-import { MEMO_PROGRAM, TOKEN_METADATA_PROGRAM } from '@/lib/programs';
+import { MEMO_PROGRAM, MPL_CORE_PROGRAM, TOKEN_METADATA_PROGRAM } from '@/lib/programs';
 import { INSCRIPTION, RPC_URL, mainnet, mockRpc } from '../helpers';
 
 jest.mock('@/lib/local-burn/cnft-proof', () => ({
@@ -23,10 +23,32 @@ const OTHER = Keypair.generate().publicKey;
 
 const ordinary = () => [null, null, null, { data: ['Bg==', 'base64'] }];
 
+interface CoreWallet {
+  lamports?: number;
+  tokens?: string[];
+  assets?: unknown[];
+}
+
+/** Answers for the asset, its Core collection, and the wallet a Core asset owns. */
+const coreRpc = (
+  asset: DasAsset,
+  collection = mainnet<DasAsset>('asset-core-collection'),
+  { lamports = 0, tokens = [], assets = [] }: CoreWallet = {},
+) => ({
+  getAsset: ({ id }: { id: string }) => (id === collection.id ? collection : asset),
+  getBalance: { value: lamports },
+  getTokenAccountsByOwner: {
+    value: tokens.map((amount) => ({
+      account: { data: { parsed: { info: { tokenAmount: { amount } } } } },
+    })),
+  },
+  getAssetsByOwner: { items: assets },
+});
+
 async function build(fixture: string, accountsAt: (addresses: string[]) => unknown[] = ordinary) {
   const asset = mainnet<DasAsset>(`asset-${fixture}`);
   mockRpc({
-    getAsset: asset,
+    ...coreRpc(asset),
     getAssetProof: mainnet('proof-cnft-v1'),
     getMultipleAccounts: ([addresses]: [string[]]) => ({ value: accountsAt(addresses) }),
     getLatestBlockhash: {
@@ -57,6 +79,7 @@ describe('checkBurnTransaction', () => {
     ['regular', 'Burn NFT'],
     ['pnft', 'Burn NFT'],
     ['cnft-v1', 'Burn compressed NFT'],
+    ['core', 'Burn NFT'],
   ])('accepts and describes the real %s burn we build', async (fixture, label) => {
     const { tx, burn } = await build(fixture);
     const names = checkBurnTransaction(tx, burn).map((ix) => ix.instructionName);
@@ -64,12 +87,15 @@ describe('checkBurnTransaction', () => {
     expect(names).toContain(`teleburn:${INSCRIPTION}`);
   });
 
-  it.each(['regular', 'cnft-v1'])('refuses a %s burn of a different NFT', async (fixture) => {
-    const { tx, burn } = await build(fixture);
-    expect(() => checkBurnTransaction(tx, { ...burn, mint: OTHER.toBase58() })).toThrow(
-      /different NFT/,
-    );
-  });
+  it.each(['regular', 'cnft-v1', 'core'])(
+    'refuses a %s burn of a different NFT',
+    async (fixture) => {
+      const { tx, burn } = await build(fixture);
+      expect(() => checkBurnTransaction(tx, { ...burn, mint: OTHER.toBase58() })).toThrow(
+        /different NFT/,
+      );
+    },
+  );
 
   it.each([
     ['more than one token', 2, 2],
@@ -85,6 +111,45 @@ describe('checkBurnTransaction', () => {
       }),
     );
     expect(() => checkBurnTransaction(altered, burn)).toThrow(/exactly one token/);
+  });
+
+  it("lists a Core burn's accounts in the program's order", async () => {
+    const { tx, burn } = await build('core');
+    const call = TransactionMessage.decompile(tx.message).instructions.find((ix) =>
+      ix.programId.equals(MPL_CORE_PROGRAM),
+    );
+    const collection = mainnet<DasAsset>('asset-core-collection').id;
+    const absent = MPL_CORE_PROGRAM.toBase58();
+    expect(call?.keys.map((key) => key.pubkey.toBase58())).toEqual([
+      burn.mint,
+      collection,
+      burn.owner,
+      absent,
+      absent,
+      absent,
+    ]);
+  });
+
+  it.each([
+    ['another Core instruction', (data: Buffer) => (data[0] = 14), 0],
+    ['a compression proof', (data: Buffer) => (data[1] = 1), 0],
+    ['extra accounts', () => undefined, 1],
+  ])('refuses a Core call with %s', async (_label, change, extraAccounts) => {
+    const { tx, burn } = await build('core');
+    const altered = rebuild(tx, (ixs) =>
+      ixs.map((ix) => {
+        if (!ix.programId.equals(MPL_CORE_PROGRAM)) return ix;
+        const data = Buffer.from(ix.data);
+        change(data);
+        const extra = Array.from({ length: extraAccounts }, () => ({
+          pubkey: OTHER,
+          isSigner: false,
+          isWritable: true,
+        }));
+        return new TransactionInstruction({ ...ix, keys: [...ix.keys, ...extra], data });
+      }),
+    );
+    expect(() => checkBurnTransaction(altered, burn)).toThrow(/without simply burning/);
   });
 
   it('refuses a different inscription or payer', async () => {
@@ -179,11 +244,89 @@ describe('buildBurnMemoTransaction refusals', () => {
   });
 
   it('refuses kinds that have no builder yet', async () => {
-    for (const fixture of ['core', 'cnft-v2']) {
-      const asset = mainnet<DasAsset>(`asset-${fixture}`);
-      expect(await buildAs(asset, asset.ownership.owner)).toBe('NOT_YET_IMPLEMENTED');
-    }
+    const cnftV2 = mainnet<DasAsset>('asset-cnft-v2');
+    expect(await buildAs(cnftV2, cnftV2.ownership.owner)).toBe('NOT_YET_IMPLEMENTED');
     const print = mainnet<DasAsset>('asset-print-edition');
     expect(await buildAs(print, print.ownership.owner, 'AQ==')).toBe('NOT_YET_IMPLEMENTED');
+  });
+});
+
+describe('Metaplex Core refusals', () => {
+  const core = () => mainnet<DasAsset>('asset-core');
+  const collection = () => mainnet<DasAsset>('asset-core-collection');
+  const frozen = (is: boolean) => ({ freeze_delegate: { data: { frozen: is } } });
+  const oracle = (checks: Record<string, string[]> | null) => ({
+    external_plugins: [{ type: 'Oracle', lifecycle_checks: checks }],
+  });
+
+  const outcome = async (asset: DasAsset, parent = collection(), wallet: CoreWallet = {}) => {
+    mockRpc({
+      ...coreRpc(asset, parent, wallet),
+      getLatestBlockhash: { value: { blockhash: BLOCKHASH, lastValidBlockHeight: 1 } },
+    });
+    const burn = { mint: asset.id, owner: asset.ownership.owner, inscriptionId: INSCRIPTION };
+    return buildBurnMemoTransaction({ ...burn, rpcUrl: RPC_URL }).then(
+      () => 'built',
+      (error: { code?: string }) => error.code,
+    );
+  };
+
+  it('refuses a real asset that is frozen although DAS says it is not', async () => {
+    const asset = mainnet<DasAsset>('asset-core-frozen');
+    expect(asset.ownership).toMatchObject({ frozen: false });
+    expect(await outcome(asset)).toBe('ASSET_FROZEN');
+  });
+
+  it("reads a freeze from the collection unless the asset's own plugin overrides it", async () => {
+    const parent = { ...collection(), plugins: frozen(true) };
+    expect(await outcome(core(), parent)).toBe('ASSET_FROZEN');
+    expect(await outcome({ ...core(), plugins: frozen(false) }, parent)).toBe('built');
+  });
+
+  it('burns a real soulbound asset only when its owner holds the permanent burn right', async () => {
+    const asset = mainnet<DasAsset>('asset-core-soulbound');
+    const parent = mainnet<DasAsset>('asset-core-soulbound-collection');
+    expect(await outcome(asset, parent)).toBe('built');
+    const { permanent_burn_delegate: _, ...plugins } = asset.plugins ?? {};
+    expect(await outcome({ ...asset, plugins }, parent)).toBe('ASSET_FROZEN');
+
+    const byAuthority = (address: string) => ({
+      ...asset,
+      authorities: [{ address }],
+      plugins: {
+        permanent_burn_delegate: { authority: { type: 'UpdateAuthority', address: null } },
+      },
+    });
+    expect(await outcome(byAuthority(asset.ownership.owner), parent)).toBe('built');
+    expect(await outcome(byAuthority(OTHER.toBase58()), parent)).toBe('ASSET_FROZEN');
+  });
+
+  it('refuses when an outside program may reject the burn', async () => {
+    const burn = oracle({ burn: ['CanReject'] });
+    expect(await outcome({ ...core(), ...burn })).toBe('BURN_NEEDS_APPROVAL');
+    expect(await outcome(core(), { ...collection(), ...burn })).toBe('BURN_NEEDS_APPROVAL');
+    expect(await outcome({ ...core(), ...oracle(null) })).toBe('BURN_NEEDS_APPROVAL');
+    expect(await outcome({ ...core(), ...oracle({ transfer: ['CanReject'] }) })).toBe('built');
+  });
+
+  it.each<[string, CoreWallet]>([
+    ['SOL', { lamports: 1 }],
+    ['tokens', { tokens: ['0', '5'] }],
+    ['an NFT', { assets: [{}] }],
+  ])("refuses while the asset's own wallet holds %s", async (_label, wallet) => {
+    expect(await outcome(core(), collection(), wallet)).toBe('ASSET_WALLET_NOT_EMPTY');
+  });
+
+  it('looks in the wallet DAS names as the asset signer', async () => {
+    const asset = mainnet<DasAsset & { asset_signer: string }>('asset-core');
+    const getBalance = jest.fn(() => ({ value: 1 }));
+    mockRpc({ ...coreRpc(asset), getBalance });
+    const burn = { mint: asset.id, owner: asset.ownership.owner, inscriptionId: INSCRIPTION };
+    await expect(buildBurnMemoTransaction({ ...burn, rpcUrl: RPC_URL })).rejects.toThrow();
+    expect(getBalance).toHaveBeenCalledWith([asset.asset_signer, expect.anything()]);
+  });
+
+  it('ignores empty token accounts in that wallet', async () => {
+    expect(await outcome(core(), collection(), { tokens: ['0'] })).toBe('built');
   });
 });

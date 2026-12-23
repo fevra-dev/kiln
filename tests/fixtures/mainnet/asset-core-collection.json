@@ -1,0 +1,88 @@
+{
+  "interface": "MplCoreCollection",
+  "id": "phygZDQZJZVHvJGYPGoKPYUtXw7mstSYtTtcuh8LJcC",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "https://crossmint.myfilebase.com/ipfs/Qmf6h8eUzXU6N4QEtTZ7k18vfYQm2MCiEwXDwEXmkxJWgh",
+    "files": [],
+    "metadata": {
+      "description": "Phygitals is the ultimate global marketplace that makes collecting cards instant and easy. Buy, sell, and trade your cards with immediate digital ownership that gives you access to collectibles from around the world. Vault your cards securely, enjoy low fees and fast, affordable shipping, and join a vibrant community of collectors who track achievements and compete on a global leaderboard - all in one simple, fast platform.",
+      "name": "Phygitals",
+      "symbol": ""
+    },
+    "links": {}
+  },
+  "authorities": [
+    {
+      "address": "6gn64NNTDS4sNDfAq6Qk6cdgPeCWjupPbUVLfNSHeY4S",
+      "scopes": ["full"]
+    }
+  ],
+  "compression": {
+    "eligible": false,
+    "compressed": false,
+    "data_hash": "",
+    "creator_hash": "",
+    "asset_hash": "",
+    "tree": "",
+    "seq": 0,
+    "leaf_id": 0
+  },
+  "grouping": [],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0,
+    "basis_points": 0,
+    "primary_sale_happened": false,
+    "locked": false
+  },
+  "creators": [],
+  "ownership": {
+    "frozen": false,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "single",
+    "owner": "6gn64NNTDS4sNDfAq6Qk6cdgPeCWjupPbUVLfNSHeY4S"
+  },
+  "mutable": true,
+  "burnt": false,
+  "plugins": {
+    "permanent_burn_delegate": {
+      "data": {},
+      "index": 2,
+      "offset": 154,
+      "authority": {
+        "type": "UpdateAuthority",
+        "address": null
+      }
+    },
+    "permanent_freeze_delegate": {
+      "data": {
+        "frozen": false
+      },
+      "index": 0,
+      "offset": 151,
+      "authority": {
+        "type": "UpdateAuthority",
+        "address": null
+      }
+    },
+    "permanent_transfer_delegate": {
+      "data": {},
+      "index": 1,
+      "offset": 153,
+      "authority": {
+        "type": "UpdateAuthority",
+        "address": null
+      }
+    }
+  },
+  "mpl_core_info": {
+    "num_minted": 416125,
+    "current_size": 372491,
+    "plugins_json_version": 1
+  },
+  "external_plugins": [],
+  "is_agent": false
+}

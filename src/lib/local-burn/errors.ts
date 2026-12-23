@@ -9,6 +9,9 @@ export const ErrorCode = {
   NOT_OWNER: 'NOT_OWNER',
   CNFT_TOO_DEEP: 'CNFT_TOO_DEEP',
   CNFT_DELEGATED: 'CNFT_DELEGATED',
+  ASSET_FROZEN: 'ASSET_FROZEN',
+  ASSET_WALLET_NOT_EMPTY: 'ASSET_WALLET_NOT_EMPTY',
+  BURN_NEEDS_APPROVAL: 'BURN_NEEDS_APPROVAL',
   MALFORMED_DAS_RESPONSE: 'MALFORMED_DAS_RESPONSE',
 } as const;
 
@@ -20,17 +23,16 @@ export abstract class BurnRefusedError extends Error {
 
 export class NotAnNftError extends BurnRefusedError {
   readonly code = ErrorCode.NOT_AN_NFT;
-  constructor() {
-    super('That address is a fungible token, not an NFT. Kiln only burns NFTs.');
+  constructor(actual: 'a fungible token' | 'a Metaplex Core collection' = 'a fungible token') {
+    super(`That address is ${actual}, not an NFT. Kiln only burns NFTs.`);
   }
 }
 
-export type UnbuiltKind = 'cnft-v2' | 'print-edition' | 'core';
+export type UnbuiltKind = 'cnft-v2' | 'print-edition';
 
 const UNBUILT_KIND_NAMES: Record<UnbuiltKind, string> = {
   'cnft-v2': 'Bubblegum V2 compressed NFTs',
   'print-edition': 'Numbered print editions',
-  core: 'Metaplex Core assets',
 };
 
 export class NotYetImplementedError extends BurnRefusedError {
@@ -79,6 +81,33 @@ export class CnftDelegatedError extends BurnRefusedError {
   readonly code = ErrorCode.CNFT_DELEGATED;
   constructor() {
     super('This compressed NFT is delegated, usually because it is listed. Remove that first.');
+  }
+}
+
+export class AssetFrozenError extends BurnRefusedError {
+  readonly code = ErrorCode.ASSET_FROZEN;
+  constructor() {
+    super(
+      "This NFT is frozen, so it can't be burned. If it is staked or listed, end that first. " +
+        'Some creators freeze an NFT permanently.',
+    );
+  }
+}
+
+export class AssetWalletNotEmptyError extends BurnRefusedError {
+  readonly code = ErrorCode.ASSET_WALLET_NOT_EMPTY;
+  constructor(wallet: string) {
+    super(
+      `This NFT has a wallet of its own (${wallet}) and something is still in it. ` +
+        'Move it out first, or the burn would lock it away forever.',
+    );
+  }
+}
+
+export class BurnNeedsApprovalError extends BurnRefusedError {
+  readonly code = ErrorCode.BURN_NEEDS_APPROVAL;
+  constructor() {
+    super("This NFT may need another program's approval to burn, which Kiln can't get yet.");
   }
 }
 

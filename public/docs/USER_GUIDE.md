@@ -188,12 +188,14 @@ Kiln supports:
 - ✅ Regular Solana NFTs
 - ✅ Programmable NFTs (pNFTs)
 - ✅ Compressed NFTs (Bubblegum V1)
+- ✅ Metaplex Core NFTs. Each one has a wallet of its own. If anything is in it, Kiln asks you to move it out first, because the burn would lock it away forever
 - ✅ NFTs with a Metaplex or LibrePlex Inscription, such as SMB Gen2. The burn destroys the NFT, but the inscription data stays on Solana. Kiln shows this and asks you to confirm it
 
 Kiln does NOT support:
 - ❌ Fungible tokens (like USDC, SOL)
 - ❌ Semi-fungible tokens (supply > 1)
-- ❌ Metaplex Core, numbered print editions, Bubblegum V2 compressed NFTs (planned)
+- ❌ Metaplex Core collections, and Core NFTs that are frozen or may need another program's approval to burn
+- ❌ Numbered print editions, Bubblegum V2 compressed NFTs (planned)
 
 Kiln tells you before you sign anything.
 

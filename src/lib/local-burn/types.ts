@@ -17,8 +17,24 @@ export type NftKind =
     }
   | { kind: 'cnft-v2'; assetId: PublicKey }
   | { kind: 'print-edition'; mint: PublicKey }
-  | { kind: 'core'; assetId: PublicKey }
+  | { kind: 'core'; assetId: PublicKey; collection: PublicKey | null }
   | { kind: 'unknown'; daInterface: string; identifier: string };
+
+/** A Core plugin that lives outside the Core program. */
+export interface CoreExternalPlugin {
+  type?: string;
+  /** For each event, what the plugin may do to it. */
+  lifecycle_checks?: Record<string, string[] | undefined> | null;
+}
+
+interface CorePlugin {
+  data?: { frozen?: boolean };
+  authority?: { type: string; address: string | null };
+}
+
+export type CorePlugins = Partial<
+  Record<'freeze_delegate' | 'permanent_freeze_delegate' | 'permanent_burn_delegate', CorePlugin>
+>;
 
 /** The parts of a DAS `getAsset` response the burn path reads. */
 export interface DasAsset {
@@ -37,6 +53,11 @@ export interface DasAsset {
   };
   /** Absent for compressed and Core assets. */
   token_info?: { supply?: number; decimals?: number };
+  /** The update authority, for a Core asset. */
+  authorities?: Array<{ address: string }>;
+  /** Core assets and collections only. */
+  plugins?: CorePlugins;
+  external_plugins?: CoreExternalPlugin[];
   grouping?: Array<{ group_key: string; group_value: string }>;
   compression?: {
     compressed: boolean;

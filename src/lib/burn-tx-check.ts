@@ -7,9 +7,12 @@ import { VersionedTransaction } from '@solana/web3.js';
 import {
   BUBBLEGUM_PROGRAM,
   COMPUTE_BUDGET_PROGRAM,
+  CORE_BURN_DATA,
   MEMO_PROGRAM,
+  MPL_CORE_PROGRAM,
   TOKEN_METADATA_PROGRAM,
   burnedCnft,
+  burnedCoreAsset,
 } from './programs';
 import { buildTeleburnMemo } from './teleburn';
 
@@ -37,6 +40,7 @@ const MAX_COMPUTE_UNIT_PRICE = 1_000_000n;
 /** Token Metadata `burnV1`: discriminator 41, version 0, then the amount as a little-endian u64. */
 const BURN_ONE_TOKEN = [41, 0, 1, 0, 0, 0, 0, 0, 0, 0].join();
 const TOKEN_METADATA_BURN_MINT_ACCOUNT = 4;
+const CORE_BURN_ACCOUNTS = 6;
 
 export function checkBurnTransaction(
   tx: VersionedTransaction,
@@ -75,6 +79,14 @@ export function checkBurnTransaction(
         if (burnedCnft(data, accounts) !== expected.mint) refuse('it burns a different NFT');
         burns++;
         return { programName: 'Metaplex Bubblegum', instructionName: 'Burn compressed NFT' };
+
+      case MPL_CORE_PROGRAM.toBase58():
+        if (data.join() !== CORE_BURN_DATA.join() || accounts.length !== CORE_BURN_ACCOUNTS) {
+          refuse('it calls Metaplex Core without simply burning');
+        }
+        if (burnedCoreAsset(data, accounts) !== expected.mint) refuse('it burns a different NFT');
+        burns++;
+        return { programName: 'Metaplex Core', instructionName: 'Burn NFT' };
 
       case MEMO_PROGRAM.toBase58(): {
         const memo = new TextDecoder().decode(data);

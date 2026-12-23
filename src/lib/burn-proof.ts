@@ -6,7 +6,13 @@
  */
 
 import bs58 from 'bs58';
-import { BUBBLEGUM_PROGRAM, MEMO_PROGRAM, burnedCnft } from './programs';
+import {
+  BUBBLEGUM_PROGRAM,
+  MEMO_PROGRAM,
+  MPL_CORE_PROGRAM,
+  burnedCnft,
+  burnedCoreAsset,
+} from './programs';
 import { INCINERATOR, parseAnyTeleburnMemo, type MemoParseResult } from './teleburn';
 import { rpcCall } from './server-rpc';
 
@@ -37,12 +43,18 @@ export interface RawTransaction {
 
 export interface Teleburn extends MemoParseResult {
   memo: string;
-  /** Mint address, or asset id for a compressed NFT. */
+  /** Mint address, or asset id for a compressed or Core NFT. */
   asset: string;
   blockTime: number | null;
   /** The fee payer, who must have signed. */
   burner: string;
 }
+
+/** Assets without a mint: the burn instruction itself is the evidence. */
+const BURN_READERS: Record<string, (data: Uint8Array, accounts: string[]) => string | null> = {
+  [BUBBLEGUM_PROGRAM.toBase58()]: burnedCnft,
+  [MPL_CORE_PROGRAM.toBase58()]: burnedCoreAsset,
+};
 
 export function extractTeleburn(tx: RawTransaction): Teleburn | null {
   if (!tx.meta || tx.meta.err !== null) return null;
@@ -68,15 +80,14 @@ export function extractTeleburn(tx: RawTransaction): Teleburn | null {
   if (!memo || otherMemos.length > 0) return null;
 
   const inner = (tx.meta.innerInstructions ?? []).flatMap((group) => group.instructions);
-  const burnedCnfts = [...message.instructions, ...inner]
-    .filter((ix) => keys[ix.programIdIndex] === BUBBLEGUM_PROGRAM.toBase58())
-    .flatMap((ix) => {
-      const accounts = ix.accounts.map((index) => keys[index] ?? '');
-      return burnedCnft(bs58.decode(ix.data), accounts) ?? [];
-    });
+  const burnedByInstruction = [...message.instructions, ...inner].flatMap((ix) => {
+    const readBurn = BURN_READERS[keys[ix.programIdIndex] ?? ''];
+    const accounts = ix.accounts.map((index) => keys[index] ?? '');
+    return readBurn?.(bs58.decode(ix.data), accounts) ?? [];
+  });
 
   const burned = [
-    ...burnedCnfts,
+    ...burnedByInstruction,
     ...burnedMints(tx.meta.preTokenBalances, tx.meta.postTokenBalances, memo.format !== 'v1'),
   ];
   const [asset, ...otherAssets] = burned;
