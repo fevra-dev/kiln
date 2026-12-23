@@ -4,7 +4,7 @@
 
 ## Exact next task
 
-The operator pushes the three branches below, in order, then does the go-live steps. Claude's next task: `/scope`
+The operator does the go-live steps below, starting with step 2. Claude's next task: `/scope`
 semi-fungible tokens (see "After launch", item 6), or a real example of one of the refused types if one turns up.
 
 | Work | Where |
@@ -14,11 +14,11 @@ semi-fungible tokens (see "After launch", item 6), or a real example of one of t
 | Metaplex Core | on `main` since 2026-12-23 (PR 6, merge f4280bd) |
 | Print editions | on `main` since 2026-12-23 (PR 7, merge adf5b12) |
 | Bubblegum V2 compressed NFTs | on `main` since 2026-12-23 (PR 8, merge 24ed5d6) |
-| `/verify` needs the owner's approval for a V1 burn | branch `fix/v1-owner-approval`, PR 9, checks passed |
-| Kiln reads version 1 transactions | branch `fix/version-1-transactions`, on top of the one above |
-| Token-2022 NFTs (Wen New Standard) | branch `feat/token-2022`, on top of both. Worktree: `../kiln-next` |
+| `/verify` needs the owner's approval for a V1 burn | on `main` since 2026-12-23 (PR 9, merge 3804ab5) |
+| Kiln reads version 1 transactions | on `main` since 2026-12-23 (PR 10, merge 6b93469) |
+| Token-2022 NFTs (Wen New Standard) | on `main` since 2026-12-23 (PR 11, merge ada675a) |
 
-First file to read: `src/lib/burn-proof.ts`.
+First file to read: `src/lib/local-burn/detect.ts`.
 
 ## Go-live steps, in this order
 
@@ -174,7 +174,7 @@ Today it refuses the types below. Items 5 and 6 each need a spec before code, be
    prints until a real one can be simulated. None turned up in 35,000 Token Metadata transactions from four periods.
 4. **Bubblegum V2 compressed NFTs: built** (PR 8), sharing the V1 path. Decided by the operator on
    2026-12-23: refuse frozen and delegated ones, allow soulbound ones.
-5. **Token-2022 NFTs, and NFTs held outside the usual token account: Wen New Standard built** (`feat/token-2022`). Decided by the operator on 2026-12-23:
+5. **Token-2022 NFTs, and NFTs held outside the usual token account: Wen New Standard built** (PR 11). Decided by the operator on 2026-12-23:
    allow only Wen New Standard art and refuse everything else on Token-2022; wait with Metaplex NFTs on Token-2022 and
    unusual token accounts until a real example turns up; count a Token-2022, regular or pNFT burn in `/verify` only if
    the owner signed; close the empty token account in the same transaction.
