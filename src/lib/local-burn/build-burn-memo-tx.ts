@@ -90,14 +90,12 @@ export async function buildBurnMemoTransaction(args: BuildBurnMemoArgs): Promise
       tb = await buildCoreBurn({ ...common, kindInfo: kind });
       break;
     case 'print-edition': {
-      if (kind.programmable) throw new NotYetImplementedError('programmable-print');
+      if (kind.programmable) throw new NotYetImplementedError();
       const original = await findOriginal(kind, args.rpcUrl);
       tb = buildPrintBurn({ ...common, kindInfo: kind, original });
       if (original.owner === args.owner) reprintableNumber = kind.number.toString();
       break;
     }
-    case 'cnft-v2':
-      throw new NotYetImplementedError(kind.kind);
     case 'unknown':
       throw new UnsupportedStandardError();
   }

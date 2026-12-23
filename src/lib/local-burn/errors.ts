@@ -29,17 +29,10 @@ export class NotAnNftError extends BurnRefusedError {
   }
 }
 
-export type UnbuiltKind = 'cnft-v2' | 'programmable-print';
-
-const UNBUILT_KIND_NAMES: Record<UnbuiltKind, string> = {
-  'cnft-v2': 'Bubblegum V2 compressed NFTs',
-  'programmable-print': 'Programmable print editions',
-};
-
 export class NotYetImplementedError extends BurnRefusedError {
   readonly code = ErrorCode.NOT_YET_IMPLEMENTED;
-  constructor(readonly standard: UnbuiltKind) {
-    super(`${UNBUILT_KIND_NAMES[standard]} can't be teleburned yet. Nothing was burned.`);
+  constructor() {
+    super("Programmable print editions can't be teleburned yet. Nothing was burned.");
   }
 }
 

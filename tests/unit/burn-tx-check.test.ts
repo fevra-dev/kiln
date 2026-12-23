@@ -11,13 +11,23 @@ import { accountKeysOf, type RawTransaction } from '@/lib/burn-proof';
 import { checkBurnTransaction } from '@/lib/burn-tx-check';
 import { buildBurnMemoTransaction } from '@/lib/local-burn/build-burn-memo-tx';
 import type { DasAsset } from '@/lib/local-burn/types';
-import { MEMO_PROGRAM, MPL_CORE_PROGRAM, TOKEN_METADATA_PROGRAM } from '@/lib/programs';
+import {
+  BUBBLEGUM_PROGRAM,
+  MEMO_PROGRAM,
+  MPL_CORE_PROGRAM,
+  TOKEN_METADATA_PROGRAM,
+} from '@/lib/programs';
 import { INSCRIPTION, RPC_URL, mainnet, mockRpc } from '../helpers';
 
 jest.mock('@/lib/local-burn/cnft-proof', () => ({
   ...jest.requireActual('@/lib/local-burn/cnft-proof'),
-  fetchTreeCanopyDepth: async () => 14,
+  fetchTreeCanopyDepth: async () => mockCanopyDepth,
 }));
+
+let mockCanopyDepth = 14;
+beforeEach(() => {
+  mockCanopyDepth = 14;
+});
 
 const BLOCKHASH = 'EkSnNWid2cvwEVnVx9aBqawnmiCNiDgp3gUdkDPTKN1N';
 const OTHER = Keypair.generate().publicKey;
@@ -80,6 +90,7 @@ describe('checkBurnTransaction', () => {
     ['regular', 'Burn NFT'],
     ['pnft', 'Burn NFT'],
     ['cnft-v1', 'Burn compressed NFT'],
+    ['cnft-v2', 'Burn compressed NFT'],
     ['core', 'Burn NFT'],
   ])('accepts and describes the real %s burn we build', async (fixture, label) => {
     const { tx, burn } = await build(fixture);
@@ -88,7 +99,7 @@ describe('checkBurnTransaction', () => {
     expect(names).toContain(`teleburn:${INSCRIPTION}`);
   });
 
-  it.each(['regular', 'cnft-v1', 'core'])(
+  it.each(['regular', 'cnft-v1', 'cnft-v2', 'core'])(
     'refuses a %s burn of a different NFT',
     async (fixture) => {
       const { tx, burn } = await build(fixture);
@@ -244,9 +255,95 @@ describe('buildBurnMemoTransaction refusals', () => {
     expect(await buildAs(burned, burned.ownership.owner)).toBe('ALREADY_BURNED');
   });
 
-  it('refuses kinds that have no builder yet', async () => {
-    const cnftV2 = mainnet<DasAsset>('asset-cnft-v2');
-    expect(await buildAs(cnftV2, cnftV2.ownership.owner)).toBe('NOT_YET_IMPLEMENTED');
+  it('refuses kinds it does not know', async () => {
+    const asset = { ...mainnet<DasAsset>('asset-regular'), interface: 'SomethingNew' };
+    expect(await buildAs(asset, asset.ownership.owner)).toBe('UNSUPPORTED_STANDARD');
+  });
+});
+
+describe('compressed NFTs', () => {
+  const outcome = async (
+    version: 'v1' | 'v2',
+    change: (asset: DasAsset) => void = () => {},
+    proof: unknown = mainnet(`proof-cnft-${version}`),
+  ) => {
+    const asset = mainnet<DasAsset>(`asset-cnft-${version}`);
+    const collection = mainnet<DasAsset>('asset-cnft-v2-collection');
+    change(asset);
+    mockRpc({
+      ...coreRpc(asset, collection),
+      getAssetProof: proof,
+      getLatestBlockhash: { value: { blockhash: BLOCKHASH } },
+    });
+    const { id: mint, ownership } = asset;
+    const burn = { mint, owner: ownership.owner, inscriptionId: INSCRIPTION, rpcUrl: RPC_URL };
+    return buildBurnMemoTransaction(burn).then(
+      ({ transaction }) => VersionedTransaction.deserialize(Buffer.from(transaction, 'base64')),
+      (error: { code?: string }) => error.code,
+    );
+  };
+  const withFlags = (flags: number) => (asset: DasAsset) => {
+    if (asset.compression) asset.compression.flags = flags;
+  };
+
+  it('names the same fixed accounts as a real V2 burn', async () => {
+    const real = mainnet<RawTransaction>('tx-cnft-v2-burn');
+    const keys = accountKeysOf(real);
+    const inner = (real.meta?.innerInstructions ?? []).flatMap((group) => group.instructions);
+    const realCall = [...real.transaction.message.instructions, ...inner].find(
+      (ix) => keys[ix.programIdIndex] === BUBBLEGUM_PROGRAM.toBase58(),
+    );
+    const tx = await outcome('v2');
+    if (!(tx instanceof VersionedTransaction)) throw new Error(`refused: ${tx}`);
+    const call = TransactionMessage.decompile(tx.message).instructions.find((ix) =>
+      ix.programId.equals(BUBBLEGUM_PROGRAM),
+    );
+    expect(call?.keys.slice(7, 12).map((key) => key.pubkey.toBase58())).toEqual(
+      realCall?.accounts.slice(7, 12).map((index) => keys[index]),
+    );
+    expect(call?.keys[6]?.pubkey.toBase58()).toBe(mainnet<DasAsset>('asset-cnft-v2-collection').id);
+  });
+
+  it.each([1, 2, 5])('refuses a frozen V2 NFT (flags %i)', async (flags) => {
+    expect(await outcome('v2', withFlags(flags))).toBe('ASSET_FROZEN');
+  });
+
+  it('refuses while the whole collection is frozen', async () => {
+    const asset = mainnet<DasAsset>('asset-cnft-v2');
+    const collection = {
+      ...mainnet<DasAsset>('asset-cnft-v2-collection'),
+      plugins: { permanent_freeze_delegate: { data: { frozen: true } } },
+    };
+    mockRpc(coreRpc(asset, collection));
+    const burn = { mint: asset.id, owner: asset.ownership.owner, inscriptionId: INSCRIPTION };
+    await expect(buildBurnMemoTransaction({ ...burn, rpcUrl: RPC_URL })).rejects.toMatchObject({
+      code: 'ASSET_FROZEN',
+    });
+  });
+
+  it('builds a burn for a soulbound V2 NFT', async () => {
+    expect(await outcome('v2', withFlags(4))).toBeInstanceOf(VersionedTransaction);
+  });
+
+  it.each(['v1', 'v2'] as const)('refuses a delegated %s NFT', async (version) => {
+    const delegate = (asset: DasAsset) => {
+      asset.ownership.delegate = OTHER.toBase58();
+    };
+    expect(await outcome(version, delegate)).toBe('CNFT_DELEGATED');
+  });
+
+  it.each(['v1', 'v2'] as const)('refuses a %s NFT exactly when its burn is too big', async (v) => {
+    const deepest = mainnet<{ proof: string[] }>('proof-cnft-v1');
+    const results = [];
+    for (mockCanopyDepth = deepest.proof.length; mockCanopyDepth >= 0; mockCanopyDepth--) {
+      // oxlint-disable-next-line no-await-in-loop -- the mocked depth is shared
+      results.push(await outcome(v, undefined, deepest));
+    }
+    const built = results.filter((result) => result instanceof VersionedTransaction);
+    expect(new Set(results.slice(built.length))).toEqual(new Set(['CNFT_TOO_DEEP']));
+    const biggest = built.at(-1)?.serialize().length ?? 0;
+    expect(biggest).toBeLessThanOrEqual(1232);
+    expect(biggest + 32).toBeGreaterThan(1232);
   });
 });
 

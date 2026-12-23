@@ -12,10 +12,10 @@ export const LIBREPLEX_INSCRIPTION_PROGRAM = new PublicKey(
   'inscokhJarcjaEs59QbQ7hYjrKz25LEPRfCbP8EmdUp',
 );
 
-/** First eight bytes of sha256("global:burn"), Bubblegum's V1 burn. */
-export const BUBBLEGUM_BURN_DISCRIMINATOR = Uint8Array.from([116, 110, 29, 56, 107, 219, 42, 93]);
-const BURN_NONCE_OFFSET = 8 + 32 * 3;
-const BURN_TREE_ACCOUNT = 3;
+/** First eight bytes of sha256("global:burn") and sha256("global:burn_v2"). */
+const BUBBLEGUM_BURN = [116, 110, 29, 56, 107, 219, 42, 93];
+const BUBBLEGUM_BURN_V2 = [115, 210, 34, 240, 232, 143, 183, 16];
+const AFTER_THREE_HASHES = 8 + 32 * 3;
 
 /** Core's `BurnV1`: instruction 12, then "no compression proof". */
 export const CORE_BURN_DATA = Uint8Array.from([12, 0]);
@@ -38,12 +38,24 @@ export function cnftAssetId(tree: PublicKey, nonce: bigint): PublicKey {
   )[0];
 }
 
-/** The cNFT a Bubblegum instruction burns, or null if it is not a V1 burn. */
+/** The cNFT a Bubblegum instruction burns, or null if it is not a burn. A V2 burn counts only if the owner approved it. */
 export function burnedCnft(data: Uint8Array, accounts: string[]): string | null {
-  const tree = accounts[BURN_TREE_ACCOUNT];
-  if (data.length < BURN_NONCE_OFFSET + 8 || !tree) return null;
-  if (!BUBBLEGUM_BURN_DISCRIMINATOR.every((byte, i) => data[i] === byte)) return null;
+  const calls = (discriminator: number[]) => discriminator.every((byte, i) => data[i] === byte);
+  if (calls(BUBBLEGUM_BURN)) return cnftAt(accounts[3], data, AFTER_THREE_HASHES);
+  if (!calls(BUBBLEGUM_BURN_V2)) return null;
+
+  // A collection's burn delegate can burn NFTs that other people own. Only the owner can teleburn.
+  const [, payer, authority, owner, , tree] = accounts;
+  const approver = authority === BUBBLEGUM_PROGRAM.toBase58() ? payer : authority;
+  if (approver !== owner) return null;
+
+  const afterOption = (offset: number, size: number) => offset + (data[offset] ? 1 + size : 1);
+  const afterAssetDataHash = afterOption(AFTER_THREE_HASHES, 32);
+  return cnftAt(tree, data, afterOption(afterAssetDataHash, 1));
+}
+
+function cnftAt(tree: string | undefined, data: Uint8Array, nonceOffset: number): string | null {
+  if (!tree || data.length < nonceOffset + 8) return null;
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-  const nonce = view.getBigUint64(BURN_NONCE_OFFSET, true);
-  return cnftAssetId(new PublicKey(tree), nonce).toBase58();
+  return cnftAssetId(new PublicKey(tree), view.getBigUint64(nonceOffset, true)).toBase58();
 }

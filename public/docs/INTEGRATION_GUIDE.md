@@ -29,6 +29,9 @@ NFTs, because their token accounts are frozen.
 | Regular NFT | Token Metadata `burnV1` | `src/lib/local-burn/regular-burn.ts` |
 | Programmable NFT | Token Metadata `burnV1` | `src/lib/local-burn/pnft-burn.ts` |
 | Compressed NFT (Bubblegum V1) | Bubblegum `burn` with a fresh Merkle proof | `src/lib/local-burn/cnft-burn.ts` |
+| Compressed NFT (Bubblegum V2) | Bubblegum `burnV2` with a fresh Merkle proof | `src/lib/local-burn/cnft-burn.ts` |
+| Metaplex Core | Core `BurnV1` | `src/lib/local-burn/core-burn.ts` |
+| Numbered print | Token Metadata `burnV1`, naming the original | `src/lib/local-burn/print-burn.ts` |
 
 Before asking anyone to sign:
 
@@ -45,7 +48,8 @@ contains a teleburn memo. Accept a teleburn only when one transaction meets all 
 
 1. The transaction succeeded.
 2. It burned **the NFT in question**: a burn instruction for that mint, or a Bubblegum burn whose tree
-   and leaf derive to that asset ID.
+   and leaf derive to that asset ID. For Bubblegum V2, the NFT's owner must have approved the burn: a
+   collection can let somebody else burn its holders' NFTs.
 3. The same transaction contains a valid `teleburn:` memo.
 4. For NFTs with a mint account, the supply is now 0.
 

@@ -25,7 +25,7 @@ describe('detectAssetKind', () => {
     ['pnft', 'pnft'],
     ['core', 'core'],
     ['cnft-v1', 'cnft'],
-    ['cnft-v2', 'cnft-v2'],
+    ['cnft-v2', 'cnft'],
   ])('recognizes a real %s asset', async (fixture, kind) => {
     mockAsset(mainnet(`asset-${fixture}`));
     expect(await kindOf()).toBe(kind);
@@ -54,6 +54,37 @@ describe('detectAssetKind', () => {
     ]);
     expect(bs58.encode(leaf)).toBe(asset.compression?.asset_hash);
   });
+
+  it('reads everything a V2 leaf commits to', async () => {
+    const asset = mainnet<DasAsset>('asset-cnft-v2');
+    mockAsset(asset);
+    const { kind } = await detectAssetKind(asset.id, RPC_URL);
+    if (kind.kind !== 'cnft' || !kind.v2?.collection) throw new Error('not a V2 cNFT');
+
+    const owner = bs58.decode(asset.ownership.owner);
+    const leaf = hash([
+      Uint8Array.from([2]),
+      kind.assetId.toBytes(),
+      owner,
+      owner,
+      u64le(BigInt(kind.leafIndex)),
+      kind.dataHash,
+      kind.creatorHash,
+      hash(kind.v2.collection.toBytes()),
+      kind.v2.assetDataHash,
+      Uint8Array.from([kind.v2.flags]),
+    ]);
+    expect(bs58.encode(leaf)).toBe(asset.compression?.asset_hash);
+  });
+
+  it.each([{ flags: undefined }, { flags: 8 }, { asset_data_hash: undefined }])(
+    'refuses a V2 cNFT it cannot fully read: %o',
+    async (unreadable) => {
+      const asset = mainnet<DasAsset>('asset-cnft-v2');
+      mockAsset({ ...asset, compression: { ...asset.compression, ...unreadable } });
+      await expect(kindOf()).rejects.toBeInstanceOf(MalformedDasResponseError);
+    },
+  );
 
   it('refuses a cNFT whose hash is not 32 bytes', async () => {
     const asset = mainnet<DasAsset>('asset-cnft-v1');
