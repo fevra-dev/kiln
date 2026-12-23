@@ -2,6 +2,20 @@
 
 Newest first. Words marked with * are in the glossary at the bottom.
 
+## 2026-12-23 — Inscribed NFTs
+
+### 12. Find out what is possible before designing it
+
+**What happened.** We had planned a separate burn for inscribed NFTs that would also remove the inscription. Reading the
+program's source and 100 real accounts took minutes, and showed that the holder can never remove it. For SMB Gen2 nobody
+can, because the list of people allowed to do so is empty.
+
+**Why it matters.** The planned feature could not have worked. The right answer was smaller: burn the NFT the normal way
+and tell the user plainly what stays behind.
+
+**Also.** Our old check treated any account at the inscription's address as an inscription. Anyone can send a little SOL
+to an address, so a stranger could have made Kiln refuse somebody's NFT. We now check which program owns the account.
+
 ## 2026-12-23 — The pre-launch review
 
 ### 1. Invented test data hid a feature that never worked

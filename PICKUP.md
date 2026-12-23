@@ -4,23 +4,21 @@
 
 ## Exact next task
 
-Merge the stacked branches in order, then do the go-live steps below. Nothing here has been pushed.
+Finish the go-live steps below, then write the spec for Metaplex Core (see "After launch").
 
-| Order | Branch | Commits | What |
-|---|---|---|---|
-| 1 | `chore/prelaunch-deps-ci` | 9fa13e6, 619d0fa, f61ac75, 6dda13c | CI fixes, dependency upgrades, ADR-0018 and ADR-0019 |
-| 2 | `fix/prelaunch-safety` | 2a72dda and later | Safe burns, verification and RPC; phone layout; docs |
+| Work | Where |
+|---|---|
+| Pre-launch safety, dependencies, docs | on `main` since 2026-12-23 (PR 3 and PR 4, merge d01c1d1) and deployed to kiln.hot |
+| Inscribed NFTs | branch `feat/inscribed-nfts` |
 
-`fix/ci-pr-base-filter` holds only the first two commits of branch 1, so it needs no PR of its own.
-
-First file to read: `src/lib/local-burn/build-burn-memo-tx.ts`.
+First file to read: `src/lib/local-burn/detect.ts`.
 
 ## Go-live steps, in this order
 
-The old Helius key is dead and is also inside the JavaScript of the current live site. Production cannot build a
-burn today, and that is protecting users: **do not install a working key until the safety branch is deployed.**
+The new code is live, but it has no working Solana key yet, so every burn and lookup answers "Kiln can't reach Solana
+right now". It is safe to add a key now.
 
-1. Merge and deploy both branches.
+1. Done on 2026-12-23: both branches merged and deployed.
 2. Create a new Helius key. In Vercel, set it as `SOLANA_RPC_URL`. Put the same value in `.env.local`.
 3. Delete `NEXT_PUBLIC_SOLANA_RPC` from Vercel and `.env.local`. **Revoke every older Helius key**,
    not only the one in use today.
@@ -41,6 +39,14 @@ If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. E
 - One independent review of the safety code. It found one launch blocker: a stranger could make `/verify` call an NFT
   in the incinerator "teleburned". That and two smaller findings are fixed, each with a test. The rest are listed below.
 - **Not tested:** a real wallet extension, a phone, Safari, and a real burn.
+
+On `feat/inscribed-nfts`:
+
+- Jest: 127 of 127 passed. 8 deliberate breakages of the inscription code: tests caught all 8.
+- Simulated on mainnet: SMB #2832 (Metaplex), Fearless Bull #3045 (LibrePlex pNFT) and one LibrePlex regular NFT.
+- Browser with a stand-in wallet at 390 and 1280 px: Proceed stays disabled until the box is ticked, and an ordinary
+  NFT shows no notice.
+- LibrePlex's locked state is tested only by editing a real account's bytes. None of the 36 real ones found was locked.
 
 ## Decisions for the operator
 
@@ -71,11 +77,11 @@ If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. E
 ## After launch
 
 **Decided by the operator on 2026-12-23: Kiln should cover every type of NFT on Solana, including inscribed ones.**
-Today it refuses the types below. Each needs a spec before code, because a wrong burn cannot be undone.
+Today it refuses the types below. Items 2 to 6 each need a spec before code, because a wrong burn cannot be undone.
 
-1. **NFTs with a Metaplex or LibrePlex Inscription.** All 100 SMB Gen2 NFTs sampled have a Metaplex one. A plain pNFT
-   burn of SMB #2832 simulated successfully. Open question: can the owner also close the inscription account, or does
-   it stay on chain? The preview must say which.
+1. **NFTs with a Metaplex or LibrePlex Inscription: built** on `feat/inscribed-nfts`. The holder cannot close these
+   accounts. All 100 SMB Gen2 NFTs sampled have no authority left, so nobody can. The burn is the normal one, plus a
+   notice and a checkbox. Real NFTs of both kinds simulated successfully.
 2. **Metaplex Core.**
 3. **Print editions.**
 4. **Bubblegum V2 compressed NFTs.**

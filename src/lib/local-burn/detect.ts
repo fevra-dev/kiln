@@ -5,14 +5,16 @@
 
 import { PublicKey } from '@solana/web3.js';
 import { publicKeyBytes } from '@metaplex-foundation/umi';
-import {
-  LIBREPLEX_INSCRIPTION_PROGRAM,
-  MPL_INSCRIPTION_PROGRAM,
-  TOKEN_METADATA_PROGRAM,
-} from '../programs';
+import { TOKEN_METADATA_PROGRAM } from '../programs';
 import { RpcResponseError, rpcCall } from '../server-rpc';
 import type { NftKind, DasAsset } from './types';
 import { AssetNotFoundError, MalformedDasResponseError, NotAnNftError } from './errors';
+import {
+  INSCRIPTION_BYTES,
+  inscriptionAddresses,
+  readInscriptions,
+  type RawAccount,
+} from './solana-inscriptions';
 
 /** Token Metadata's `Key::EditionV1`: the account of a numbered print, not of a master edition. */
 const PRINT_EDITION_KEY = 1;
@@ -95,44 +97,34 @@ function decodeHash(field: string, value: string | undefined): Uint8Array {
   }
 }
 
-/**
- * DAS reports inscribed NFTs and prints as ordinary NFTs, so their accounts are checked directly.
- * Burning an inscribed NFT as an ordinary one leaves its inscription account behind.
- */
+/** DAS reports inscribed NFTs and prints as ordinary NFTs, so their accounts are checked directly. */
 async function classifyTokenMetadataNft(
   mint: PublicKey,
   iface: string,
   rpcUrl: string,
 ): Promise<NftKind> {
   const seed = (text: string) => new TextEncoder().encode(text);
-  const pda = (seeds: Uint8Array[], program: PublicKey) =>
-    PublicKey.findProgramAddressSync(seeds, program)[0].toBase58();
-
-  const addresses = [
-    pda(
-      [seed('Inscription'), MPL_INSCRIPTION_PROGRAM.toBytes(), mint.toBytes()],
-      MPL_INSCRIPTION_PROGRAM,
-    ),
-    pda([seed('inscription_v3'), mint.toBytes()], LIBREPLEX_INSCRIPTION_PROGRAM),
-    pda(
-      [seed('metadata'), TOKEN_METADATA_PROGRAM.toBytes(), mint.toBytes(), seed('edition')],
-      TOKEN_METADATA_PROGRAM,
-    ),
-  ];
-  const { value } = await rpcCall<{ value: Array<{ data: [string, string] } | null> }>(
+  const [editionAddress] = PublicKey.findProgramAddressSync(
+    [seed('metadata'), TOKEN_METADATA_PROGRAM.toBytes(), mint.toBytes(), seed('edition')],
+    TOKEN_METADATA_PROGRAM,
+  );
+  const addresses = [...inscriptionAddresses(mint), editionAddress.toBase58()];
+  const { value } = await rpcCall<{ value: Array<RawAccount | null> }>(
     rpcUrl,
     'getMultipleAccounts',
-    [addresses, { encoding: 'base64', dataSlice: { offset: 0, length: 1 } }],
+    [addresses, { encoding: 'base64', dataSlice: { offset: 0, length: INSCRIPTION_BYTES } }],
   );
   if (value?.length !== addresses.length) {
     throw new MalformedDasResponseError('getMultipleAccounts returned the wrong number of rows');
   }
-  const [mplInscription, libreplexInscription, edition] = value;
+  const [metaplex, metaplexMetadata, libreplex, edition] = value;
 
-  if (mplInscription) return { kind: 'mpl-inscription', mint };
-  if (libreplexInscription) return { kind: 'libreplex-inscription', mint };
   if (edition && Buffer.from(edition.data[0], 'base64')[0] === PRINT_EDITION_KEY) {
     return { kind: 'print-edition', mint };
   }
-  return { kind: iface === 'ProgrammableNFT' ? 'pnft' : 'regular', mint };
+  return {
+    kind: iface === 'ProgrammableNFT' ? 'pnft' : 'regular',
+    mint,
+    solanaInscriptions: readInscriptions(metaplex, metaplexMetadata, libreplex),
+  };
 }

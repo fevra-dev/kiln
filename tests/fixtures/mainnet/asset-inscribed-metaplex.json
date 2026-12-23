@@ -1,0 +1,125 @@
+{
+  "interface": "ProgrammableNFT",
+  "id": "JEGrd3hGwAj9tLUjTERphJcRWBYeEvX3Gz4nBzSExib4",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "https://arweave.net/w4RVczdWwyiWS8tXgDenLEL7iFDdu4bi2YVmGyQo_dE/2832.json",
+    "files": [
+      {
+        "uri": "https://arweave.net/_m-tolfQWlY8wgHoEbHOszwYLAMfpk9xVnlx5tIeOwg",
+        "mime": "image/png"
+      }
+    ],
+    "metadata": {
+      "attributes": [
+        {
+          "value": 2,
+          "trait_type": "Attributes Count"
+        },
+        {
+          "value": "Dark",
+          "trait_type": "Type"
+        },
+        {
+          "value": "None",
+          "trait_type": "Clothes"
+        },
+        {
+          "value": "Silver Earring",
+          "trait_type": "Ears"
+        },
+        {
+          "value": "None",
+          "trait_type": "Mouth"
+        },
+        {
+          "value": "None",
+          "trait_type": "Eyes"
+        },
+        {
+          "value": "Black Top Hat",
+          "trait_type": "Hat"
+        }
+      ],
+      "description": "SMB is a collection of 5000 randomly generated 24x24 pixels NFTs on the Solana Blockchain. Each SolanaMonkey is unique and comes with different type and attributes varying in rarity.",
+      "name": "SMB #2832",
+      "symbol": "SMB",
+      "token_standard": "ProgrammableNonFungible"
+    },
+    "links": {
+      "external_url": "https://solanamonkey.business/",
+      "image": "https://arweave.net/_m-tolfQWlY8wgHoEbHOszwYLAMfpk9xVnlx5tIeOwg"
+    },
+    "category": "image"
+  },
+  "authorities": [
+    {
+      "address": "mdaoxg4DVGptU4WSpzGyVpK3zqsgn7Qzx5XNgWTcEA2",
+      "scopes": ["full"]
+    }
+  ],
+  "compression": {
+    "eligible": false,
+    "compressed": false,
+    "data_hash": "",
+    "creator_hash": "",
+    "asset_hash": "",
+    "tree": "",
+    "seq": 0,
+    "leaf_id": 0
+  },
+  "grouping": [
+    {
+      "group_key": "collection",
+      "group_value": "SMBtHCCC6RYRutFEPb4gZqeBLUZbMNhRKaMKZZLHi7W"
+    }
+  ],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0,
+    "basis_points": 0,
+    "primary_sale_happened": true,
+    "locked": false
+  },
+  "creators": [
+    {
+      "address": "mdaoxg4DVGptU4WSpzGyVpK3zqsgn7Qzx5XNgWTcEA2",
+      "share": 0,
+      "verified": true
+    },
+    {
+      "address": "HAryckvjyViFQEmhmMoCtqqBMJnpXEYViamyDhZUJfnG",
+      "share": 100,
+      "verified": false
+    },
+    {
+      "address": "9uBX3ASjxWvNBAD1xjbVaKA74mWGZys3RGSF7DdeDD3F",
+      "share": 0,
+      "verified": false
+    }
+  ],
+  "ownership": {
+    "frozen": true,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "single",
+    "owner": "BMaLYu2akppioNgrU6cabaKhUHNwfWiUhRVRcHWCUPGF"
+  },
+  "supply": {
+    "print_max_supply": 0,
+    "print_current_supply": 0,
+    "edition_nonce": 253
+  },
+  "mutable": false,
+  "burnt": false,
+  "token_info": {
+    "supply": 1,
+    "decimals": 0,
+    "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "mint_authority": "HHezZBw5traJiF8aX4bUdnucTTKL1wggwCLDsVx9b5Ub",
+    "freeze_authority": "HHezZBw5traJiF8aX4bUdnucTTKL1wggwCLDsVx9b5Ub",
+    "balance": 1,
+    "associated_token_address": "3d7j3MeEFhRd1BVdj6LP3cRh65WpMZqcBrxE9BVsTsqs"
+  }
+}

@@ -86,8 +86,6 @@ export async function buildBurnMemoTransaction(args: BuildBurnMemoArgs): Promise
     case 'cnft-v2':
     case 'print-edition':
     case 'core':
-    case 'mpl-inscription':
-    case 'libreplex-inscription':
       throw new NotYetImplementedError(kind.kind);
     case 'unknown':
       throw new UnsupportedStandardError();
@@ -116,5 +114,6 @@ export async function buildBurnMemoTransaction(args: BuildBurnMemoArgs): Promise
     transaction: Buffer.from(tx.serialize()).toString('base64'),
     nftKind: kind.kind,
     nftName: displayText(asset.content?.metadata?.name),
+    solanaInscriptions: 'solanaInscriptions' in kind ? kind.solanaInscriptions : [],
   };
 }

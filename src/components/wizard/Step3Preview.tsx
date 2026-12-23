@@ -19,6 +19,7 @@ import type { DryRunReport } from '@/lib/dry-run';
 import { SimulationSkeleton } from '../ui/Skeleton';
 import { useInscriptionPreflight } from '@/lib/hooks/useInscriptionPreflight';
 import { InscriptionPanel } from '@/components/preflight/InscriptionPanel';
+import { SolanaInscriptionNotice } from '@/components/preflight/SolanaInscriptionNotice';
 
 interface Step3PreviewProps {
   formData: TeleburnFormData;
@@ -38,6 +39,9 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
   const [error, setError] = useState<string | null>(null);
   const preflight = useInscriptionPreflight(formData.inscriptionId);
   const [inscriptionAcknowledged, setInscriptionAcknowledged] = useState(false);
+  const [leftoverAcknowledged, setLeftoverAcknowledged] = useState(false);
+  const leavesData = report !== null && report.solanaInscriptions.length > 0;
+  const canProceed = inscriptionAcknowledged && (!leavesData || leftoverAcknowledged);
 
   const executeDryRun = useCallback(async () => {
     if (!publicKey) {
@@ -48,6 +52,7 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
     setLoading(true);
     setError(null);
     setReport(null);
+    setLeftoverAcknowledged(false);
 
     try {
       const response = await fetch('/api/tx/simulate', {
@@ -173,6 +178,13 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
             )}
           </div>
 
+          {leavesData && (
+            <SolanaInscriptionNotice
+              inscriptions={report.solanaInscriptions}
+              onAcknowledgedChange={setLeftoverAcknowledged}
+            />
+          )}
+
           <DryRunPreview report={report} onDownloadReceipt={handleDownloadReceipt} />
 
           {/* Action Buttons */}
@@ -184,17 +196,13 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
             {report.error === null ? (
               <button
                 onClick={onComplete}
-                disabled={!inscriptionAcknowledged}
+                disabled={!canProceed}
                 className="terminal-button px-8 py-3"
                 style={{
-                  opacity: inscriptionAcknowledged ? 1 : 0.5,
-                  cursor: inscriptionAcknowledged ? 'pointer' : 'not-allowed',
+                  opacity: canProceed ? 1 : 0.5,
+                  cursor: canProceed ? 'pointer' : 'not-allowed',
                 }}
-                title={
-                  inscriptionAcknowledged
-                    ? ''
-                    : 'Complete the inscription pre-flight before proceeding'
-                }
+                title={canProceed ? '' : 'Complete the confirmations above before proceeding'}
               >
                 ⚡ PROCEED TO EXECUTION →
               </button>

@@ -35,11 +35,14 @@ Both take the same body. `mint` is the mint address, or the asset ID of a compre
 `/api/tx/burn-memo` returns:
 
 ```json
-{ "transaction": "<base64 unsigned VersionedTransaction>", "nftKind": "pnft", "nftName": "Mad Lads #8825" }
+{ "transaction": "<base64 unsigned VersionedTransaction>", "nftKind": "pnft", "nftName": "Mad Lads #8825", "solanaInscriptions": [] }
 ```
 
+`solanaInscriptions` lists data the burn leaves on Solana, as `{ "standard": "Metaplex" | "LibrePlex",
+"locked": boolean }`. If it is not empty, tell the user before they sign.
+
 `/api/tx/simulate` returns `{ "report": … }` with the decoded `instructions`, `feeLamports`,
-`unitsConsumed`, `logs`, and `error`. `error` is `null` when the simulated burn succeeded.
+`unitsConsumed`, `solanaInscriptions`, `logs`, and `error`. `error` is `null` when the simulated burn succeeded.
 
 ### `/api/verify`
 
