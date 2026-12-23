@@ -19,7 +19,7 @@ Kiln is a **teleburn protocol** for permanently migrating Solana NFTs to Bitcoin
 - **Single Transaction Burn** - Burn + memo in one atomic transaction
 - **On-Chain Proof** - Simple `teleburn:<inscription_id>` memo format
 - **Minimal Protocol** - ~78 bytes on-chain (vs 250+ bytes for JSON)
-- **Multi-Standard Support** - Regular NFTs, programmable NFTs (pNFT), and compressed NFTs (cNFT)
+- **Multi-Standard Support** - Regular and programmable NFTs, numbered prints, compressed NFTs (cNFT) and Metaplex Core
 - **Public Verification** - Anyone can verify a teleburn at `/verify`
 - **Bidirectional Linkage** - Solana memo ↔ Bitcoin metadata
 
@@ -98,9 +98,9 @@ All standards produce the **same** `teleburn:` memo and are verified identically
 | Programmable NFT (pNFT) | ✅ Supported | Metaplex Token Metadata `burnV1` |
 | NFT with a Metaplex or LibrePlex Inscription | ✅ Supported | Token Metadata `burnV1`. The inscription data stays on Solana, and you confirm that first |
 | Compressed NFT (Bubblegum V1) | ✅ Supported | Bubblegum `burn` + Merkle proof (owner-only) |
+| Compressed NFT (Bubblegum V2) | ✅ Supported | Bubblegum `burnV2` + Merkle proof (owner-only) |
 | Numbered print edition | ✅ Supported | Token Metadata `burnV1`. If you also hold the original, the print's number could be used again, and you confirm that first |
 | Metaplex Core | ✅ Supported | Core `BurnV1` (owner-only, see below) |
-| Compressed NFT (Bubblegum V2) | 🔜 Planned | — |
 | Programmable print editions | 🔜 Planned | — |
 
 Kiln refuses the planned types with a clear message before anything is signed.

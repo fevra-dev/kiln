@@ -2,6 +2,17 @@
 
 Newest first. Words marked with * are in the glossary at the bottom.
 
+## 2026-12-23 — Bubblegum V2
+
+### 16. Measure the real thing instead of estimating it
+
+**What happened.** A Solana transaction can hold 1,232 bytes. To spot compressed NFTs whose burn would not fit, Kiln used
+a formula with a guessed starting size. The guess was too low, so some burns that were too big passed the check and
+would have failed later with a technical error. No NFT was at risk, but the message would have been confusing.
+
+**What we do now.** Build the transaction and measure it. The test tries every size from smallest to largest and checks
+that the refusal starts exactly where the limit is.
+
 ## 2026-12-23 — Print editions
 
 ### 15. "The latest few" is a list strangers can fill

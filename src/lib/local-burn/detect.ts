@@ -3,6 +3,7 @@
  * See: docs/superpowers/specs/2026-05-19-cnft-burn-and-asset-foundation-design.md §4
  */
 
+import { isValidLeafSchemaV2Flags } from '@metaplex-foundation/mpl-bubblegum';
 import { PublicKey } from '@solana/web3.js';
 import { publicKeyBytes } from '@metaplex-foundation/umi';
 import { TOKEN_METADATA_PROGRAM } from '../programs';
@@ -50,9 +51,7 @@ async function classify(asset: DasAsset, rpcUrl: string): Promise<NftKind> {
 
   // Compression beats the interface check: a cNFT can report interface 'V1_NFT'.
   if (asset.compression?.compressed === true) {
-    return iface === 'MplBubblegumV2'
-      ? { kind: 'cnft-v2', assetId: new PublicKey(asset.id) }
-      : classifyCnft(asset, asset.compression);
+    return classifyCnft(asset, asset.compression);
   }
 
   // DAS labels some fungible tokens "Custom" (USDC is one), so the numbers decide, not the label.
@@ -66,11 +65,10 @@ async function classify(asset: DasAsset, rpcUrl: string): Promise<NftKind> {
     case 'V2_NFT':
       return classifyTokenMetadataNft(new PublicKey(asset.id), iface, rpcUrl);
     case 'MplCoreAsset': {
-      const collection = asset.grouping?.find((g) => g.group_key === 'collection')?.group_value;
       return {
         kind: 'core',
         assetId: new PublicKey(asset.id),
-        collection: collection ? new PublicKey(collection) : null,
+        collection: collectionOf(asset),
       };
     }
     case 'MplCoreCollection':
@@ -81,6 +79,11 @@ async function classify(asset: DasAsset, rpcUrl: string): Promise<NftKind> {
     default:
       return { kind: 'unknown', daInterface: iface, identifier: asset.id };
   }
+}
+
+function collectionOf(asset: DasAsset): PublicKey | null {
+  const collection = asset.grouping?.find((g) => g.group_key === 'collection')?.group_value;
+  return collection ? new PublicKey(collection) : null;
 }
 
 function classifyCnft(asset: DasAsset, c: NonNullable<DasAsset['compression']>): NftKind {
@@ -94,6 +97,19 @@ function classifyCnft(asset: DasAsset, c: NonNullable<DasAsset['compression']>):
     leafIndex: c.leaf_id,
     dataHash: decodeHash('data_hash', c.data_hash),
     creatorHash: decodeHash('creator_hash', c.creator_hash),
+    v2: asset.interface === 'MplBubblegumV2' ? readV2Leaf(asset, c) : null,
+  };
+}
+
+function readV2Leaf(asset: DasAsset, c: NonNullable<DasAsset['compression']>) {
+  const { flags } = c;
+  if (flags === undefined || !isValidLeafSchemaV2Flags(flags)) {
+    throw new MalformedDasResponseError('compressed asset has unreadable flags');
+  }
+  return {
+    collection: collectionOf(asset),
+    assetDataHash: decodeHash('asset_data_hash', c.asset_data_hash),
+    flags,
   };
 }
 

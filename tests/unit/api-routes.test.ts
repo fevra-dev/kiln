@@ -102,16 +102,14 @@ describe('API routes', () => {
   });
 
   it('explains a refusal in plain words', async () => {
-    const cnftV2 = mainnet<{ id: string; ownership: { owner: string } }>('asset-cnft-v2');
-    mockRpc({ getAsset: cnftV2 });
+    const asset = mainnet<{ id: string; ownership: { owner: string } }>('asset-regular');
+    mockRpc({ getAsset: { ...asset, interface: 'SomethingNew' } });
     const response = await call('tx/burn-memo', {
       ...BURN,
-      mint: cnftV2.id,
-      owner: cnftV2.ownership.owner,
+      mint: asset.id,
+      owner: asset.ownership.owner,
     });
     expect(response.status).toBe(400);
-    expect((await response.json()).error).toMatch(
-      /Bubblegum V2 compressed NFTs can't be teleburned yet/,
-    );
+    expect((await response.json()).error).toMatch(/doesn't recognize this kind of asset/);
   });
 });

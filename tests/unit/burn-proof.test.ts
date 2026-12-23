@@ -1,7 +1,12 @@
 import { SystemProgram } from '@solana/web3.js';
 import bs58 from 'bs58';
-import { extractTeleburn, findTeleburns, type RawTransaction } from '@/lib/burn-proof';
-import { MEMO_PROGRAM, MPL_CORE_PROGRAM } from '@/lib/programs';
+import {
+  accountKeysOf,
+  extractTeleburn,
+  findTeleburns,
+  type RawTransaction,
+} from '@/lib/burn-proof';
+import { BUBBLEGUM_PROGRAM, MEMO_PROGRAM, MPL_CORE_PROGRAM } from '@/lib/programs';
 import { INCINERATOR } from '@/lib/teleburn';
 import { verifyTeleburn } from '@/lib/verify-teleburn';
 import { INSCRIPTION, RPC_URL, mainnet, mockRpc } from '../helpers';
@@ -10,11 +15,17 @@ const PNFT = 'JEKNNk32A6Vg6wG4q9b3mN5J6W5d9QiXGRYcS1JLTQjN';
 const CNFT = 'JEKN8CVP7xLgggqTM6ghiPDutc6EeWcThmDtEPbogaX6';
 /** Its original is in the same transaction and must not count as burned. */
 const PRINT = 'FfNPAYnQsFBJnBfekuX54rEuBQBPgGUxJ4GMPKFaLcPA';
+const CNFT_V2 = 'BRS3akBZDXCZwa7xGaMqCik8VRHpkK8Y6EitWrwqdtPD';
 const CORE = 'Fmgu8ixtz1PijtCE2oDWLawVi8YSD8rDRgaVYPtGNBas';
 const MEMO = `teleburn:${INSCRIPTION}`;
 
 /** A real burn from mainnet with memo instructions added. */
-type BurnFixture = 'tx-print-burn' | 'tx-pnft-burn' | 'tx-cnft-burn' | 'tx-core-burn';
+type BurnFixture =
+  | 'tx-print-burn'
+  | 'tx-pnft-burn'
+  | 'tx-cnft-burn'
+  | 'tx-cnft-v2-burn'
+  | 'tx-core-burn';
 function burnWithMemo(fixture: BurnFixture, ...memos: string[]) {
   const tx = mainnet<RawTransaction>(fixture);
   const { message } = tx.transaction;
@@ -42,6 +53,7 @@ describe('extractTeleburn', () => {
   it.each([
     ['tx-pnft-burn', PNFT],
     ['tx-cnft-burn', CNFT],
+    ['tx-cnft-v2-burn', CNFT_V2],
     ['tx-core-burn', CORE],
     ['tx-print-burn', PRINT],
   ] as const)('accepts a real %s that carries a memo', (fixture, asset) => {
@@ -60,6 +72,26 @@ describe('extractTeleburn', () => {
   it('rejects a memo whose transaction burned nothing', () => {
     const tx = burnWithMemo('tx-pnft-burn', MEMO);
     meta(tx).postTokenBalances = meta(tx).preTokenBalances;
+    expect(extractTeleburn(tx)).toBeNull();
+  });
+
+  it('does not count a V2 burn that somebody other than the owner approved', () => {
+    const tx = burnWithMemo('tx-cnft-v2-burn', MEMO);
+    const keys = accountKeysOf(tx);
+    const inner = (meta(tx).innerInstructions ?? []).flatMap((group) => group.instructions);
+    const call = [...tx.transaction.message.instructions, ...inner].find(
+      (ix) => keys[ix.programIdIndex] === BUBBLEGUM_PROGRAM.toBase58(),
+    );
+    if (!call) throw new Error('fixture has no Bubblegum call');
+    const program = call.programIdIndex;
+    const somebodyElse = call.accounts[5] ?? 0;
+    const [tree, payer = 0, , ...rest] = call.accounts;
+
+    call.accounts = [tree ?? 0, payer, program, ...rest];
+    expect(extractTeleburn(tx)?.asset).toBe(CNFT_V2);
+    call.accounts = [tree ?? 0, payer, somebodyElse, ...rest];
+    expect(extractTeleburn(tx)).toBeNull();
+    call.accounts = [tree ?? 0, somebodyElse, program, ...rest];
     expect(extractTeleburn(tx)).toBeNull();
   });
 
@@ -233,6 +265,13 @@ describe('verifyTeleburn', () => {
     expect((await verifyTeleburn(CNFT, RPC_URL)).status).toBe('teleburned');
     mockCnft(burnWithMemo('tx-cnft-burn'));
     expect((await verifyTeleburn(CNFT, RPC_URL)).status).toBe('burned');
+
+    mockRpc({
+      getAsset: mainnet('asset-cnft-v2-burned'),
+      getSignaturesForAsset: { items: [['burn', 'BurnV2']] },
+      getTransaction: burnWithMemo('tx-cnft-v2-burn', MEMO),
+    });
+    expect((await verifyTeleburn(CNFT_V2, RPC_URL)).status).toBe('teleburned');
 
     mockRpc({ getAsset: mainnet('asset-cnft-v1') });
     expect((await verifyTeleburn('any', RPC_URL)).status).toBe('active');

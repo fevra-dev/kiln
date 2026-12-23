@@ -76,7 +76,7 @@ A memo alone never counts. Anyone can write a memo that mentions someone else's 
 | `ASSET_NOT_FOUND` | 404 | No NFT at that address. |
 | `ALREADY_BURNED` | 409 | The NFT was already burned. |
 | `ORIGINAL_NOT_FOUND` | 409 | A numbered print's original NFT, which the burn has to name, could not be found. |
-| `ASSET_FROZEN` | 409 | The Metaplex Core NFT is frozen. |
+| `ASSET_FROZEN` | 409 | The Metaplex Core or Bubblegum V2 NFT, or its collection, is frozen. |
 | `ASSET_WALLET_NOT_EMPTY` | 409 | The Core NFT's own wallet still holds something. The message names the wallet. |
 | `BURN_NEEDS_APPROVAL` | 400 | Another program may have to approve the burn, which Kiln doesn't support. |
 | `CNFT_DELEGATED` | 409 | The compressed NFT is delegated, usually because it is listed. |

@@ -5,8 +5,7 @@
  */
 
 import { PublicKey } from '@solana/web3.js';
-import { burn as bubblegumBurn } from '@metaplex-foundation/mpl-bubblegum';
-import { setComputeUnitLimit, setComputeUnitPrice } from '@metaplex-foundation/mpl-toolbox';
+import { LeafSchemaV2Flags, burn, burnV2 } from '@metaplex-foundation/mpl-bubblegum';
 import {
   transactionBuilder,
   publicKey,
@@ -15,20 +14,15 @@ import {
   type Umi,
   type TransactionBuilder,
 } from '@metaplex-foundation/umi';
-import { withSplMemoString } from './ix-helpers';
+import { fetchAsset } from './detect';
+import { withComputeBudget, withSplMemoString } from './ix-helpers';
 import { buildRetireMemo } from './memo';
 import { fetchAssetProof, fetchTreeCanopyDepth, sliceProof } from './cnft-proof';
-import { CnftDelegatedError, CnftTooDeepError } from './errors';
+import { AssetFrozenError, CnftDelegatedError, CnftTooDeepError } from './errors';
 import type { DasAsset, NftKind } from './types';
 
 const CNFT_BURN_COMPUTE_UNITS = 300_000;
-const MAX_TX_SIZE = 1232;
-const BASE_TX_BYTES = 280;
-const PER_PROOF_NODE_BYTES = 32;
-
-export function estimateCnftBurnSize(slicedProofLength: number): number {
-  return BASE_TX_BYTES + slicedProofLength * PER_PROOF_NODE_BYTES;
-}
+const FROZEN = LeafSchemaV2Flags.FrozenByOwner | LeafSchemaV2Flags.FrozenByPermDelegate;
 
 export async function buildCnftBurn(args: {
   umi: Umi;
@@ -47,6 +41,11 @@ export async function buildCnftBurn(args: {
     throw new CnftDelegatedError();
   }
 
+  const { v2 } = args.kindInfo;
+  if (v2 && (v2.flags & FROZEN || (await isCollectionFrozen(v2.collection, args.rpcUrl)))) {
+    throw new AssetFrozenError();
+  }
+
   // Fetch fresh proof (network call)
   const proof = await fetchAssetProof(args.kindInfo.assetId, args.rpcUrl);
 
@@ -54,35 +53,50 @@ export async function buildCnftBurn(args: {
   const canopyDepth = await fetchTreeCanopyDepth(args.kindInfo.tree, args.umi, args.rpcUrl);
   const slicedProof = sliceProof(proof.proof, canopyDepth);
 
-  // Pre-flight: tx size check
-  if (estimateCnftBurnSize(slicedProof.length) > MAX_TX_SIZE) throw new CnftTooDeepError();
+  const leaf = {
+    merkleTree: publicKey(args.kindInfo.tree.toBase58()),
+    root: publicKeyBytes(proof.root),
+    dataHash: args.kindInfo.dataHash,
+    creatorHash: args.kindInfo.creatorHash,
+    nonce: args.kindInfo.leafIndex,
+    index: args.kindInfo.leafIndex,
+    proof: slicedProof.map((node) => publicKey(node)),
+  };
+  const owner = createNoopSigner(publicKey(args.ownerPubkey.toBase58()));
+  const burnLeaf = v2
+    ? burnV2(args.umi, {
+        ...leaf,
+        payer: owner,
+        leafOwner: owner.publicKey,
+        assetDataHash: v2.assetDataHash,
+        flags: v2.flags,
+        ...(v2.collection && { coreCollection: publicKey(v2.collection.toBase58()) }),
+      })
+    : burn(args.umi, { ...leaf, leafOwner: owner });
 
-  const rootBytes = publicKeyBytes(proof.root);
-  const proofPubkeys = slicedProof.map((p) => publicKey(p));
-
-  // Build transaction
-  let tb = transactionBuilder();
-  tb = tb.add(setComputeUnitLimit(args.umi, { units: CNFT_BURN_COMPUTE_UNITS }));
-  tb = tb.add(setComputeUnitPrice(args.umi, { microLamports: args.priorityMicrolamports }));
-
-  const ownerSigner = createNoopSigner(publicKey(args.ownerPubkey.toBase58()));
-
-  tb = tb.add(
-    bubblegumBurn(args.umi, {
-      leafOwner: ownerSigner,
-      merkleTree: publicKey(args.kindInfo.tree.toBase58()),
-      root: rootBytes,
-      dataHash: args.kindInfo.dataHash,
-      creatorHash: args.kindInfo.creatorHash,
-      nonce: args.kindInfo.leafIndex,
-      index: args.kindInfo.leafIndex,
-      proof: proofPubkeys,
-    }),
+  const tb = withSplMemoString(
+    withComputeBudget(args.umi, transactionBuilder(), {
+      cu: CNFT_BURN_COMPUTE_UNITS,
+      microLamports: args.priorityMicrolamports,
+    }).add(burnLeaf),
+    buildRetireMemo({ inscriptionId: args.inscriptionId }),
   );
-
-  // Attach teleburn memo (v1.0 format: teleburn:<inscriptionId>)
-  const memo = buildRetireMemo({ inscriptionId: args.inscriptionId });
-  tb = withSplMemoString(tb, memo);
-
+  if (!fitsInOneTransaction(tb, args.umi)) throw new CnftTooDeepError();
   return tb;
+}
+
+async function isCollectionFrozen(collection: PublicKey | null, rpcUrl: string): Promise<boolean> {
+  if (!collection) return false;
+  const { plugins } = await fetchAsset(collection.toBase58(), rpcUrl);
+  return plugins?.permanent_freeze_delegate?.data?.frozen === true;
+}
+
+/** web3.js throws a RangeError instead of serializing a message larger than a packet. */
+function fitsInOneTransaction(tb: TransactionBuilder, umi: Umi): boolean {
+  try {
+    return tb.fitsInOneTransaction(umi);
+  } catch (error) {
+    if (error instanceof RangeError) return false;
+    throw error;
+  }
 }

@@ -14,8 +14,9 @@ export type NftKind =
       /** 32 bytes, already decoded from the base58 that DAS returns. */
       dataHash: Uint8Array;
       creatorHash: Uint8Array;
+      /** Present when the NFT is in a Bubblegum V2 tree, whose leaves commit to more. */
+      v2: { collection: PublicKey | null; assetDataHash: Uint8Array; flags: number } | null;
     }
-  | { kind: 'cnft-v2'; assetId: PublicKey }
   | {
       kind: 'print-edition';
       mint: PublicKey;
@@ -73,6 +74,9 @@ export interface DasAsset {
     leaf_id?: number;
     data_hash?: string;
     creator_hash?: string;
+    /** Bubblegum V2 only. */
+    asset_data_hash?: string;
+    flags?: number;
     asset_hash?: string;
     seq?: number;
   };

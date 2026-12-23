@@ -24,6 +24,8 @@ const ASSETS = {
   'core-collected': 'GGcYSMCjRg9BFSYFtziVoHewayA2PqcyngF3EPDKj99Q',
   fungible: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
   'cnft-burned': 'JEKN8CVP7xLgggqTM6ghiPDutc6EeWcThmDtEPbogaX6',
+  'cnft-v2-burned': 'BRS3akBZDXCZwa7xGaMqCik8VRHpkK8Y6EitWrwqdtPD',
+  'cnft-v2-collection': '7skF9ipY3X96BpD8mYNvzE59qBQcuj1rPUk6EGWAj3ms',
   'pnft-burned': 'JEKNNk32A6Vg6wG4q9b3mN5J6W5d9QiXGRYcS1JLTQjN',
 };
 
@@ -129,17 +131,23 @@ for (const [name, id] of Object.entries(INSCRIBED)) {
   save(`asset-${name}`, await rpc('getAsset', { id }));
   save(`accounts-${name}`, accounts);
 }
-if (only.length > 0) process.exit(0);
+for (const name of ['cnft-v1', 'cnft-v2']) {
+  if (wanted(`proof-${name}`)) {
+    save(`proof-${name}`, await rpc('getAssetProof', { id: ASSETS[name] }));
+  }
+}
+for (const name of ['cnft', 'cnft-v2']) {
+  if (!wanted(`tx-${name}-burn`)) continue;
+  const id = ASSETS[`${name}-burned`];
+  const { items } = await rpc('getSignaturesForAsset', { id, page: 1, limit: 50 });
+  const [signature] = items.find(([, kind]) => /burn/i.test(kind));
+  save(`tx-${name}-burn`, await getTx(signature));
+}
 
-save('proof-cnft-v1', await rpc('getAssetProof', { id: ASSETS['cnft-v1'] }));
-
-const cnftSigs = await rpc('getSignaturesForAsset', {
-  id: ASSETS['cnft-burned'],
-  page: 1,
-  limit: 50,
-});
-const cnftBurn = cnftSigs.items.find(([, kind]) => /burn/i.test(kind));
-save('tx-cnft-burn', await getTx(cnftBurn[0]));
-
-const pnftSigs = await rpc('getSignaturesForAddress', [ASSETS['pnft-burned'], { limit: 1 }]);
-save('tx-pnft-burn', await getTx(pnftSigs[0].signature));
+if (wanted('tx-pnft-burn')) {
+  const [{ signature }] = await rpc('getSignaturesForAddress', [
+    ASSETS['pnft-burned'],
+    { limit: 1 },
+  ]);
+  save('tx-pnft-burn', await getTx(signature));
+}

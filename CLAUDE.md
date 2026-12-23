@@ -32,10 +32,9 @@ Both tx routes call `buildBurnMemoTransaction` (`src/lib/local-burn/build-burn-m
 | kind | status | burn path |
 |---|---|---|
 | `regular`, `pnft` | ✅ | Token Metadata `burnV1` |
-| `cnft` (Bubblegum V1) | ✅ | Bubblegum `burn` + fresh DAS proof, canopy sliced off, ≤ 1232 B, owner only |
+| `cnft` (Bubblegum V1, V2) | ✅ | Bubblegum `burn` or `burnV2` + fresh DAS proof, canopy sliced off, ≤ 1232 B, owner only |
 | `core` | ✅ | Core `BurnV1`, built by hand in `core-burn.ts`; owner only |
 | `print-edition` | ✅ | Token Metadata `burnV1` that also names the original (`print-burn.ts`); programmable prints are refused |
-| `cnft-v2` | ⛔ `NotYetImplementedError` | each needs a spec |
 | `unknown` | ⛔ `UnsupportedStandardError` | — |
 
 **Solana inscriptions** (Metaplex, LibrePlex) are not a kind. A `regular` or `pnft` may carry them, and it burns the
@@ -48,6 +47,9 @@ wallet holds both, the burn frees the print's number, so Step 3 requires a check
 
 **Warnings are rechecked at signing.** Step 4 compares the built burn with what the user accepted in Step 3
 (`burn-disclosures.ts`). A new warning belongs in `BurnDisclosures`.
+
+**Bubblegum V2** leaves also commit to a collection, flags and an asset-data hash, held in `kind.v2`. A collection can
+name somebody who may burn its holders' NFTs, so `burnedCnft` counts a V2 burn only if the leaf owner approved it.
 
 **Metaplex Core** has no mint and no token account. A burned asset leaves one zero byte on chain, and Metaplex's fee
 collection later hands that byte to the System Program, so `/verify` accepts both owners. Every asset also owns a
