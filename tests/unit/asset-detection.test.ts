@@ -14,7 +14,7 @@ import { RPC_URL, mainnet, mockRpc } from '../helpers';
 const MASTER_EDITION = { data: [Buffer.from([6]).toString('base64'), 'base64'] };
 const PRINT_EDITION = { data: [Buffer.from([1]).toString('base64'), 'base64'] };
 
-function mockAsset(asset: unknown, accounts: unknown[] = [null, null, MASTER_EDITION]) {
+function mockAsset(asset: unknown, accounts: unknown[] = [null, null, null, MASTER_EDITION]) {
   return mockRpc({ getAsset: asset, getMultipleAccounts: { value: accounts } });
 }
 const kindOf = async () => (await detectAssetKind('any', RPC_URL)).kind.kind;
@@ -62,15 +62,88 @@ describe('detectAssetKind', () => {
   });
 
   it('tells a numbered print apart from its master', async () => {
-    mockAsset(mainnet('asset-print-edition'), [null, null, PRINT_EDITION]);
+    mockAsset(mainnet('asset-print-edition'), [null, null, null, PRINT_EDITION]);
     expect(await kindOf()).toBe('print-edition');
   });
 
-  it('spots inscribed NFTs that DAS reports as ordinary ones', async () => {
-    mockAsset(mainnet('asset-regular'), [MASTER_EDITION, null, MASTER_EDITION]);
-    expect(await kindOf()).toBe('mpl-inscription');
-    mockAsset(mainnet('asset-regular'), [null, MASTER_EDITION, MASTER_EDITION]);
-    expect(await kindOf()).toBe('libreplex-inscription');
+  describe('inscribed NFTs', () => {
+    type Account = { owner: string; data: [string, string] };
+
+    /** Answers by address, so looking in the wrong place finds nothing. */
+    const detect = async (name: string, change: (accounts: Account[]) => void = () => {}) => {
+      const accounts = mainnet<Record<string, Account | null>>(`accounts-${name}`);
+      change(Object.values(accounts).filter((account) => account !== null));
+      const asset = mainnet<DasAsset>(`asset-${name}`);
+      mockRpc({
+        getAsset: asset,
+        getMultipleAccounts: ([addresses]: [string[]]) => ({
+          value: addresses.map((address) => accounts[address] ?? null),
+        }),
+      });
+      const { kind } = await detectAssetKind(asset.id, RPC_URL);
+      return 'solanaInscriptions' in kind ? kind.solanaInscriptions : kind.kind;
+    };
+    const METAPLEX = '1NSCRfGeyo7wPUazGbaPBUsTM49e1k2aXewHGARfzSo';
+    const LIBREPLEX = 'inscokhJarcjaEs59QbQ7hYjrKz25LEPRfCbP8EmdUp';
+    const edit = (account: Account | undefined, change: (data: Buffer) => Buffer) => {
+      if (!account) throw new Error('fixture has no such account');
+      account.data[0] = change(Buffer.from(account.data[0], 'base64')).toString('base64');
+    };
+
+    it('finds what DAS leaves out, and whether it is locked', async () => {
+      expect(await detect('inscribed-metaplex')).toEqual([{ standard: 'Metaplex', locked: true }]);
+      expect(await detect('inscribed-libreplex')).toEqual([
+        { standard: 'LibrePlex', locked: false },
+      ]);
+    });
+
+    it('never says locked while someone still has authority', async () => {
+      const withAuthority = await detect('inscribed-metaplex', (accounts) =>
+        edit(accounts.filter((account) => account.owner === METAPLEX)[1], (data) =>
+          Buffer.concat([
+            data.subarray(0, 45),
+            Buffer.from([1, 0, 0, 0]),
+            Buffer.alloc(32, 7),
+            data.subarray(49),
+          ]),
+        ),
+      );
+      expect(withAuthority).toEqual([{ standard: 'Metaplex', locked: false }]);
+
+      const cutShort = await detect('inscribed-metaplex', (accounts) =>
+        edit(accounts.filter((account) => account.owner === METAPLEX)[1], (data) =>
+          data.subarray(0, 40),
+        ),
+      );
+      expect(cutShort).toEqual([{ standard: 'Metaplex', locked: false }]);
+    });
+
+    it('says locked once LibrePlex hands the authority to the system program', async () => {
+      const locked = await detect('inscribed-libreplex', (accounts) =>
+        edit(
+          accounts.find((account) => account.owner === LIBREPLEX),
+          (data) => Buffer.from(data).fill(0, 8, 40),
+        ),
+      );
+      expect(locked).toEqual([{ standard: 'LibrePlex', locked: true }]);
+    });
+
+    it('ignores an address that merely received SOL', async () => {
+      const funded = await detect('inscribed-metaplex', (accounts) => {
+        for (const account of accounts) {
+          if (account.owner === METAPLEX) account.owner = '11111111111111111111111111111111';
+        }
+      });
+      expect(funded).toEqual([]);
+    });
+
+    it('still refuses a numbered print', async () => {
+      const print = await detect('inscribed-metaplex', (accounts) => {
+        const edition = accounts.find((account) => account.owner.startsWith('metaq'));
+        edit(edition, (data) => Buffer.from(data).fill(1, 0, 1));
+      });
+      expect(print).toBe('print-edition');
+    });
   });
 
   it('refuses when the inscription check returns nothing', async () => {

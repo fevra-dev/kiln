@@ -1,0 +1,138 @@
+{
+  "interface": "ProgrammableNFT",
+  "id": "2z254qVZKd5fj2g2JqfQVbJiGGhX2Brbj8EpL8FJMygP",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "https://arweave.net/LEE65Itde6f7tges5qbKa7CVAo36oGdF3IhtaQvNYPM",
+    "files": [
+      {
+        "uri": "https://arweave.net/HTQut0YuCRLYdEBbbcXCn-qb7o8DocWc58k9HNJqac4?ext=jpg",
+        "mime": "image/jpeg"
+      }
+    ],
+    "metadata": {
+      "attributes": [
+        {
+          "value": "Solana",
+          "trait_type": "Backgrounds"
+        },
+        {
+          "value": "Brown",
+          "trait_type": "Skins"
+        },
+        {
+          "value": "OG",
+          "trait_type": "Shirts"
+        },
+        {
+          "value": "Curved",
+          "trait_type": "Horns"
+        },
+        {
+          "value": "Radioactive",
+          "trait_type": "Earrings"
+        },
+        {
+          "value": "Puff Puff",
+          "trait_type": "Mouths"
+        },
+        {
+          "value": "Bulldog",
+          "trait_type": "Noserings"
+        },
+        {
+          "value": "Stunned",
+          "trait_type": "Eyes"
+        },
+        {
+          "value": "Unicris Hat",
+          "trait_type": "Hair & Hats"
+        }
+      ],
+      "description": "Fearless Bulls are a community of entrepreneurs, developers, investors and artists who are leaders within the Solana NFT ecosystem. Together, we have formed one of the most forward-thinking and growth-driven investment DAOs on the Solana network. \n\nWe are committed to helping our holders achieve their long-term goals, and sharing with them the success of all project endeavours.",
+      "name": "Fearless Bull #3045",
+      "symbol": "FBC",
+      "token_standard": "ProgrammableNonFungible"
+    },
+    "links": {
+      "external_url": "https://fearlessbulls.club/",
+      "image": "https://arweave.net/HTQut0YuCRLYdEBbbcXCn-qb7o8DocWc58k9HNJqac4?ext=jpg"
+    },
+    "category": "image"
+  },
+  "authorities": [
+    {
+      "address": "2zggV4jZCB9EbE5iyAe5JiUpYyLR6pFB2o2DEtYJ6GEY",
+      "scopes": ["full"]
+    }
+  ],
+  "compression": {
+    "eligible": false,
+    "compressed": false,
+    "data_hash": "",
+    "creator_hash": "",
+    "asset_hash": "",
+    "tree": "",
+    "seq": 0,
+    "leaf_id": 0
+  },
+  "grouping": [
+    {
+      "group_key": "collection",
+      "group_value": "DeESySnL8WXqFjG5rLxwoEZaoqp3MiTxuD1HqqZPrLN2"
+    }
+  ],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0.04,
+    "basis_points": 400,
+    "primary_sale_happened": true,
+    "locked": false
+  },
+  "creators": [
+    {
+      "address": "HQWeXTA5SiyTP6WUChkiNeFPwXAS3mA4QZNdGCZiJe45",
+      "share": 0,
+      "verified": true
+    },
+    {
+      "address": "Ehx5WsnkLBYamXzqCc8xTbvdof2E6GNEc9ZLYTN3KvE3",
+      "share": 20,
+      "verified": false
+    },
+    {
+      "address": "3SdvcDSNnfCX5ErVUG4QGk6Rd8DFa6n12Gnarj4HarZQ",
+      "share": 20,
+      "verified": false
+    },
+    {
+      "address": "48XEjXrMBmywJkDUKLo5ixBorQiLeTmyFkkx2HDnGJYY",
+      "share": 60,
+      "verified": false
+    }
+  ],
+  "ownership": {
+    "frozen": true,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "single",
+    "owner": "6VreuGjet6jpLBC4noMVDkxwsvcbxXGpuMC4F6QS5tF1"
+  },
+  "supply": {
+    "print_max_supply": 0,
+    "print_current_supply": 0,
+    "edition_nonce": 254
+  },
+  "mutable": true,
+  "burnt": false,
+  "token_info": {
+    "supply": 1,
+    "decimals": 0,
+    "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "mint_authority": "2rB2MnG6EdfrDAGDm2ghMpzwU3PxWYDGEhcAxMNdyhFB",
+    "freeze_authority": "2rB2MnG6EdfrDAGDm2ghMpzwU3PxWYDGEhcAxMNdyhFB",
+    "balance": 1,
+    "associated_token_address": "7ecpTJ3M31SkUAqKsMSRq776rhaWHFD91Px38guEE3eQ"
+  }
+}

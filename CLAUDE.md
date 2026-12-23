@@ -33,8 +33,12 @@ Both tx routes call `buildBurnMemoTransaction` (`src/lib/local-burn/build-burn-m
 |---|---|---|
 | `regular`, `pnft` | ✅ | Token Metadata `burnV1` |
 | `cnft` (Bubblegum V1) | ✅ | Bubblegum `burn` + fresh DAS proof, canopy sliced off, ≤ 1232 B, owner only |
-| `cnft-v2`, `print-edition`, `core`, `mpl-inscription`, `libreplex-inscription` | ⛔ `NotYetImplementedError` | each needs a spec |
+| `cnft-v2`, `print-edition`, `core` | ⛔ `NotYetImplementedError` | each needs a spec |
 | `unknown` | ⛔ `UnsupportedStandardError` | — |
+
+**Solana inscriptions** (Metaplex, LibrePlex) are not a kind. A `regular` or `pnft` may carry them, and it burns the
+normal way. The holder cannot close them, so they stay on chain: `solana-inscriptions.ts` finds them, and Step 3
+will not continue until the user accepts that. It says "locked" only when the account proves nobody has authority.
 
 Refusals are `BurnRefusedError` subclasses (`local-burn/errors.ts`). Their messages are shown to users as written.
 

@@ -1,9 +1,10 @@
 import type { PublicKey } from '@solana/web3.js';
+import type { SolanaInscription } from './solana-inscriptions';
 
 /** Every Solana asset standard kiln recognizes, whether or not it can burn it yet. */
 export type NftKind =
-  | { kind: 'regular'; mint: PublicKey }
-  | { kind: 'pnft'; mint: PublicKey }
+  | { kind: 'regular'; mint: PublicKey; solanaInscriptions: SolanaInscription[] }
+  | { kind: 'pnft'; mint: PublicKey; solanaInscriptions: SolanaInscription[] }
   | {
       kind: 'cnft';
       assetId: PublicKey;
@@ -17,8 +18,6 @@ export type NftKind =
   | { kind: 'cnft-v2'; assetId: PublicKey }
   | { kind: 'print-edition'; mint: PublicKey }
   | { kind: 'core'; assetId: PublicKey }
-  | { kind: 'mpl-inscription'; mint: PublicKey }
-  | { kind: 'libreplex-inscription'; mint: PublicKey }
   | { kind: 'unknown'; daInterface: string; identifier: string };
 
 /** The parts of a DAS `getAsset` response the burn path reads. */
@@ -56,4 +55,6 @@ export interface BuiltBurnTx {
   nftKind: NftKind['kind'];
   /** The NFT's on-chain name, cleaned for display. Anyone can choose a name: never trust it. */
   nftName: string | null;
+  /** Data this burn leaves on Solana. The user must accept it before signing. */
+  solanaInscriptions: SolanaInscription[];
 }

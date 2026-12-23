@@ -7,6 +7,7 @@ import {
   type ExpectedBurn,
 } from './burn-tx-check';
 import { buildBurnMemoTransaction } from './local-burn/build-burn-memo-tx';
+import type { SolanaInscription } from './local-burn/solana-inscriptions';
 import type { NftKind } from './local-burn/types';
 import { rpcCall } from './server-rpc';
 
@@ -16,6 +17,7 @@ export interface DryRunReport {
   inscriptionId: string;
   nftKind: NftKind['kind'];
   nftName: string | null;
+  solanaInscriptions: SolanaInscription[];
   instructions: DescribedInstruction[];
   feeLamports: number;
   unitsConsumed: number;
@@ -47,6 +49,7 @@ export async function dryRunBurn(burn: ExpectedBurn, rpcUrl: string): Promise<Dr
     inscriptionId: burn.inscriptionId,
     nftKind: built.nftKind,
     nftName: built.nftName,
+    solanaInscriptions: built.solanaInscriptions,
     instructions: checkBurnTransaction(tx, burn),
     feeLamports: fee.value ?? 0,
     unitsConsumed: simulation.value.unitsConsumed ?? 0,

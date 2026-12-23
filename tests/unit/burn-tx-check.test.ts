@@ -21,12 +21,14 @@ jest.mock('@/lib/local-burn/cnft-proof', () => ({
 const BLOCKHASH = 'EkSnNWid2cvwEVnVx9aBqawnmiCNiDgp3gUdkDPTKN1N';
 const OTHER = Keypair.generate().publicKey;
 
-async function build(fixture: string) {
+const ordinary = () => [null, null, null, { data: ['Bg==', 'base64'] }];
+
+async function build(fixture: string, accountsAt: (addresses: string[]) => unknown[] = ordinary) {
   const asset = mainnet<DasAsset>(`asset-${fixture}`);
   mockRpc({
     getAsset: asset,
     getAssetProof: mainnet('proof-cnft-v1'),
-    getMultipleAccounts: { value: [null, null, { data: ['Bg==', 'base64'] }] },
+    getMultipleAccounts: ([addresses]: [string[]]) => ({ value: accountsAt(addresses) }),
     getLatestBlockhash: {
       context: { slot: 1 },
       value: { blockhash: BLOCKHASH, lastValidBlockHeight: 1 },
@@ -140,11 +142,26 @@ describe('checkBurnTransaction', () => {
   });
 });
 
+describe('inscribed NFTs', () => {
+  it.each(['inscribed-metaplex', 'inscribed-libreplex'])(
+    'builds an ordinary burn for a real %s NFT and reports what stays behind',
+    async (fixture) => {
+      const accounts = mainnet(`accounts-${fixture}`);
+      const { tx, burn, built } = await build(fixture, (addresses) =>
+        addresses.map((address) => accounts[address] ?? null),
+      );
+      expect(built.solanaInscriptions).toHaveLength(1);
+      const names = checkBurnTransaction(tx, burn).map((ix) => ix.instructionName);
+      expect(names).toContain('Burn NFT');
+    },
+  );
+});
+
 describe('buildBurnMemoTransaction refusals', () => {
   const buildAs = async (asset: DasAsset, owner: string, edition = 'Bg==') => {
     mockRpc({
       getAsset: asset,
-      getMultipleAccounts: { value: [null, null, { data: [edition, 'base64'] }] },
+      getMultipleAccounts: { value: [null, null, null, { data: [edition, 'base64'] }] },
     });
     return buildBurnMemoTransaction({
       mint: asset.id,

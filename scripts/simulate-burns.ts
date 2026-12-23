@@ -11,6 +11,8 @@ const SAMPLES = [
   '98HS6b3LySdiyGmiq3LsJTsVndTd68wH7KGpi3ScQFg',
   'JEGrd3hGwAj9tLUjTERphJcRWBYeEvX3Gz4nBzSExib4',
   'RY7LfpDp5Q3sLRP4W7NWAq5aM3ApnheXt2sDQ7oYV5h',
+  '2z254qVZKd5fj2g2JqfQVbJiGGhX2Brbj8EpL8FJMygP',
+  '481tijyrNRCx7ZLKuGURQZkxjkM8bzJgxNgRA8U5KhKF',
   'JEKNV4n8cUtRG5fS84sVMqYJiuKzbVvnu3pAEWHZusr2',
   'JEKNVWWk5oPzAawWu1BKDS4s11PMvnQ9scDCvRa7eSuf',
   '14PD6xGcEZgQVoBnKf3SqhiFhcpVLd7G4FznVwTzA19y',
@@ -26,7 +28,11 @@ async function attempt(id: string): Promise<string> {
       const { asset } = await detectAssetKind(id, RPC);
       const burn = { mint: asset.id, owner: asset.ownership.owner, inscriptionId: INSCRIPTION };
       const report = await dryRunBurn(burn, RPC);
-      return `${report.nftKind.padEnd(8)} ${report.error ?? `OK, ${report.unitsConsumed} units`}`;
+      const left = report.solanaInscriptions.map(
+        (i) => `${i.standard}${i.locked ? ' (locked)' : ''}`,
+      );
+      const result = report.error ?? `OK, ${report.unitsConsumed} units`;
+      return `${report.nftKind.padEnd(8)} ${result}${left.length ? `, leaves ${left}` : ''}`;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       if (!/429/.test(message) || tries >= 5) return `refused  ${message}`;

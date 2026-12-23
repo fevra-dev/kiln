@@ -25,19 +25,12 @@ export class NotAnNftError extends BurnRefusedError {
   }
 }
 
-export type UnbuiltKind =
-  | 'cnft-v2'
-  | 'print-edition'
-  | 'core'
-  | 'mpl-inscription'
-  | 'libreplex-inscription';
+export type UnbuiltKind = 'cnft-v2' | 'print-edition' | 'core';
 
 const UNBUILT_KIND_NAMES: Record<UnbuiltKind, string> = {
   'cnft-v2': 'Bubblegum V2 compressed NFTs',
   'print-edition': 'Numbered print editions',
   core: 'Metaplex Core assets',
-  'mpl-inscription': 'NFTs with a Metaplex Inscription',
-  'libreplex-inscription': 'NFTs with a LibrePlex Inscription',
 };
 
 export class NotYetImplementedError extends BurnRefusedError {

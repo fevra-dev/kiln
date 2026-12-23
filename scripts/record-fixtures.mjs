@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Records real mainnet responses into tests/fixtures/mainnet/. Read-only.
-// Usage: node scripts/record-fixtures.mjs
+// Usage: node scripts/record-fixtures.mjs [name…]   (all of them if no name is given)
 import { writeFileSync } from 'node:fs';
+import { PublicKey } from '@solana/web3.js';
 
 const RPC = process.env.FIXTURE_RPC_URL ?? 'https://api.mainnet-beta.solana.com';
 const OUT = new URL('../tests/fixtures/mainnet/', import.meta.url);
@@ -17,6 +18,13 @@ const ASSETS = {
   'cnft-burned': 'JEKN8CVP7xLgggqTM6ghiPDutc6EeWcThmDtEPbogaX6',
   'pnft-burned': 'JEKNNk32A6Vg6wG4q9b3mN5J6W5d9QiXGRYcS1JLTQjN',
 };
+
+const INSCRIBED = {
+  'inscribed-metaplex': 'JEGrd3hGwAj9tLUjTERphJcRWBYeEvX3Gz4nBzSExib4',
+  'inscribed-libreplex': '2z254qVZKd5fj2g2JqfQVbJiGGhX2Brbj8EpL8FJMygP',
+};
+const only = process.argv.slice(2);
+const wanted = (name) => only.length === 0 || only.includes(name);
 
 async function rpc(method, params) {
   for (let attempt = 0; attempt < 6; attempt++) {
@@ -46,8 +54,34 @@ const getTx = (signature) =>
   rpc('getTransaction', [signature, { encoding: 'json', maxSupportedTransactionVersion: 0 }]);
 
 for (const [name, id] of Object.entries(ASSETS)) {
-  save(`asset-${name}`, await rpc('getAsset', { id }));
+  if (wanted(name)) save(`asset-${name}`, await rpc('getAsset', { id }));
 }
+
+const pda = (program, ...seeds) =>
+  PublicKey.findProgramAddressSync(
+    seeds.map((s) => (typeof s === 'string' ? Buffer.from(s) : s.toBytes())),
+    program,
+  )[0];
+const METAPLEX = new PublicKey('1NSCRfGeyo7wPUazGbaPBUsTM49e1k2aXewHGARfzSo');
+const LIBREPLEX = new PublicKey('inscokhJarcjaEs59QbQ7hYjrKz25LEPRfCbP8EmdUp');
+const TOKEN_METADATA = new PublicKey('metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s');
+for (const [name, id] of Object.entries(INSCRIBED)) {
+  if (!wanted(name)) continue;
+  const mint = new PublicKey(id);
+  const metaplex = pda(METAPLEX, 'Inscription', METAPLEX, mint);
+  const addresses = [
+    metaplex,
+    pda(METAPLEX, 'Inscription', METAPLEX, metaplex),
+    pda(LIBREPLEX, 'inscription_v3', mint),
+    pda(TOKEN_METADATA, 'metadata', TOKEN_METADATA, mint, 'edition'),
+  ].map(String);
+  const { value } = await rpc('getMultipleAccounts', [addresses, { encoding: 'base64' }]);
+  const accounts = Object.fromEntries(addresses.map((address, i) => [address, value[i]]));
+  save(`asset-${name}`, await rpc('getAsset', { id }));
+  save(`accounts-${name}`, accounts);
+}
+if (only.length > 0) process.exit(0);
+
 save('proof-cnft-v1', await rpc('getAssetProof', { id: ASSETS['cnft-v1'] }));
 
 const cnftSigs = await rpc('getSignaturesForAsset', {
