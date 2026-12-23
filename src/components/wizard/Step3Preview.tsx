@@ -15,15 +15,17 @@ import { FC, useState, useEffect, useCallback } from 'react';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { TeleburnFormData } from '../teleburn/TeleburnForm';
 import { DryRunPreview } from '../teleburn/DryRunPreview';
+import type { BurnDisclosures } from '@/lib/burn-disclosures';
 import type { DryRunReport } from '@/lib/dry-run';
 import { SimulationSkeleton } from '../ui/Skeleton';
 import { useInscriptionPreflight } from '@/lib/hooks/useInscriptionPreflight';
 import { InscriptionPanel } from '@/components/preflight/InscriptionPanel';
+import { ReprintNotice } from '@/components/preflight/ReprintNotice';
 import { SolanaInscriptionNotice } from '@/components/preflight/SolanaInscriptionNotice';
 
 interface Step3PreviewProps {
   formData: TeleburnFormData;
-  onComplete: () => void;
+  onComplete: (accepted: BurnDisclosures) => void;
   onBack: () => void;
 }
 
@@ -41,7 +43,12 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
   const [inscriptionAcknowledged, setInscriptionAcknowledged] = useState(false);
   const [leftoverAcknowledged, setLeftoverAcknowledged] = useState(false);
   const leavesData = report !== null && report.solanaInscriptions.length > 0;
-  const canProceed = inscriptionAcknowledged && (!leavesData || leftoverAcknowledged);
+  const [reprintAcknowledged, setReprintAcknowledged] = useState(false);
+  const reprintable = report?.reprintableNumber ?? null;
+  const canProceed =
+    inscriptionAcknowledged &&
+    (!leavesData || leftoverAcknowledged) &&
+    (reprintable === null || reprintAcknowledged);
 
   const executeDryRun = useCallback(async () => {
     if (!publicKey) {
@@ -53,6 +60,7 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
     setError(null);
     setReport(null);
     setLeftoverAcknowledged(false);
+    setReprintAcknowledged(false);
 
     try {
       const response = await fetch('/api/tx/simulate', {
@@ -185,6 +193,13 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
             />
           )}
 
+          {reprintable !== null && (
+            <ReprintNotice
+              editionNumber={reprintable}
+              onAcknowledgedChange={setReprintAcknowledged}
+            />
+          )}
+
           <DryRunPreview report={report} onDownloadReceipt={handleDownloadReceipt} />
 
           {/* Action Buttons */}
@@ -195,7 +210,7 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
 
             {report.error === null ? (
               <button
-                onClick={onComplete}
+                onClick={() => onComplete(report)}
                 disabled={!canProceed}
                 className="terminal-button px-8 py-3"
                 style={{

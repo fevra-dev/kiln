@@ -22,6 +22,7 @@ import { TeleburnForm, TeleburnFormData } from '@/components/teleburn/TeleburnFo
 import { Step1Connect } from '@/components/wizard/Step1Connect';
 import { Step3Preview } from '@/components/wizard/Step3Preview';
 import { Step4Execute } from '@/components/wizard/Step4Execute';
+import type { BurnDisclosures } from '@/lib/burn-disclosures';
 
 /**
  * Teleburn Wizard Page
@@ -32,6 +33,7 @@ import { Step4Execute } from '@/components/wizard/Step4Execute';
 export default function TeleburnPage() {
   const [currentStep, setCurrentStep] = useState<WizardStep>('connect');
   const [formData, setFormData] = useState<TeleburnFormData | null>(null);
+  const [accepted, setAccepted] = useState<BurnDisclosures | null>(null);
   const [showForm, setShowForm] = useState(true);
   const [isClient, setIsClient] = useState(false);
 
@@ -60,7 +62,8 @@ export default function TeleburnPage() {
     setCurrentStep('preview');
   };
 
-  const handlePreviewComplete = () => {
+  const handlePreviewComplete = (disclosures: BurnDisclosures) => {
+    setAccepted(disclosures);
     setCurrentStep('execute');
   };
 
@@ -169,9 +172,10 @@ export default function TeleburnPage() {
         />
       )}
 
-      {currentStep === 'execute' && formData && (
+      {currentStep === 'execute' && formData && accepted && (
         <Step4Execute
           formData={formData}
+          accepted={accepted}
           onComplete={handleExecuteComplete}
           onBack={() => setCurrentStep('preview')}
         />

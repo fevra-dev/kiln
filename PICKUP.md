@@ -4,13 +4,15 @@
 
 ## Exact next task
 
-Finish the go-live steps below, then write the spec for print editions (see "After launch").
+Finish the go-live steps below, then write the spec for Bubblegum V2 compressed NFTs (see
+"After launch").
 
 | Work | Where |
 |---|---|
 | Pre-launch safety, dependencies, docs | on `main` since 2026-12-23 (PR 3 and PR 4, merge d01c1d1) and deployed to kiln.hot |
 | Inscribed NFTs | on `main` since 2026-12-23 (PR 5, merge 8c4222f) |
-| Metaplex Core | branch `feat/core-nfts` |
+| Metaplex Core | on `main` since 2026-12-23 (PR 6, merge f4280bd) |
+| Print editions | branch `feat/print-editions` |
 
 First file to read: `src/lib/local-burn/detect.ts`.
 
@@ -24,7 +26,7 @@ right now". It is safe to add a key now.
 3. Delete `NEXT_PUBLIC_SOLANA_RPC` from Vercel and `.env.local`. **Revoke every older Helius key**,
    not only the one in use today.
 4. Redeploy. Check that `/verify` answers for a known NFT.
-5. Burn one cheap NFT of each supported type: regular, pNFT, compressed (V1), inscribed and Metaplex Core. Look each up on `/verify`.
+5. Burn one cheap NFT of each supported type: regular, pNFT, compressed (V1), inscribed, Metaplex Core and a numbered print. Look each up on `/verify`.
    No real burn has been signed with this code. Everything so far is simulation.
 
 If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. Every API route then answers 503.
@@ -40,6 +42,17 @@ If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. E
 - One independent review of the safety code. It found one launch blocker: a stranger could make `/verify` call an NFT
   in the incinerator "teleburned". That and two smaller findings are fixed, each with a test. The rest are listed below.
 - **Not tested:** a real wallet extension, a phone, Safari, and a real burn.
+
+On `feat/print-editions`:
+
+- Jest: 163 of 163 passed. 17 deliberate breakages of the print code: tests caught all 17.
+- Simulated on mainnet: 9 of 9 real prints succeeded. The original was found for 14 of 14 prints tried.
+- Browser with a stand-in wallet at 390 and 1280 px: Proceed stays disabled until the reprint box is ticked. A print
+  whose original is elsewhere shows no notice. A warning that changed after the preview stopped the burn before the
+  wallet was asked. Nothing was sent.
+- One independent review: no way found to burn the wrong thing. It found that a stranger could cheaply block every print
+  of an original, and that `/verify` would turn vague about an original with over 40 teleburned prints. Both fixed.
+- **Not tested on a real asset:** a print numbered 248 or higher (tested by editing real bytes), and a programmable print.
 
 On `feat/core-nfts`:
 
@@ -72,6 +85,9 @@ On `feat/inscribed-nfts`:
 
 ## Known limits
 
+- **A print whose original was burned, or is of a very old type, cannot be burned** by Solana's own program. Kiln refuses,
+  or the simulation fails first. Someone could also block one print by sending it 10,000 transactions.
+
 - **A stranger can block a Core burn** by sending any token or NFT to the asset's own wallet. Kiln then refuses, and
   the owner has to move it out with another tool. Nothing is lost. If this happens in practice, consider a notice with
   a checkbox for tokens and NFTs, and keep the refusal for SOL.
@@ -98,14 +114,16 @@ On `feat/inscribed-nfts`:
 ## After launch
 
 **Decided by the operator on 2026-12-23: Kiln should cover every type of NFT on Solana, including inscribed ones.**
-Today it refuses the types below. Items 3 to 6 each need a spec before code, because a wrong burn cannot be undone.
+Today it refuses the types below. Items 4 to 6 each need a spec before code, because a wrong burn cannot be undone.
 
 1. **NFTs with a Metaplex or LibrePlex Inscription: built** (PR 5). The holder cannot close these
    accounts. All 100 SMB Gen2 NFTs sampled have no authority left, so nobody can. The burn is the normal one, plus a
    notice and a checkbox. Real NFTs of both kinds simulated successfully.
-2. **Metaplex Core: built** on `feat/core-nfts`, by hand, with no new dependency. Decided by the operator on 2026-12-23:
+2. **Metaplex Core: built** (PR 6), by hand, with no new dependency. Decided by the operator on 2026-12-23:
    refuse collections, assets that may need another program's approval, and assets whose own wallet is not empty.
-3. **Print editions.**
+3. **Print editions: built** on `feat/print-editions`. Kiln finds the original by itself. Decided by the operator on
+   2026-12-23: show a notice with a checkbox when the number could be printed again, and keep refusing programmable
+   prints until a real one can be simulated. None turned up in 35,000 Token Metadata transactions from four periods.
 4. **Bubblegum V2 compressed NFTs.**
 5. **Token-2022 NFTs, and NFTs held outside the usual token account.** The review expects these to fail in simulation
    rather than burn wrongly [assumed]. Find real examples first.

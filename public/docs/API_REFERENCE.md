@@ -35,14 +35,17 @@ Both take the same body. `mint` is the mint address, or the asset ID of a compre
 `/api/tx/burn-memo` returns:
 
 ```json
-{ "transaction": "<base64 unsigned VersionedTransaction>", "nftKind": "pnft", "nftName": "Mad Lads #8825", "solanaInscriptions": [] }
+{ "transaction": "<base64 unsigned VersionedTransaction>", "nftKind": "pnft", "nftName": "Mad Lads #8825", "solanaInscriptions": [], "reprintableNumber": null }
 ```
 
 `solanaInscriptions` lists data the burn leaves on Solana, as `{ "standard": "Metaplex" | "LibrePlex",
 "locked": boolean }`. If it is not empty, tell the user before they sign.
 
+`reprintableNumber` is a print's number, as a string, when the same wallet also holds the original. The burn then frees
+that number, so a new print could reuse it. If it is not `null`, tell the user before they sign.
+
 `/api/tx/simulate` returns `{ "report": … }` with the decoded `instructions`, `feeLamports`,
-`unitsConsumed`, `solanaInscriptions`, `logs`, and `error`. `error` is `null` when the simulated burn succeeded.
+`unitsConsumed`, `solanaInscriptions`, `reprintableNumber`, `logs`, and `error`. `error` is `null` when the simulated burn succeeded.
 
 ### `/api/verify`
 
@@ -72,6 +75,7 @@ A memo alone never counts. Anyone can write a memo that mentions someone else's 
 | `NOT_OWNER` | 403 | The wallet does not hold the NFT. |
 | `ASSET_NOT_FOUND` | 404 | No NFT at that address. |
 | `ALREADY_BURNED` | 409 | The NFT was already burned. |
+| `ORIGINAL_NOT_FOUND` | 409 | A numbered print's original NFT, which the burn has to name, could not be found. |
 | `ASSET_FROZEN` | 409 | The Metaplex Core NFT is frozen. |
 | `ASSET_WALLET_NOT_EMPTY` | 409 | The Core NFT's own wallet still holds something. The message names the wallet. |
 | `BURN_NEEDS_APPROVAL` | 400 | Another program may have to approve the burn, which Kiln doesn't support. |

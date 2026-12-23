@@ -10,6 +10,7 @@ export const ErrorCode = {
   CNFT_TOO_DEEP: 'CNFT_TOO_DEEP',
   CNFT_DELEGATED: 'CNFT_DELEGATED',
   ASSET_FROZEN: 'ASSET_FROZEN',
+  ORIGINAL_NOT_FOUND: 'ORIGINAL_NOT_FOUND',
   ASSET_WALLET_NOT_EMPTY: 'ASSET_WALLET_NOT_EMPTY',
   BURN_NEEDS_APPROVAL: 'BURN_NEEDS_APPROVAL',
   MALFORMED_DAS_RESPONSE: 'MALFORMED_DAS_RESPONSE',
@@ -28,11 +29,11 @@ export class NotAnNftError extends BurnRefusedError {
   }
 }
 
-export type UnbuiltKind = 'cnft-v2' | 'print-edition';
+export type UnbuiltKind = 'cnft-v2' | 'programmable-print';
 
 const UNBUILT_KIND_NAMES: Record<UnbuiltKind, string> = {
   'cnft-v2': 'Bubblegum V2 compressed NFTs',
-  'print-edition': 'Numbered print editions',
+  'programmable-print': 'Programmable print editions',
 };
 
 export class NotYetImplementedError extends BurnRefusedError {
@@ -81,6 +82,16 @@ export class CnftDelegatedError extends BurnRefusedError {
   readonly code = ErrorCode.CNFT_DELEGATED;
   constructor() {
     super('This compressed NFT is delegated, usually because it is listed. Remove that first.');
+  }
+}
+
+export class OriginalNotFoundError extends BurnRefusedError {
+  readonly code = ErrorCode.ORIGINAL_NOT_FOUND;
+  constructor() {
+    super(
+      "This is a numbered print, and Kiln couldn't find the original NFT it was printed from. It may have been burned. " +
+        "Solana needs the original to burn a print, so Kiln can't build this burn.",
+    );
   }
 }
 

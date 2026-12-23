@@ -9,12 +9,14 @@ import bs58 from 'bs58';
 import { TeleburnFormData } from '../teleburn/TeleburnForm';
 import { CopyButton } from '../ui/CopyButton';
 import { BurnCelebration } from '../ui/BurnCelebration';
+import { type BurnDisclosures, assertAsAccepted } from '@/lib/burn-disclosures';
 import { checkBurnTransaction } from '@/lib/burn-tx-check';
 import { confirmSignature } from '@/lib/confirm-signature';
 import { KilnEventLogger } from '@/lib/event-logger';
 
 interface Step4ExecuteProps {
   formData: TeleburnFormData;
+  accepted: BurnDisclosures;
   onComplete: () => void;
   onBack: () => void;
 }
@@ -40,7 +42,7 @@ function wasRefused(error: unknown): boolean {
   return error instanceof SendTransactionError && !/already been processed/i.test(error.message);
 }
 
-export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBack }) => {
+export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, accepted, onComplete, onBack }) => {
   const { publicKey, signTransaction } = useWallet();
   const { connection } = useConnection();
   const [tx, setTx] = useState<TxState>({ status: 'pending' });
@@ -81,6 +83,7 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
         Uint8Array.from(atob(body.transaction), (char) => char.charCodeAt(0)),
       );
       checkBurnTransaction(unsigned, burn);
+      assertAsAccepted(accepted, body);
 
       const signed = await signTransaction(unsigned);
       setTx({ status: 'broadcasting' });

@@ -18,6 +18,7 @@ import {
 
 /** Token Metadata's `Key::EditionV1`: the account of a numbered print, not of a master edition. */
 const PRINT_EDITION_KEY = 1;
+const PRINT_EDITION_BYTES = 1 + 32 + 8;
 
 export async function detectAssetKind(
   mintOrAssetId: string,
@@ -110,12 +111,7 @@ async function classifyTokenMetadataNft(
   iface: string,
   rpcUrl: string,
 ): Promise<NftKind> {
-  const seed = (text: string) => new TextEncoder().encode(text);
-  const [editionAddress] = PublicKey.findProgramAddressSync(
-    [seed('metadata'), TOKEN_METADATA_PROGRAM.toBytes(), mint.toBytes(), seed('edition')],
-    TOKEN_METADATA_PROGRAM,
-  );
-  const addresses = [...inscriptionAddresses(mint), editionAddress.toBase58()];
+  const addresses = [...inscriptionAddresses(mint), editionAddress(mint.toBase58())];
   const { value } = await rpcCall<{ value: Array<RawAccount | null> }>(
     rpcUrl,
     'getMultipleAccounts',
@@ -126,12 +122,42 @@ async function classifyTokenMetadataNft(
   }
   const [metaplex, metaplexMetadata, libreplex, edition] = value;
 
-  if (edition && Buffer.from(edition.data[0], 'base64')[0] === PRINT_EDITION_KEY) {
-    return { kind: 'print-edition', mint };
+  const solanaInscriptions = readInscriptions(metaplex, metaplexMetadata, libreplex);
+  const programmable = iface === 'ProgrammableNFT';
+
+  const editionData = Buffer.from(edition?.data[0] ?? '', 'base64');
+  if (editionData[0] === PRINT_EDITION_KEY) {
+    return {
+      kind: 'print-edition',
+      mint,
+      solanaInscriptions,
+      programmable,
+      ...readPrint(editionData),
+    };
+  }
+  return { kind: programmable ? 'pnft' : 'regular', mint, solanaInscriptions };
+}
+
+/** After the one-byte key: the original's edition address, then this print's number. */
+function readPrint(data: Buffer): { originalEdition: string; number: bigint } {
+  if (data.length < PRINT_EDITION_BYTES) {
+    throw new MalformedDasResponseError('the print edition account is too short');
   }
   return {
-    kind: iface === 'ProgrammableNFT' ? 'pnft' : 'regular',
-    mint,
-    solanaInscriptions: readInscriptions(metaplex, metaplexMetadata, libreplex),
+    originalEdition: new PublicKey(data.subarray(1, 33)).toBase58(),
+    number: data.readBigUInt64LE(33),
   };
+}
+
+export function editionAddress(mint: string): string {
+  const seed = (text: string) => new TextEncoder().encode(text);
+  return PublicKey.findProgramAddressSync(
+    [
+      seed('metadata'),
+      TOKEN_METADATA_PROGRAM.toBytes(),
+      new PublicKey(mint).toBytes(),
+      seed('edition'),
+    ],
+    TOKEN_METADATA_PROGRAM,
+  )[0].toBase58();
 }

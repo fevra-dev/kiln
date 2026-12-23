@@ -1,7 +1,7 @@
 /** Looks up whether an NFT was teleburned, using only what the chain records. */
 
 import { SystemProgram } from '@solana/web3.js';
-import { findTeleburns, readTeleburns, type FoundTeleburn } from './burn-proof';
+import { LEGACY_MEMO_HINT, findTeleburns, readTeleburns, type FoundTeleburn } from './burn-proof';
 import { fetchAsset } from './local-burn/detect';
 import { AssetNotFoundError, NotAnNftError } from './local-burn/errors';
 import type { DasAsset } from './local-burn/types';
@@ -58,8 +58,11 @@ async function verifyMint(
   );
   const gone = isGone(account, asset);
 
-  const { teleburns, complete } = await findTeleburns(rpcUrl, mint);
-  // A v1 teleburn destroys the token; only legacy retires left it in the incinerator.
+  // A v1 teleburn destroys the token; only legacy retires left it in the incinerator. Teleburns of an
+  // original's prints name the original too, so a living NFT can collect many v1 memos.
+  const { teleburns, complete } = gone
+    ? await findTeleburns(rpcUrl, mint)
+    : await findTeleburns(rpcUrl, mint, undefined, LEGACY_MEMO_HINT);
   const teleburn = teleburns.find((t) => t.asset === mint && (gone || t.format !== 'v1')) ?? null;
 
   const status = teleburn ? 'teleburned' : !complete ? 'inconclusive' : gone ? 'burned' : 'active';

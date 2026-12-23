@@ -1,0 +1,88 @@
+{
+  "interface": "V1_NFT",
+  "id": "FGpMtNz7YJAvhVqENQ9TE4uKZhn5uAyD7E5PZpR3889J",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "https://arweave.net/FEG0RX3ioJVXqmMpbg6R1ekYCz9OVwxjTK5MFF9xmaQ",
+    "files": [
+      {
+        "uri": "https://arweave.net/Xa_pkf4MEp6XhRnSoQtC_ygYkfv97sRGgJP9bkTWsng?ext=png",
+        "mime": "image/png"
+      }
+    ],
+    "metadata": {
+      "description": "Digital outlines by Imrie, physical created traditionally by Wetiko. Marker, colored pencil, spray paint and paint marker on 14” x 14” illustration board.",
+      "name": "Regeneration",
+      "symbol": "",
+      "token_standard": "NonFungibleEdition"
+    },
+    "links": {
+      "image": "https://arweave.net/Xa_pkf4MEp6XhRnSoQtC_ygYkfv97sRGgJP9bkTWsng?ext=png"
+    }
+  },
+  "authorities": [
+    {
+      "address": "8vizj4VUCM44RJgkPgzm6oG852KgVN5iFfYyFq9HBAFR",
+      "scopes": ["full"]
+    }
+  ],
+  "compression": {
+    "eligible": false,
+    "compressed": false,
+    "data_hash": "",
+    "creator_hash": "",
+    "asset_hash": "",
+    "tree": "",
+    "seq": 0,
+    "leaf_id": 0
+  },
+  "grouping": [],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0.05,
+    "basis_points": 500,
+    "primary_sale_happened": true,
+    "locked": false
+  },
+  "creators": [
+    {
+      "address": "8vizj4VUCM44RJgkPgzm6oG852KgVN5iFfYyFq9HBAFR",
+      "share": 40,
+      "verified": true
+    },
+    {
+      "address": "HwySLQoDmnnEPG6tKdDPYqfVofdRbF3Bx4G26GKAsm6m",
+      "share": 30,
+      "verified": false
+    },
+    {
+      "address": "4u22xS9gDsBJYWHNGx7hvRMXJwgqviRCtV1SzHZALW7L",
+      "share": 30,
+      "verified": false
+    }
+  ],
+  "ownership": {
+    "frozen": false,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "single",
+    "owner": "8vizj4VUCM44RJgkPgzm6oG852KgVN5iFfYyFq9HBAFR"
+  },
+  "supply": {
+    "print_max_supply": 0,
+    "print_current_supply": 0,
+    "edition_nonce": 255
+  },
+  "mutable": false,
+  "burnt": false,
+  "token_info": {
+    "supply": 1,
+    "decimals": 0,
+    "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "mint_authority": "6LsTbx5N4bNEvHhMVqUSC6jbbJ5BdAPQPjVH3gweff4f",
+    "freeze_authority": "6LsTbx5N4bNEvHhMVqUSC6jbbJ5BdAPQPjVH3gweff4f",
+    "balance": 1,
+    "associated_token_address": "3CryrgdeKTV4AXk7pFaw1qUm6SPtQAM95aarst5mgyyi"
+  }
+}

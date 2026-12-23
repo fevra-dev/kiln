@@ -16,7 +16,15 @@ export type NftKind =
       creatorHash: Uint8Array;
     }
   | { kind: 'cnft-v2'; assetId: PublicKey }
-  | { kind: 'print-edition'; mint: PublicKey }
+  | {
+      kind: 'print-edition';
+      mint: PublicKey;
+      solanaInscriptions: SolanaInscription[];
+      programmable: boolean;
+      number: bigint;
+      /** The edition account of the NFT this was printed from. Not a mint. */
+      originalEdition: string;
+    }
   | { kind: 'core'; assetId: PublicKey; collection: PublicKey | null }
   | { kind: 'unknown'; daInterface: string; identifier: string };
 
@@ -78,4 +86,6 @@ export interface BuiltBurnTx {
   nftName: string | null;
   /** Data this burn leaves on Solana. The user must accept it before signing. */
   solanaInscriptions: SolanaInscription[];
+  /** This print's number, if the burn lets the user print it again. The user must accept that too. */
+  reprintableNumber: string | null;
 }

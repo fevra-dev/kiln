@@ -18,6 +18,8 @@ const SAMPLES = [
   '14PD6xGcEZgQVoBnKf3SqhiFhcpVLd7G4FznVwTzA19y',
   '45ajCnCxYqhgwnE8uz5JHvE6qZKHrkZJSKLZ6ukfFF8x',
   'NLpiVTL4P9rpf3Z1acPGsfZP5VXU9JL24fh6oRWWYjy',
+  'FGpMtNz7YJAvhVqENQ9TE4uKZhn5uAyD7E5PZpR3889J',
+  'ZwiQt76Db158dMrHnfszEJBbZf7zk5v1umks6vVBFwZ',
   '3Q7VbBfJigVbrcWB7C3bWg9bXqZpTYmV9pLASKDBZ2GC',
   'D3rzCi6bCxJuBFpYmYeZ2QDn1mpDnLDSHpzRdCTrZRxd',
   'GdK1g89CDCo7jK44JJTSF1wDWxjA8knfZfSMaW29CWhb',
@@ -35,10 +37,11 @@ async function attempt(id: string): Promise<string> {
         (i) => `${i.standard}${i.locked ? ' (locked)' : ''}`,
       );
       const result = report.error ?? `OK, ${report.unitsConsumed} units`;
-      return `${report.nftKind.padEnd(8)} ${result}${left.length ? `, leaves ${left}` : ''}`;
+      const reprint = report.reprintableNumber ? `, frees #${report.reprintableNumber}` : '';
+      return `${report.nftKind.padEnd(13)} ${result}${left.length ? `, leaves ${left}` : ''}${reprint}`;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      if (!/429/.test(message) || tries >= 5) return `refused  ${message}`;
+      if (!/429/.test(message) || tries >= 5) return `refused       ${message}`;
       await new Promise((resolve) => setTimeout(resolve, 3_000));
     }
   }

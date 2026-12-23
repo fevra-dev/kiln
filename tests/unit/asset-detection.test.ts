@@ -1,6 +1,6 @@
 import { hash } from '@metaplex-foundation/mpl-bubblegum';
 import bs58 from 'bs58';
-import { detectAssetKind } from '@/lib/local-burn/detect';
+import { detectAssetKind, editionAddress } from '@/lib/local-burn/detect';
 import {
   AssetNotFoundError,
   MalformedDasResponseError,
@@ -66,9 +66,22 @@ describe('detectAssetKind', () => {
     await expect(kindOf()).rejects.toBeInstanceOf(MalformedDasResponseError);
   });
 
-  it('tells a numbered print apart from its master', async () => {
+  it('reads a numbered print and the original it came from', async () => {
+    const [account] = Object.values(mainnet('accounts-print-edition'));
+    mockAsset(mainnet('asset-print-edition'), [null, null, null, account]);
+    const { kind } = await detectAssetKind('any', RPC_URL);
+    const original = mainnet<DasAsset>('asset-print-original');
+    expect(kind).toMatchObject({
+      kind: 'print-edition',
+      number: 44n,
+      originalEdition: editionAddress(original.id),
+      programmable: false,
+    });
+  });
+
+  it('refuses a print whose account is cut short', async () => {
     mockAsset(mainnet('asset-print-edition'), [null, null, null, PRINT_EDITION]);
-    expect(await kindOf()).toBe('print-edition');
+    await expect(kindOf()).rejects.toBeInstanceOf(MalformedDasResponseError);
   });
 
   describe('inscribed NFTs', () => {
@@ -142,12 +155,13 @@ describe('detectAssetKind', () => {
       expect(funded).toEqual([]);
     });
 
-    it('still refuses a numbered print', async () => {
-      const print = await detect('inscribed-metaplex', (accounts) => {
+    it('still finds the inscription when the NFT is a numbered print', async () => {
+      const [print] = Object.values(mainnet<Record<string, Account>>('accounts-print-edition'));
+      const found = await detect('inscribed-metaplex', (accounts) => {
         const edition = accounts.find((account) => account.owner.startsWith('metaq'));
-        edit(edition, (data) => Buffer.from(data).fill(1, 0, 1));
+        edit(edition, () => Buffer.from(print?.data[0] ?? '', 'base64'));
       });
-      expect(print).toBe('print-edition');
+      expect(found).toEqual([{ standard: 'Metaplex', locked: true }]);
     });
   });
 
