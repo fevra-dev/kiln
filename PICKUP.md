@@ -4,11 +4,8 @@
 
 ## Exact next task
 
-The operator does the go-live steps below. Claude's next task: **let Kiln read version 1 transactions, before go-live.**
-Solana now has them (295 of 521 in one block on 2026-12-23), and Kiln's RPC calls allow version 0 at most, so the RPC
-answers with an error. One version 1 transaction with a teleburn memo that names an NFT is enough to make `/verify` fail
-for it. Raise `maxSupportedTransactionVersion` in `src/lib/burn-proof.ts` and `src/lib/local-burn/print-burn.ts`, with a
-recorded version 1 fixture. After that, build Token-2022 support as the operator decides (see "After launch", item 5).
+The operator pushes the two fix branches below, in order, then does the go-live steps. Claude's next task: **build
+Token-2022 support** as decided on 2026-12-23 (see "After launch", item 5).
 
 | Work | Where |
 |---|---|
@@ -17,7 +14,8 @@ recorded version 1 fixture. After that, build Token-2022 support as the operator
 | Metaplex Core | on `main` since 2026-12-23 (PR 6, merge f4280bd) |
 | Print editions | on `main` since 2026-12-23 (PR 7, merge adf5b12) |
 | Bubblegum V2 compressed NFTs | on `main` since 2026-12-23 (PR 8, merge 24ed5d6) |
-| `/verify` needs the owner's approval for a V1 burn | branch `fix/v1-owner-approval`, committed, not pushed |
+| `/verify` needs the owner's approval for a V1 burn | branch `fix/v1-owner-approval` |
+| Kiln reads version 1 transactions | branch `fix/version-1-transactions`, on top of the one above. Worktree: `../kiln-next` |
 
 First file to read: `src/lib/burn-proof.ts`.
 
@@ -48,6 +46,13 @@ If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. E
 - One independent review of the safety code. It found one launch blocker: a stranger could make `/verify` call an NFT
   in the incinerator "teleburned". That and two smaller findings are fixed, each with a test. The rest are listed below.
 - **Not tested:** a real wallet extension, a phone, Safari, and a real burn.
+
+On `fix/version-1-transactions`:
+
+- Solana now has version 1 transactions: 295 of 521 in one block on 2026-12-23. Kiln's calls allowed version 0 at most,
+  so one of them with a teleburn memo that names an NFT made `/verify` fail for it.
+- Jest: 186 of 186 passed. Setting the version back to 0 fails both new tests. A live version 1 transaction reads fine.
+- Simulated on mainnet: 2 of 2 prints succeeded.
 
 On `fix/v1-owner-approval`:
 
@@ -158,7 +163,10 @@ Today it refuses the types below. Items 5 and 6 each need a spec before code, be
    prints until a real one can be simulated. None turned up in 35,000 Token Metadata transactions from four periods.
 4. **Bubblegum V2 compressed NFTs: built** (PR 8), sharing the V1 path. Decided by the operator on
    2026-12-23: refuse frozen and delegated ones, allow soulbound ones.
-5. **Token-2022 NFTs, and NFTs held outside the usual token account: scoped 2026-12-23, waiting for the operator.**
+5. **Token-2022 NFTs, and NFTs held outside the usual token account: scoped 2026-12-23.** Decided by the operator that day:
+   allow only Wen New Standard art and refuse everything else on Token-2022; wait with Metaplex NFTs on Token-2022 and
+   unusual token accounts until a real example turns up; count a Token-2022, regular or pNFT burn in `/verify` only if
+   the owner signed; close the empty token account in the same transaction.
    - Kiln refuses Token-2022 NFTs or fails in simulation today [measured on 2 real ones].
    - **Many are money, not art.** Of 31 found in 9 recent blocks, 26 were liquidity positions (24 Meteora, 2 Orca) and 5
      were already closed. DAS labels most of them `V1_NFT`, like art. Solana would burn one without complaint [2 Orca positions simulated].

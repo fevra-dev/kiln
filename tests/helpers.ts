@@ -17,11 +17,25 @@ export function mockRpc(handlers: Record<string, Handler>): Array<{ method: stri
     if (!(method in handlers)) throw new Error(`unexpected RPC call: ${method}`);
     const handler = handlers[method];
     const result = typeof handler === 'function' ? handler(params) : handler;
-    return new Response(JSON.stringify({ jsonrpc: '2.0', id, result }), {
+    const answer = refusesVersion(method, params, result) ?? { result };
+    return new Response(JSON.stringify({ jsonrpc: '2.0', id, ...answer }), {
       headers: { 'content-type': 'application/json' },
     });
   }) as unknown as typeof fetch;
   return calls;
+}
+
+/** Solana's RPC answers with an error when a transaction is newer than the caller says it can read. */
+function refusesVersion(method: string, params: unknown, result: unknown) {
+  if (method !== 'getTransaction') return null;
+  const { version } = (result ?? {}) as { version?: number | 'legacy' };
+  const [, { maxSupportedTransactionVersion: newest }] = params as [
+    string,
+    { maxSupportedTransactionVersion: number },
+  ];
+  if (typeof version !== 'number' || version <= newest) return null;
+  const message = `Transaction version (${version}) is not supported by the requesting client.`;
+  return { error: { code: -32015, message } };
 }
 
 export const RPC_URL = 'https://rpc.test/?api-key=SECRET';

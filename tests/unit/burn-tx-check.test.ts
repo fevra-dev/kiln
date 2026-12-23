@@ -514,6 +514,13 @@ describe('print editions', () => {
     expect(calls.filter((call) => call.method === 'getTransaction')).toHaveLength(2);
   });
 
+  it('finds the original when a version 1 transaction printed it', async () => {
+    const { built } = await buildPrint('print-edition', {
+      getTransaction: { ...mainnet<RawTransaction>('tx-print-minted'), version: 1 },
+    });
+    expect(built.nftKind).toBe('print-edition');
+  });
+
   it('finds the original behind any number of newer transactions', async () => {
     const spam = Array.from({ length: 1_000 }, (_, i) => signature(`spam${i}`));
     const { built } = await buildPrint('print-edition', {

@@ -225,6 +225,12 @@ describe('verifyTeleburn', () => {
     expect(await verifyMint('0', burnWithMemo('tx-pnft-burn', MEMO))).toBe('teleburned');
   });
 
+  it('reads version 1 transactions, whether they are the burn or spam', async () => {
+    expect(await verifyMint('0', mainnet('tx-version-1'))).toBe('burned');
+    const burn = Object.assign(burnWithMemo('tx-pnft-burn', MEMO), { version: 1 });
+    expect(await verifyMint('0', burn)).toBe('teleburned');
+  });
+
   it('does not call one burned copy a teleburn while others exist', async () => {
     expect(await verifyMint('9', burnWithMemo('tx-pnft-burn', MEMO))).toBe('active');
   });

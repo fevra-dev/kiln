@@ -14,7 +14,7 @@ import {
 } from '@metaplex-foundation/mpl-token-metadata';
 import { findAssociatedTokenPda } from '@metaplex-foundation/mpl-toolbox';
 import type { PublicKey } from '@solana/web3.js';
-import { accountKeysOf, type RawTransaction } from '../burn-proof';
+import { accountKeysOf, fetchTransaction } from '../burn-proof';
 import { rpcCall } from '../server-rpc';
 import { editionAddress, fetchAsset } from './detect';
 import { OriginalNotFoundError } from './errors';
@@ -56,10 +56,7 @@ async function findOriginalMint(
   const history = await firstTransactions(print.toBase58(), rpcUrl);
   for (const signature of history) {
     // oxlint-disable-next-line no-await-in-loop -- the first transaction is almost always enough
-    const tx = await rpcCall<RawTransaction | null>(rpcUrl, 'getTransaction', [
-      signature,
-      { encoding: 'json', commitment: 'confirmed', maxSupportedTransactionVersion: 0 },
-    ]);
+    const tx = await fetchTransaction(rpcUrl, signature);
     if (!tx) continue;
     const heldMints = (tx.meta?.postTokenBalances ?? []).map((balance) => balance.mint);
     const mint = [...heldMints, ...accountKeysOf(tx)].find(
