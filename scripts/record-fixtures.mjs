@@ -13,6 +13,8 @@ const ASSETS = {
   pnft: '98HS6b3LySdiyGmiq3LsJTsVndTd68wH7KGpi3ScQFg',
   regular: 'RY7LfpDp5Q3sLRP4W7NWAq5aM3ApnheXt2sDQ7oYV5h',
   'print-edition': 'NLpiVTL4P9rpf3Z1acPGsfZP5VXU9JL24fh6oRWWYjy',
+  'print-reprintable': 'FGpMtNz7YJAvhVqENQ9TE4uKZhn5uAyD7E5PZpR3889J',
+  'print-original': 'CCwcDA6p6NcV2CTBfXAfx5w91YXnoKg222kXkRUdA2bj',
   core: 'D3rzCi6bCxJuBFpYmYeZ2QDn1mpDnLDSHpzRdCTrZRxd',
   'core-frozen': '2HF5KcaZUdVoUwn4fYyCFGSXDzeAudjrAd6eauQvafUy',
   'core-collection': 'phygZDQZJZVHvJGYPGoKPYUtXw7mstSYtTtcuh8LJcC',
@@ -27,6 +29,10 @@ const ASSETS = {
 
 const CORE_BURN =
   '638BwsFke6cVr1Ge7Qi69kK9RsLyQ82VbqQYGTACEGuP3AscP6Xw7RxGPxdJQVXnXDrkjwhXdZCp6GESP9tiyowi';
+
+/** A burn of another print of `print-original`. */
+const PRINT_BURN =
+  '2zKQrJ1pPRUyUCZtmw9iiMxJkbTyFKAfzBaWddAd2M9NrhJkyfmvCcAqRRoSLx9L1w9MJ3E5TuwK2jRJYgAxqUwt';
 
 const INSCRIBED = {
   'inscribed-metaplex': 'JEGrd3hGwAj9tLUjTERphJcRWBYeEvX3Gz4nBzSExib4',
@@ -81,6 +87,33 @@ const pda = (program, ...seeds) =>
 const METAPLEX = new PublicKey('1NSCRfGeyo7wPUazGbaPBUsTM49e1k2aXewHGARfzSo');
 const LIBREPLEX = new PublicKey('inscokhJarcjaEs59QbQ7hYjrKz25LEPRfCbP8EmdUp');
 const TOKEN_METADATA = new PublicKey('metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s');
+for (const name of ['print-edition', 'print-reprintable']) {
+  if (!wanted(`accounts-${name}`)) continue;
+  const address = pda(
+    TOKEN_METADATA,
+    'metadata',
+    TOKEN_METADATA,
+    new PublicKey(ASSETS[name]),
+    'edition',
+  ).toBase58();
+  const { value } = await rpc('getAccountInfo', [address, { encoding: 'base64' }]);
+  save(`accounts-${name}`, { [address]: value });
+}
+if (wanted('tx-print-burn')) save('tx-print-burn', await getTx(PRINT_BURN));
+if (wanted('history-print-edition')) {
+  const history = await rpc('getSignaturesForAddress', [ASSETS['print-edition'], { limit: 1000 }]);
+  save('history-print-edition', history);
+  save('tx-print-minted', await getTx(history.at(-1).signature));
+}
+if (wanted('token-accounts-print-original')) {
+  const mint = ASSETS['print-original'];
+  const { ownership } = await rpc('getAsset', { id: mint });
+  save(
+    'token-accounts-print-original',
+    await rpc('getTokenAccountsByOwner', [ownership.owner, { mint }, { encoding: 'jsonParsed' }]),
+  );
+}
+
 for (const [name, id] of Object.entries(INSCRIBED)) {
   if (!wanted(name)) continue;
   const mint = new PublicKey(id);

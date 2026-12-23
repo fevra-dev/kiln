@@ -7,6 +7,7 @@ import {
   TransactionMessage,
   VersionedTransaction,
 } from '@solana/web3.js';
+import { accountKeysOf, type RawTransaction } from '@/lib/burn-proof';
 import { checkBurnTransaction } from '@/lib/burn-tx-check';
 import { buildBurnMemoTransaction } from '@/lib/local-burn/build-burn-memo-tx';
 import type { DasAsset } from '@/lib/local-burn/types';
@@ -246,8 +247,6 @@ describe('buildBurnMemoTransaction refusals', () => {
   it('refuses kinds that have no builder yet', async () => {
     const cnftV2 = mainnet<DasAsset>('asset-cnft-v2');
     expect(await buildAs(cnftV2, cnftV2.ownership.owner)).toBe('NOT_YET_IMPLEMENTED');
-    const print = mainnet<DasAsset>('asset-print-edition');
-    expect(await buildAs(print, print.ownership.owner, 'AQ==')).toBe('NOT_YET_IMPLEMENTED');
   });
 });
 
@@ -328,5 +327,130 @@ describe('Metaplex Core refusals', () => {
 
   it('ignores empty token accounts in that wallet', async () => {
     expect(await outcome(core(), collection(), { tokens: ['0'] })).toBe('built');
+  });
+});
+
+describe('print editions', () => {
+  type Account = { owner: string; data: [string, string] };
+  type TokenHolder = {
+    account: { data: { parsed: { info: { tokenAmount: { amount: string } } } } };
+  };
+
+  const buildPrint = async (name: string, changes: Record<string, unknown> = {}) => {
+    const asset = mainnet<DasAsset>(`asset-${name}`);
+    const original = mainnet<DasAsset>('asset-print-original');
+    const accounts = mainnet<Record<string, Account>>(`accounts-${name}`);
+    const calls = mockRpc({
+      getAsset: ({ id }: { id: string }) => (id === original.id ? original : asset),
+      getMultipleAccounts: ([addresses]: [string[]]) => ({
+        value: addresses.map((address) => accounts[address] ?? null),
+      }),
+      getSignaturesForAddress: mainnet('history-print-edition'),
+      getTransaction: mainnet('tx-print-minted'),
+      getTokenAccountsByOwner: mainnet('token-accounts-print-original'),
+      getLatestBlockhash: { value: { blockhash: BLOCKHASH, lastValidBlockHeight: 1 } },
+      ...changes,
+    });
+    const burn = { mint: asset.id, owner: asset.ownership.owner, inscriptionId: INSCRIPTION };
+    const built = await buildBurnMemoTransaction({ ...burn, rpcUrl: RPC_URL });
+    const tx = VersionedTransaction.deserialize(Buffer.from(built.transaction, 'base64'));
+    return { burn, built, tx, calls };
+  };
+  const codeOf = (attempt: Promise<unknown>) =>
+    attempt.then(
+      () => 'built',
+      (error: { code?: string }) => error.code,
+    );
+
+  it('names the same original accounts as a real print burn', async () => {
+    const { tx, burn } = await buildPrint('print-edition');
+    expect(checkBurnTransaction(tx, burn).map((ix) => ix.instructionName)).toContain('Burn NFT');
+
+    const real = mainnet<RawTransaction>('tx-print-burn');
+    const realKeys = accountKeysOf(real);
+    const metadata = TOKEN_METADATA_PROGRAM.toBase58();
+    const realBurn = [
+      ...real.transaction.message.instructions,
+      ...(real.meta?.innerInstructions ?? []).flatMap((group) => group.instructions),
+    ].find((ix) => realKeys[ix.programIdIndex] === metadata);
+    if (!realBurn) throw new Error('fixture has no burn');
+    const ours = TransactionMessage.decompile(tx.message).instructions.find((ix) =>
+      ix.programId.equals(TOKEN_METADATA_PROGRAM),
+    );
+    const originalAccounts = (accounts: Array<string | undefined>) => accounts.slice(6, 10);
+    expect(originalAccounts(ours?.keys.map((key) => key.pubkey.toBase58()) ?? [])).toEqual(
+      originalAccounts(realBurn.accounts.map((index) => realKeys[index])),
+    );
+  });
+
+  it('warns only when the same wallet holds the print and its original', async () => {
+    expect((await buildPrint('print-edition')).built.reprintableNumber).toBeNull();
+    expect((await buildPrint('print-reprintable')).built.reprintableNumber).toBe('91');
+  });
+
+  /** Newest first, as Solana answers. */
+  const signature = (name: string, err: unknown = null) => ({ signature: name, err });
+  const mintedOr =
+    (other: string) =>
+    ([name]: [string]) =>
+      mainnet(name === 'minted' ? 'tx-print-minted' : other);
+
+  it('skips failed and unrelated transactions while looking for the original', async () => {
+    const { calls } = await buildPrint('print-edition', {
+      getSignaturesForAddress: [signature('minted'), signature('other'), signature('failed', {})],
+      getTransaction: mintedOr('tx-pnft-burn'),
+    });
+    expect(calls.filter((call) => call.method === 'getTransaction')).toHaveLength(2);
+  });
+
+  it('finds the original behind any number of newer transactions', async () => {
+    const spam = Array.from({ length: 1_000 }, (_, i) => signature(`spam${i}`));
+    const { built } = await buildPrint('print-edition', {
+      getSignaturesForAddress: ([, { before }]: [string, { before?: string }]) =>
+        before === 'spam999' ? [signature('minted')] : spam,
+      getTransaction: mintedOr('tx-pnft-burn'),
+    });
+    expect(built.nftKind).toBe('print-edition');
+  });
+
+  it('uses the edition marker that covers the number of the print', async () => {
+    const accounts = mainnet<Record<string, Account>>('accounts-print-edition');
+    const [address, account] = Object.entries(accounts)[0] ?? [];
+    if (!address || !account) throw new Error('fixture has no edition');
+    const data = Buffer.from(account.data[0], 'base64');
+    data.writeBigUInt64LE(500n, 33);
+    const { tx } = await buildPrint('print-edition', {
+      getMultipleAccounts: {
+        value: [null, null, null, { ...account, data: [data.toString('base64'), 'base64'] }],
+      },
+    });
+    const original = new PublicKey(mainnet<DasAsset>('asset-print-original').id);
+    const [thirdMarker] = PublicKey.findProgramAddressSync(
+      [
+        Buffer.from('metadata'),
+        TOKEN_METADATA_PROGRAM.toBytes(),
+        original.toBytes(),
+        Buffer.from('edition'),
+        Buffer.from('2'),
+      ],
+      TOKEN_METADATA_PROGRAM,
+    );
+    expect(tx.message.staticAccountKeys.map(String)).toContain(thirdMarker.toBase58());
+  });
+
+  it('refuses when it cannot prove the original, or find who holds it', async () => {
+    const unrelated = { getTransaction: mainnet('tx-pnft-burn') };
+    expect(await codeOf(buildPrint('print-edition', unrelated))).toBe('ORIGINAL_NOT_FOUND');
+    const holders = mainnet<{ value: TokenHolder[] }>('token-accounts-print-original');
+    for (const holder of holders.value) holder.account.data.parsed.info.tokenAmount.amount = '0';
+    const empty = { getTokenAccountsByOwner: holders };
+    expect(await codeOf(buildPrint('print-edition', empty))).toBe('ORIGINAL_NOT_FOUND');
+  });
+
+  it('refuses programmable prints', async () => {
+    const asset = { ...mainnet<DasAsset>('asset-print-edition'), interface: 'ProgrammableNFT' };
+    expect(await codeOf(buildPrint('print-edition', { getAsset: asset }))).toBe(
+      'NOT_YET_IMPLEMENTED',
+    );
   });
 });

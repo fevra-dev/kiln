@@ -34,12 +34,20 @@ Both tx routes call `buildBurnMemoTransaction` (`src/lib/local-burn/build-burn-m
 | `regular`, `pnft` | ✅ | Token Metadata `burnV1` |
 | `cnft` (Bubblegum V1) | ✅ | Bubblegum `burn` + fresh DAS proof, canopy sliced off, ≤ 1232 B, owner only |
 | `core` | ✅ | Core `BurnV1`, built by hand in `core-burn.ts`; owner only |
-| `cnft-v2`, `print-edition` | ⛔ `NotYetImplementedError` | each needs a spec |
+| `print-edition` | ✅ | Token Metadata `burnV1` that also names the original (`print-burn.ts`); programmable prints are refused |
+| `cnft-v2` | ⛔ `NotYetImplementedError` | each needs a spec |
 | `unknown` | ⛔ `UnsupportedStandardError` | — |
 
 **Solana inscriptions** (Metaplex, LibrePlex) are not a kind. A `regular` or `pnft` may carry them, and it burns the
 normal way. The holder cannot close them, so they stay on chain: `solana-inscriptions.ts` finds them, and Step 3
 will not continue until the user accepts that. It says "locked" only when the account proves nobody has authority.
+
+**Print editions** store only their original's edition address, not its mint. `findOriginal` reads the print's own oldest
+transactions, which strangers cannot push out of view, and accepts a mint only if its edition address matches. If one
+wallet holds both, the burn frees the print's number, so Step 3 requires a checkbox (`reprintableNumber`).
+
+**Warnings are rechecked at signing.** Step 4 compares the built burn with what the user accepted in Step 3
+(`burn-disclosures.ts`). A new warning belongs in `BurnDisclosures`.
 
 **Metaplex Core** has no mint and no token account. A burned asset leaves one zero byte on chain, and Metaplex's fee
 collection later hands that byte to the System Program, so `/verify` accepts both owners. Every asset also owns a

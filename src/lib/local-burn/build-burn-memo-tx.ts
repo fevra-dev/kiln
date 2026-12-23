@@ -18,6 +18,7 @@ import { buildPnftBurn } from './pnft-burn';
 import { buildRegularBurn } from './regular-burn';
 import { buildCnftBurn } from './cnft-burn';
 import { buildCoreBurn } from './core-burn';
+import { buildPrintBurn, findOriginal } from './print-burn';
 import {
   AlreadyBurnedError,
   NotOwnerError,
@@ -74,6 +75,7 @@ export async function buildBurnMemoTransaction(args: BuildBurnMemoArgs): Promise
 
   // 3. Dispatch
   let tb;
+  let reprintableNumber: string | null = null;
   switch (kind.kind) {
     case 'pnft':
       tb = await buildPnftBurn({ ...common, kindInfo: kind });
@@ -87,8 +89,14 @@ export async function buildBurnMemoTransaction(args: BuildBurnMemoArgs): Promise
     case 'core':
       tb = await buildCoreBurn({ ...common, kindInfo: kind });
       break;
+    case 'print-edition': {
+      if (kind.programmable) throw new NotYetImplementedError('programmable-print');
+      const original = await findOriginal(kind, args.rpcUrl);
+      tb = buildPrintBurn({ ...common, kindInfo: kind, original });
+      if (original.owner === args.owner) reprintableNumber = kind.number.toString();
+      break;
+    }
     case 'cnft-v2':
-    case 'print-edition':
       throw new NotYetImplementedError(kind.kind);
     case 'unknown':
       throw new UnsupportedStandardError();
@@ -118,5 +126,6 @@ export async function buildBurnMemoTransaction(args: BuildBurnMemoArgs): Promise
     nftKind: kind.kind,
     nftName: displayText(asset.content?.metadata?.name),
     solanaInscriptions: 'solanaInscriptions' in kind ? kind.solanaInscriptions : [],
+    reprintableNumber,
   };
 }

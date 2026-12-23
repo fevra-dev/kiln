@@ -98,9 +98,10 @@ All standards produce the **same** `teleburn:` memo and are verified identically
 | Programmable NFT (pNFT) | ✅ Supported | Metaplex Token Metadata `burnV1` |
 | NFT with a Metaplex or LibrePlex Inscription | ✅ Supported | Token Metadata `burnV1`. The inscription data stays on Solana, and you confirm that first |
 | Compressed NFT (Bubblegum V1) | ✅ Supported | Bubblegum `burn` + Merkle proof (owner-only) |
+| Numbered print edition | ✅ Supported | Token Metadata `burnV1`. If you also hold the original, the print's number could be used again, and you confirm that first |
 | Metaplex Core | ✅ Supported | Core `BurnV1` (owner-only, see below) |
 | Compressed NFT (Bubblegum V2) | 🔜 Planned | — |
-| Print editions | 🔜 Planned | — |
+| Programmable print editions | 🔜 Planned | — |
 
 Kiln refuses the planned types with a clear message before anything is signed.
 

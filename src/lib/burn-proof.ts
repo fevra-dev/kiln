@@ -50,6 +50,12 @@ export interface Teleburn extends MemoParseResult {
   burner: string;
 }
 
+/** Every account a transaction names, in the order its instructions index them. */
+export function accountKeysOf({ transaction, meta }: RawTransaction): string[] {
+  const { writable = [], readonly = [] } = meta?.loadedAddresses ?? {};
+  return [...transaction.message.accountKeys, ...writable, ...readonly];
+}
+
 /** Assets without a mint: the burn instruction itself is the evidence. */
 const BURN_READERS: Record<string, (data: Uint8Array, accounts: string[]) => string | null> = {
   [BUBBLEGUM_PROGRAM.toBase58()]: burnedCnft,
@@ -60,11 +66,7 @@ export function extractTeleburn(tx: RawTransaction): Teleburn | null {
   if (!tx.meta || tx.meta.err !== null) return null;
 
   const { message } = tx.transaction;
-  const keys = [
-    ...message.accountKeys,
-    ...(tx.meta.loadedAddresses?.writable ?? []),
-    ...(tx.meta.loadedAddresses?.readonly ?? []),
-  ];
+  const keys = accountKeysOf(tx);
 
   const memos = message.instructions
     .filter((ix) => keys[ix.programIdIndex] === MEMO_PROGRAM.toBase58())
@@ -126,6 +128,8 @@ export interface FoundTeleburn extends Teleburn {
 }
 
 const MEMO_HINT = /teleburn:|kiln/i;
+/** Only these formats ever left the token in existence. */
+export const LEGACY_MEMO_HINT = /kiln/i;
 const SIGNATURE_LIMIT = 1_000;
 const MAX_TRANSACTIONS = 40;
 const BATCH = 8;
@@ -135,13 +139,14 @@ export async function findTeleburns(
   rpcUrl: string,
   address: string,
   maxTransactions = MAX_TRANSACTIONS,
+  memoHint = MEMO_HINT,
 ): Promise<{ teleburns: FoundTeleburn[]; complete: boolean }> {
   const infos = await rpcCall<SignatureInfo[]>(rpcUrl, 'getSignaturesForAddress', [
     address,
     { limit: SIGNATURE_LIMIT },
   ]);
   const candidates = infos
-    .filter((info) => info.err === null && MEMO_HINT.test(info.memo ?? ''))
+    .filter((info) => info.err === null && memoHint.test(info.memo ?? ''))
     .map((info) => info.signature);
   const teleburns = await readTeleburns(rpcUrl, candidates.slice(0, maxTransactions));
   return {

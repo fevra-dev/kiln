@@ -2,6 +2,17 @@
 
 Newest first. Words marked with * are in the glossary at the bottom.
 
+## 2026-12-23 — Print editions
+
+### 15. "The latest few" is a list strangers can fill
+
+**What happened.** To burn a print, Kiln must find the original NFT. It looked through the 10 newest transactions on the
+original's address, and that worked for every print we tried. But anyone can add transactions to any address. For a
+fraction of a cent, a stranger could have filled those 10 places and blocked every print of that original.
+
+**What we do now.** Read from the oldest end. Anyone can add to the new end of an address's history, but nobody can add to
+the old end. A lookup that works on every honest example can still be easy to block on purpose.
+
 ## 2026-12-23 — Metaplex Core
 
 ### 14. Check what happens to the evidence afterwards, not only right after the burn

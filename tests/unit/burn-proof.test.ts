@@ -8,11 +8,13 @@ import { INSCRIPTION, RPC_URL, mainnet, mockRpc } from '../helpers';
 
 const PNFT = 'JEKNNk32A6Vg6wG4q9b3mN5J6W5d9QiXGRYcS1JLTQjN';
 const CNFT = 'JEKN8CVP7xLgggqTM6ghiPDutc6EeWcThmDtEPbogaX6';
+/** Its original is in the same transaction and must not count as burned. */
+const PRINT = 'FfNPAYnQsFBJnBfekuX54rEuBQBPgGUxJ4GMPKFaLcPA';
 const CORE = 'Fmgu8ixtz1PijtCE2oDWLawVi8YSD8rDRgaVYPtGNBas';
 const MEMO = `teleburn:${INSCRIPTION}`;
 
 /** A real burn from mainnet with memo instructions added. */
-type BurnFixture = 'tx-pnft-burn' | 'tx-cnft-burn' | 'tx-core-burn';
+type BurnFixture = 'tx-print-burn' | 'tx-pnft-burn' | 'tx-cnft-burn' | 'tx-core-burn';
 function burnWithMemo(fixture: BurnFixture, ...memos: string[]) {
   const tx = mainnet<RawTransaction>(fixture);
   const { message } = tx.transaction;
@@ -41,6 +43,7 @@ describe('extractTeleburn', () => {
     ['tx-pnft-burn', PNFT],
     ['tx-cnft-burn', CNFT],
     ['tx-core-burn', CORE],
+    ['tx-print-burn', PRINT],
   ] as const)('accepts a real %s that carries a memo', (fixture, asset) => {
     expect(extractTeleburn(burnWithMemo(fixture, MEMO))).toMatchObject({
       asset,
@@ -165,6 +168,10 @@ describe('verifyTeleburn', () => {
 
   it('does not call one burned copy a teleburn while others exist', async () => {
     expect(await verifyMint('9', burnWithMemo('tx-pnft-burn', MEMO))).toBe('active');
+  });
+
+  it('is not confused by many teleburns of its prints', async () => {
+    expect(await verifyMint('1', burnWithMemo('tx-print-burn', MEMO), 41)).toBe('active');
   });
 
   it('admits it cannot tell when spam hides the answer', async () => {
