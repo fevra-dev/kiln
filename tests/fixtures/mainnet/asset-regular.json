@@ -1,0 +1,78 @@
+{
+  "interface": "V1_NFT",
+  "id": "RY7LfpDp5Q3sLRP4W7NWAq5aM3ApnheXt2sDQ7oYV5h",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "https://arweave.net/XVol22zuHiOhj6_bOUaeb_ciduFHJKx18Pacn8GeEEs",
+    "files": [
+      {
+        "uri": "https://arweave.net/BTgt2aJkhBSVZZ5DGM0F7WcgLshAHiiY_FxAcjqCTHY?ext=jpg",
+        "mime": "image/jpeg"
+      }
+    ],
+    "metadata": {
+      "description": "This is the 7th piece in the Dark & Light Collection\nThe piece was created in 2023\n- Utopia",
+      "name": "Utopia#DL7",
+      "symbol": "",
+      "token_standard": "NonFungible"
+    },
+    "links": {
+      "image": "https://arweave.net/BTgt2aJkhBSVZZ5DGM0F7WcgLshAHiiY_FxAcjqCTHY?ext=jpg"
+    }
+  },
+  "authorities": [
+    {
+      "address": "38x5RoPLPgT1VWeCcSzJvYQtBoD2W4sRCYUTjwnEycs4",
+      "scopes": ["full"]
+    }
+  ],
+  "compression": {
+    "eligible": false,
+    "compressed": false,
+    "data_hash": "",
+    "creator_hash": "",
+    "asset_hash": "",
+    "tree": "",
+    "seq": 0,
+    "leaf_id": 0
+  },
+  "grouping": [],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0.1,
+    "basis_points": 1000,
+    "primary_sale_happened": true,
+    "locked": false
+  },
+  "creators": [
+    {
+      "address": "38x5RoPLPgT1VWeCcSzJvYQtBoD2W4sRCYUTjwnEycs4",
+      "share": 100,
+      "verified": true
+    }
+  ],
+  "ownership": {
+    "frozen": false,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "single",
+    "owner": "BMaLYu2akppioNgrU6cabaKhUHNwfWiUhRVRcHWCUPGF"
+  },
+  "supply": {
+    "print_max_supply": 0,
+    "print_current_supply": 0,
+    "edition_nonce": 255
+  },
+  "mutable": false,
+  "burnt": false,
+  "token_info": {
+    "supply": 1,
+    "decimals": 0,
+    "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "mint_authority": "GG3RFvVxeJbLKYNjJZ9Jq26q6rpDfRmifiNnrUZMTKCs",
+    "freeze_authority": "GG3RFvVxeJbLKYNjJZ9Jq26q6rpDfRmifiNnrUZMTKCs",
+    "balance": 1,
+    "associated_token_address": "5FUCL53jPREUU6XkJwKsuUMhoobPcsNiAmeTRANjopzp"
+  }
+}

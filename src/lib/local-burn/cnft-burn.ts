@@ -18,7 +18,7 @@ import {
 import { withSplMemoString } from './ix-helpers';
 import { buildRetireMemo } from './memo';
 import { fetchAssetProof, fetchTreeCanopyDepth, sliceProof } from './cnft-proof';
-import { CnftOwnershipMismatchError, CnftDelegatedError, CnftTooDeepError } from './errors';
+import { CnftDelegatedError, CnftTooDeepError } from './errors';
 import type { DasAsset, NftKind } from './types';
 
 const CNFT_BURN_COMPUTE_UNITS = 300_000;
@@ -39,17 +39,12 @@ export async function buildCnftBurn(args: {
   priorityMicrolamports: number;
   rpcUrl: string;
 }): Promise<TransactionBuilder> {
-  // Pre-flight: ownership
-  if (args.asset.ownership.owner !== args.ownerPubkey.toBase58()) {
-    throw new CnftOwnershipMismatchError(args.asset.ownership.owner, args.ownerPubkey.toBase58());
-  }
-
   // Pre-flight: delegate (only block if delegate is set AND different from owner)
   if (
     args.asset.ownership.delegate !== null &&
     args.asset.ownership.delegate !== args.asset.ownership.owner
   ) {
-    throw new CnftDelegatedError(args.asset.ownership.delegate);
+    throw new CnftDelegatedError();
   }
 
   // Fetch fresh proof (network call)
@@ -60,19 +55,9 @@ export async function buildCnftBurn(args: {
   const slicedProof = sliceProof(proof.proof, canopyDepth);
 
   // Pre-flight: tx size check
-  const estimatedSize = estimateCnftBurnSize(slicedProof.length);
-  if (estimatedSize > MAX_TX_SIZE) {
-    throw new CnftTooDeepError(args.kindInfo.tree.toBase58(), slicedProof.length, estimatedSize);
-  }
+  if (estimateCnftBurnSize(slicedProof.length) > MAX_TX_SIZE) throw new CnftTooDeepError();
 
-  // Convert types for Bubblegum's burn ix:
-  //   root:        base58 string (DAS) → Uint8Array via publicKeyBytes()
-  //   dataHash:    hex string (NftKind) → Uint8Array via Buffer.from(hex)
-  //   creatorHash: hex string (NftKind) → Uint8Array via Buffer.from(hex)
-  //   proof:       base58 string[] → Array<UmiPublicKey> via publicKey()
-  const rootBytes: Uint8Array = publicKeyBytes(proof.root);
-  const dataHashBytes: Uint8Array = Buffer.from(args.kindInfo.dataHash, 'hex');
-  const creatorHashBytes: Uint8Array = Buffer.from(args.kindInfo.creatorHash, 'hex');
+  const rootBytes = publicKeyBytes(proof.root);
   const proofPubkeys = slicedProof.map((p) => publicKey(p));
 
   // Build transaction
@@ -87,8 +72,8 @@ export async function buildCnftBurn(args: {
       leafOwner: ownerSigner,
       merkleTree: publicKey(args.kindInfo.tree.toBase58()),
       root: rootBytes,
-      dataHash: dataHashBytes,
-      creatorHash: creatorHashBytes,
+      dataHash: args.kindInfo.dataHash,
+      creatorHash: args.kindInfo.creatorHash,
       nonce: args.kindInfo.leafIndex,
       index: args.kindInfo.leafIndex,
       proof: proofPubkeys,

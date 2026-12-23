@@ -1,0 +1,87 @@
+{
+  "interface": "Custom",
+  "id": "JEKNNk32A6Vg6wG4q9b3mN5J6W5d9QiXGRYcS1JLTQjN",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "https://bafybeih6drzkdyvcuurk6y7trx5j76bdkdzltnnksjhvmatcoc73d5smbq.ipfs.w3s.link/0.json",
+    "files": [
+      {
+        "uri": "https://bafybeihcnac74nteylh2cv63pdfhdxhjpv56c6l7tsd6yysvmrmlhhn36y.ipfs.w3s.link/0.png",
+        "mime": "image/png"
+      },
+      {
+        "uri": "0.png",
+        "mime": "image/png"
+      }
+    ],
+    "metadata": {
+      "attributes": [],
+      "description": "Princess Ume was famous for her divine unfading beauty. No one in the palace knew how old the princess was, but she always looked like a beautiful orchid flower. It was rumored that the young maids disappeared into the forest when Princess Ume sent them to collect her favorite wild blue roses. Only the princess knew and kept her terrible secret, thanks to which she always remained young and beautiful..",
+      "name": "Princess Ume",
+      "symbol": "PU",
+      "token_standard": "ProgrammableNonFungible"
+    },
+    "links": {
+      "image": "https://bafybeihcnac74nteylh2cv63pdfhdxhjpv56c6l7tsd6yysvmrmlhhn36y.ipfs.w3s.link/0.png"
+    },
+    "category": "image"
+  },
+  "authorities": [
+    {
+      "address": "43xve8BfuD4uC3xD6YA5KhjChiWdu5U6bJRRynEjKEa3",
+      "scopes": ["full"]
+    }
+  ],
+  "compression": {
+    "eligible": false,
+    "compressed": false,
+    "data_hash": "",
+    "creator_hash": "",
+    "asset_hash": "",
+    "tree": "",
+    "seq": 0,
+    "leaf_id": 0
+  },
+  "grouping": [],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0.1,
+    "basis_points": 1000,
+    "primary_sale_happened": true,
+    "locked": false
+  },
+  "creators": [
+    {
+      "address": "3oUKtPfavogfmK47fBDRNUuBAr19buYsHdYVNT3c5WTE",
+      "share": 0,
+      "verified": true
+    },
+    {
+      "address": "F4RwjwitwWPQigSurij7qoqiiBMfofn3emJNq4ayHsco",
+      "share": 100,
+      "verified": false
+    }
+  ],
+  "ownership": {
+    "frozen": true,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "token",
+    "owner": "F5dSvemiSM5XE9UDxLXVvjoNhYRsYA6vXKpNkiUJV4nY"
+  },
+  "supply": {
+    "print_max_supply": 0,
+    "print_current_supply": 0,
+    "edition_nonce": 255
+  },
+  "mutable": true,
+  "burnt": false,
+  "token_info": {
+    "supply": 0,
+    "decimals": 0,
+    "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "mint_authority": "DQSc232f8SAFA8c2Yj4UoXUCvh3FUzJGiF6MDo5v5zKv",
+    "freeze_authority": "DQSc232f8SAFA8c2Yj4UoXUCvh3FUzJGiF6MDo5v5zKv"
+  }
+}

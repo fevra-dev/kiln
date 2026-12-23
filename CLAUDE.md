@@ -19,37 +19,40 @@ The user connects a wallet and signs; Kiln never touches private keys.
 
 ## Architecture — the burn path
 
-`TeleburnForm` → `POST /api/tx/burn-memo` → `buildBurnMemoTransaction` (`src/lib/local-burn/build-burn-memo-tx.ts`),
-a **thin dispatcher**:
+`TeleburnForm` → `/api/tx/simulate` (preview) → `/api/tx/burn-memo` → wallet signs → `/api/rpc` sends.
+Both tx routes call `buildBurnMemoTransaction` (`src/lib/local-burn/build-burn-memo-tx.ts`):
 
-1. `detectAssetKind(mint, rpcUrl)` (`detect.ts`) — Helius DAS `getAsset`, returns an `NftKind`
-   discriminated union + raw `DasAsset`. **No caching** (asset state is mutable, unlike inscriptions).
-2. `switch (kind.kind)` routes to a per-standard builder with a uniform signature; each owns its
-   whole tx (burn ix + `teleburn:` memo + compute budget) and returns a Umi `TransactionBuilder`.
-3. Compile → `VersionedTransaction` → base64 → client signs & broadcasts.
-
-**Asset support matrix** (`NftKind`, `src/lib/local-burn/types.ts`):
+1. `detectAssetKind` (`detect.ts`) — DAS `getAsset` plus on-chain checks, returns an `NftKind` union.
+   **No caching**, because asset state changes. DAS labels are not trusted alone: real USDC is labelled `Custom`,
+   and a burned pNFT still says `burnt: false`.
+2. An exhaustive `switch` picks one builder per standard. Each returns the whole Umi transaction.
+3. `checkBurnTransaction` (`src/lib/burn-tx-check.ts`) allows only compute budget, one burn of the chosen NFT and
+   the exact memo. **It runs again in the browser just before signing**, so a bad server cannot swap the transaction.
 
 | kind | status | burn path |
 |---|---|---|
-| `regular` | ✅ | Token Metadata `burnV1` (`regular-burn.ts`) |
-| `pnft` | ✅ | Token Metadata `burnV1` (`pnft-burn.ts`) |
-| `cnft` | ✅ | Bubblegum `burn` + DAS proof + canopy slice (`cnft-burn.ts`, `cnft-proof.ts`) |
-| `core` | ⛔ `NotYetImplementedError` | sub-spec 2 |
-| `mpl-inscription` | ⛔ `NotYetImplementedError` | sub-spec 3 |
-| `libreplex-inscription` | ⛔ `NotYetImplementedError` | sub-spec 4 |
+| `regular`, `pnft` | ✅ | Token Metadata `burnV1` |
+| `cnft` (Bubblegum V1) | ✅ | Bubblegum `burn` + fresh DAS proof, canopy sliced off, ≤ 1232 B, owner only |
+| `cnft-v2`, `print-edition`, `core`, `mpl-inscription`, `libreplex-inscription` | ⛔ `NotYetImplementedError` | each needs a spec |
 | `unknown` | ⛔ `UnsupportedStandardError` | — |
 
-The switch is exhaustive — adding an `NftKind` variant without a case is a TypeScript error.
-Fungibles throw `NotAnNftError`. Typed errors (`src/lib/local-burn/errors.ts`) map to HTTP
-400/409/500 in the route and to user-facing copy + a retry button (`CNFT_STALE_PROOF` is retryable).
+Refusals are `BurnRefusedError` subclasses (`local-burn/errors.ts`). Their messages are shown to users as written.
 
-**cNFT specifics** (last session's work, built with obra superpowers): cNFTs have no mint account —
-they're Merkle-tree leaves. Detection extracts `tree`/`leafIndex`/`dataHash`/`creatorHash`; the
-builder fetches a fresh `getAssetProof`, slices off the on-chain canopy, guards tx size ≤ 1232 B
-(`CnftTooDeepError`), and pre-checks owner + delegate. v1 = owner-only, no ALTs, no batch. UI shows
-a "🌳 Compressed NFT" badge in Step 3 via `DryRunReport.nftKind`. Design + plan live in
-`docs/superpowers/specs|plans/2026-05-19-cnft-burn-and-asset-foundation-*.md`.
+## Server boundary
+
+- **`SOLANA_RPC_URL` is the only RPC setting, and it is server-only.** Never add a `NEXT_PUBLIC_` copy or a silent
+  fallback. The browser reaches Solana through `/api/rpc`, which allows three methods.
+- Every route calls `guard()` first and `errorResponse()` on failure (`src/lib/api-guard.ts`). Input goes through
+  `request-schemas.ts`. Callers never choose an RPC URL.
+- **A memo alone is not proof.** `burn-proof.ts` requires the burn of that exact NFT and the memo in one successful
+  transaction. `verify-teleburn.ts` answers `inconclusive` when it could not read the whole history.
+
+## Testing the burn path
+
+- Fixtures in `tests/fixtures/mainnet/` are recorded from mainnet by `scripts/record-fixtures.mjs`. **Do not write
+  DAS fixtures by hand.** Invented ones hid a cNFT burn that never worked (`LESSONS.md`).
+- `pnpm simulate:burns [assetId…]` builds and simulates real burns with the shipped code. It never signs or sends.
+  Run it after any change under `src/lib/local-burn/`.
 
 ## Safety invariants (never violate)
 
@@ -59,19 +62,18 @@ a "🌳 Compressed NFT" badge in Step 3 via `DryRunReport.nftKind`. Design + pla
 
 ## Stack & conventions
 
-- Next.js 14 (App Router), React 18, TypeScript **strict** (no `any` in exports), Tailwind, Zod for all external input.
+- Next.js 15 (App Router), React 18, TypeScript **strict** (no `any` in exports), Tailwind, Zod for all external input.
 - Solana: `@solana/web3.js`, `@metaplex-foundation/umi`, `mpl-token-metadata`, `mpl-bubblegum`,
   `@solana/spl-account-compression` (**patched** via `pnpm.patchedDependencies` — see `patches/`; a
   broken `exports` field is also aliased in `next.config.js`).
-- RPC is **Helius** (DAS); public endpoints are 401/403 fallbacks only.
+- RPC is **Helius** (DAS). A missing or dead key is a visible 503, never a quiet switch to another endpoint.
 - **Package manager is pnpm@8.15.1** — use `pnpm`, never `npm` (npm crashes on the patch protocol).
-  Tests: `pnpm test` (Jest unit/integration, Playwright e2e). Types: `pnpm type-check`.
+  Tests: `pnpm test` (Jest). `test:e2e` has no tests behind it. Types: `pnpm type-check`.
 
-## README canon (was ambiguous — resolved)
+## READMEs
 
-- **`README.md` (root) is authoritative** for the protocol (v1.0). `README-kiln.md` is a byte-identical duplicate.
-- **`public/README.md` is stale** — it documents the superseded v0.1.1 JSON "Standard". Do not treat it as current.
-- All three READMEs predate the multi-standard dispatch + cNFT work; **this file is the current source of truth** for architecture.
+`README.md` is authoritative. `public/README.md` is the copy the `/docs` page serves: after editing the first, run
+`cp README.md public/README.md`.
 
 ## Harness (ADR-governed)
 

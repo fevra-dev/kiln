@@ -50,7 +50,7 @@ describe('GET /api/inscription/preflight', () => {
     const res = await GET(req);
     expect(res.status).toBe(400);
     const body = await res.json();
-    expect(body.error).toMatch(/missing/i);
+    expect(body.error).toMatch(/invalid/i);
   });
 
   it('returns 400 on invalid id format', async () => {

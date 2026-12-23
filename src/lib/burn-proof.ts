@@ -1,0 +1,162 @@
+/**
+ * Decides whether a confirmed transaction is a teleburn.
+ *
+ * A memo alone proves nothing: anyone can send a memo that names someone else's mint. It counts
+ * only when the same successful transaction also destroyed the asset.
+ */
+
+import bs58 from 'bs58';
+import { BUBBLEGUM_PROGRAM, MEMO_PROGRAM, burnedCnft } from './programs';
+import { INCINERATOR, parseAnyTeleburnMemo, type MemoParseResult } from './teleburn';
+import { rpcCall } from './server-rpc';
+
+interface RawInstruction {
+  programIdIndex: number;
+  accounts: number[];
+  data: string;
+}
+
+interface TokenBalance {
+  mint: string;
+  owner?: string;
+  uiTokenAmount: { amount: string; decimals: number };
+}
+
+/** `getTransaction` with encoding "json". */
+export interface RawTransaction {
+  blockTime?: number | null;
+  transaction: { message: { accountKeys: string[]; instructions: RawInstruction[] } };
+  meta: {
+    err: unknown;
+    innerInstructions?: Array<{ instructions: RawInstruction[] }> | null;
+    loadedAddresses?: { writable: string[]; readonly: string[] };
+    preTokenBalances?: TokenBalance[] | null;
+    postTokenBalances?: TokenBalance[] | null;
+  } | null;
+}
+
+export interface Teleburn extends MemoParseResult {
+  memo: string;
+  /** Mint address, or asset id for a compressed NFT. */
+  asset: string;
+  blockTime: number | null;
+  /** The fee payer, who must have signed. */
+  burner: string;
+}
+
+export function extractTeleburn(tx: RawTransaction): Teleburn | null {
+  if (!tx.meta || tx.meta.err !== null) return null;
+
+  const { message } = tx.transaction;
+  const keys = [
+    ...message.accountKeys,
+    ...(tx.meta.loadedAddresses?.writable ?? []),
+    ...(tx.meta.loadedAddresses?.readonly ?? []),
+  ];
+
+  const memos = message.instructions
+    .filter((ix) => keys[ix.programIdIndex] === MEMO_PROGRAM.toBase58())
+    .flatMap((ix) => {
+      const memo = new TextDecoder().decode(bs58.decode(ix.data));
+      try {
+        return [{ ...parseAnyTeleburnMemo(memo), memo }];
+      } catch {
+        return [];
+      }
+    });
+  const [memo, ...otherMemos] = memos;
+  if (!memo || otherMemos.length > 0) return null;
+
+  const inner = (tx.meta.innerInstructions ?? []).flatMap((group) => group.instructions);
+  const burnedCnfts = [...message.instructions, ...inner]
+    .filter((ix) => keys[ix.programIdIndex] === BUBBLEGUM_PROGRAM.toBase58())
+    .flatMap((ix) => {
+      const accounts = ix.accounts.map((index) => keys[index] ?? '');
+      return burnedCnft(bs58.decode(ix.data), accounts) ?? [];
+    });
+
+  const burned = [
+    ...burnedCnfts,
+    ...burnedMints(tx.meta.preTokenBalances, tx.meta.postTokenBalances, memo.format !== 'v1'),
+  ];
+  const [asset, ...otherAssets] = burned;
+  if (!asset || otherAssets.length > 0) return null;
+
+  return { ...memo, asset, blockTime: tx.blockTime ?? null, burner: keys[0] ?? '' };
+}
+
+/** Mints whose single token existed before the transaction and nowhere after it. */
+function burnedMints(
+  pre: TokenBalance[] | null | undefined,
+  post: TokenBalance[] | null | undefined,
+  incineratorCounts: boolean,
+): string[] {
+  const total = (balances: TokenBalance[], mint: string) =>
+    balances
+      .filter((b) => b.mint === mint)
+      .reduce((sum, b) => sum + BigInt(b.uiTokenAmount.amount), 0n);
+
+  const held = (balances: TokenBalance[] | null | undefined) =>
+    (balances ?? []).filter((b) => !(incineratorCounts && b.owner === INCINERATOR.toBase58()));
+  const before = held(pre);
+  const after = held(post);
+  const nftMints = new Set(before.filter((b) => b.uiTokenAmount.decimals === 0).map((b) => b.mint));
+  return [...nftMints].filter((mint) => total(before, mint) === 1n && total(after, mint) === 0n);
+}
+
+interface SignatureInfo {
+  signature: string;
+  err: unknown;
+  memo?: string | null;
+}
+
+export interface FoundTeleburn extends Teleburn {
+  signature: string;
+}
+
+const MEMO_HINT = /teleburn:|kiln/i;
+const SIGNATURE_LIMIT = 1_000;
+const MAX_TRANSACTIONS = 40;
+const BATCH = 8;
+
+/** Teleburns among an address's recent signatures, newest first. `complete` is false if some were not read. */
+export async function findTeleburns(
+  rpcUrl: string,
+  address: string,
+  maxTransactions = MAX_TRANSACTIONS,
+): Promise<{ teleburns: FoundTeleburn[]; complete: boolean }> {
+  const infos = await rpcCall<SignatureInfo[]>(rpcUrl, 'getSignaturesForAddress', [
+    address,
+    { limit: SIGNATURE_LIMIT },
+  ]);
+  const candidates = infos
+    .filter((info) => info.err === null && MEMO_HINT.test(info.memo ?? ''))
+    .map((info) => info.signature);
+  const teleburns = await readTeleburns(rpcUrl, candidates.slice(0, maxTransactions));
+  return {
+    teleburns,
+    complete: infos.length < SIGNATURE_LIMIT && candidates.length <= maxTransactions,
+  };
+}
+
+export async function readTeleburns(
+  rpcUrl: string,
+  signatures: string[],
+): Promise<FoundTeleburn[]> {
+  const found: FoundTeleburn[] = [];
+  for (let i = 0; i < signatures.length; i += BATCH) {
+    // oxlint-disable-next-line no-await-in-loop -- batched so one request cannot flood the RPC
+    const batch = await Promise.all(
+      signatures.slice(i, i + BATCH).map(async (signature) => {
+        const tx = await rpcCall<RawTransaction | null>(rpcUrl, 'getTransaction', [
+          signature,
+          { encoding: 'json', commitment: 'confirmed', maxSupportedTransactionVersion: 0 },
+        ]);
+        const teleburn = tx && extractTeleburn(tx);
+        return teleburn ? [{ ...teleburn, signature }] : [];
+      }),
+    );
+    found.push(...batch.flat());
+  }
+  return found;
+}

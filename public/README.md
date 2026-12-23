@@ -3,7 +3,7 @@
 **Solana → Bitcoin Ordinals Migration with Cryptographic Proof**
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue)](https://www.typescriptlang.org/)
-[![Next.js](https://img.shields.io/badge/Next.js-14.2-black)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-15.5-black)](https://nextjs.org/)
 [![License](https://img.shields.io/badge/License-MIT-green)](./LICENSE)
 
 ## 🔥 What is Kiln?
@@ -41,7 +41,7 @@ pnpm install
 
 # Configure environment
 cp .env.example .env.local
-# Add your Helius/RPC API key
+# Set SOLANA_RPC_URL to your Helius URL
 
 # Run development server
 pnpm dev
@@ -83,10 +83,9 @@ The Bitcoin inscription includes metadata linking back:
 
 Anyone can verify a teleburn at `/verify`:
 
-- ✅ Check if NFT is burned (supply = 0)
-- ✅ Find Kiln memo on-chain
-- ✅ View linked Bitcoin inscription
-- ✅ Download proof as JSON
+- ✅ Checks that the NFT is gone
+- ✅ Finds the transaction that burned it **and** carried the teleburn memo (a memo alone is not proof)
+- ✅ Links to the Bitcoin inscription
 
 ### Supported NFT Standards
 
@@ -97,40 +96,38 @@ All standards produce the **same** `teleburn:` memo and are verified identically
 |----------|--------|----------------|
 | Regular NFT | ✅ Supported | Metaplex Token Metadata `burnV1` |
 | Programmable NFT (pNFT) | ✅ Supported | Metaplex Token Metadata `burnV1` |
-| Compressed NFT (cNFT) | ✅ Supported | Bubblegum `burn` + Merkle proof (owner-only) |
+| Compressed NFT (Bubblegum V1) | ✅ Supported | Bubblegum `burn` + Merkle proof (owner-only) |
+| Compressed NFT (Bubblegum V2) | 🔜 Planned | — |
 | Metaplex Core | 🔜 Planned | — |
-| MPL / LibrePlex Inscriptions | 🔜 Planned | — |
+| Print editions | 🔜 Planned | — |
+| NFTs with an MPL / LibrePlex Inscription | 🔜 Planned | — |
+
+Kiln refuses the planned types with a clear message before anything is signed.
 
 ## 🏗 Project Structure
 
 ```
 /src
   /app
-    /api              # API routes
-      /tx/simulate    # Transaction simulation
-      /tx/update-metadata  # Metadata updates
-      /verify         # Teleburn verification
-    /teleburn         # Teleburn wizard UI
-    /verify           # Public verification page
-    /docs             # Documentation viewer
-    
-  /components
-    /wizard           # Step-by-step wizard
-    /teleburn         # Teleburn-specific components
-    /ui               # Reusable UI components
-    
+    /api
+      /tx/simulate           # Build, decode and simulate a burn
+      /tx/burn-memo          # Build the unsigned burn + memo transaction
+      /verify                # Teleburn lookup for one NFT
+      /history               # Teleburns made by one wallet
+      /rpc                   # The browser's only path to Solana (three methods)
+      /inscription/preflight # Bitcoin inscription lookup
+    /teleburn /verify /history /docs
+
+  /components                # Wizard, wallet, preflight and docs UI
+
   /lib
-    /local-burn       # Multi-standard burn dispatcher
-      build-burn-memo-tx.ts  # Dispatcher: detect kind → route to builder
-      detect.ts              # Helius DAS asset-kind detection
-      regular-burn.ts        # Regular NFT burn (Token Metadata)
-      pnft-burn.ts           # Programmable NFT burn
-      cnft-burn.ts           # Compressed NFT burn (Bubblegum)
-      cnft-proof.ts          # cNFT Merkle proof + canopy slicing
-      memo.ts                # v1.0 teleburn: memo
-    teleburn.ts       # Memo build/parse + inscription-id validation
-    inscription-verifier.ts  # Bitcoin inscription content verification
-    dry-run.ts        # Transaction simulation
+    /local-burn              # Asset detection and one burn builder per standard
+    /inscription-preflight   # Bitcoin indexers
+    teleburn.ts              # Memo build/parse
+    burn-tx-check.ts         # What a burn transaction may contain; run again in the browser
+    burn-proof.ts            # What counts as proof of a teleburn
+    api-guard.ts             # Origin check, rate limit, shutdown switch, error responses
+    server-rpc.ts            # Server-only RPC access
 ```
 
 ## 🔐 Security
@@ -152,7 +149,7 @@ All standards produce the **same** `teleburn:` memo and are verified identically
 ## 🧪 Tech Stack
 
 **Frontend:**
-- Next.js 14 (App Router)
+- Next.js 15 (App Router)
 - React 18 + TypeScript
 - Tailwind CSS
 - @solana/wallet-adapter-react
@@ -173,12 +170,11 @@ All standards produce the **same** `teleburn:` memo and are verified identically
 ## 🌐 Environment Variables
 
 ```bash
-# Required - Solana RPC (Helius recommended)
-NEXT_PUBLIC_SOLANA_RPC=https://mainnet.helius-rpc.com/?api-key=YOUR_KEY
+# Required. Server only: a NEXT_PUBLIC_ variable is sent to every visitor.
 SOLANA_RPC_URL=https://mainnet.helius-rpc.com/?api-key=YOUR_KEY
 
-# Optional fallbacks
-SOLANA_FALLBACK_RPC=https://solana-rpc.publicnode.com
+# Optional. "true" takes every API route offline.
+EMERGENCY_SHUTDOWN=false
 ```
 
 ## 🔒 Security
@@ -203,6 +199,5 @@ MIT License - See [LICENSE](./LICENSE)
 
 **Built for the Solana and Bitcoin communities**
 
-*Last updated: July 23, 2026*  
-*Version: 1.0*  
-*Status: Production Ready*
+*Last updated: December 23, 2026*  
+*Version: 1.0*

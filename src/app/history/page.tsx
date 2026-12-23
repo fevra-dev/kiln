@@ -13,29 +13,12 @@
 import { useState, useEffect } from 'react';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
-
-// Teleburn record structure
-interface TeleburnRecord {
-  signature: string;
-  mint: string;
-  inscriptionId: string;
-  timestamp: number;
-  blockTime: number | null;
-  memo: {
-    standard: string;
-    version: string;
-    action: string;
-    method?: string;
-    inscription?: { id: string };
-    solana?: { mint: string };
-    media?: { sha256: string };
-    timestamp?: number;
-  };
-}
+import type { FoundTeleburn } from '@/lib/burn-proof';
 
 export default function HistoryPage() {
   const { publicKey, connected } = useWallet();
-  const [teleburns, setTeleburns] = useState<TeleburnRecord[]>([]);
+  const [teleburns, setTeleburns] = useState<FoundTeleburn[]>([]);
+  const [complete, setComplete] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,22 +45,16 @@ export default function HistoryPage() {
       const response = await fetch('/api/history', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          wallet: publicKey.toBase58(),
-          limit: 50,
-        }),
+        body: JSON.stringify({ wallet: publicKey.toBase58() }),
       });
 
       const data = await response.json();
 
-      if (data.success) {
-        setTeleburns(data.teleburns);
-      } else {
-        setError(data.error || 'Failed to fetch history');
-      }
+      if (!response.ok) throw new Error(data.error || 'Your history could not be loaded.');
+      setTeleburns(data.teleburns);
+      setComplete(data.complete);
     } catch (err) {
-      setError('Failed to connect to server');
-      console.error('History fetch error:', err);
+      setError(err instanceof Error ? err.message : 'Your history could not be loaded.');
     } finally {
       setLoading(false);
     }
@@ -113,15 +90,12 @@ export default function HistoryPage() {
               >
                 ঌ
               </a>
-              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-terminal-text glow-text whitespace-nowrap">
+              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-terminal-text glow-text">
                 [ My Teleburns ]
               </h1>
             </div>
-            <div className="status-badge">
-              <span>ONLINE</span>
-            </div>
           </div>
-          <p className="text-lg text-matrix-red/80 mb-2">
+          <p className="text-lg text-matrix-red mb-2">
             <span className="text-terminal-prompt">$</span> query_teleburn_history --wallet{' '}
             {publicKey?.toBase58().slice(0, 8) || '...'}
           </p>
@@ -132,7 +106,7 @@ export default function HistoryPage() {
       <main className="max-w-6xl mx-auto px-4 py-8">
         {/* Terminal Style Header */}
         <div className="terminal-output mb-6">
-          <div className="text-terminal-text/70 text-sm">
+          <div className="text-terminal-text text-sm">
             {loading && '> Searching blockchain for Kiln teleburns...'}
             {!loading &&
               connected &&
@@ -156,7 +130,7 @@ export default function HistoryPage() {
             <div className="terminal-window-content p-8 text-center">
               <div className="text-4xl mb-4">🔒</div>
               <div className="text-xl mb-4">Connect Your Wallet</div>
-              <div className="text-terminal-text/60 mb-6">
+              <div className="text-terminal-text mb-6">
                 Connect your Solana wallet to view your teleburn history.
               </div>
               <WalletMultiButton />
@@ -221,7 +195,7 @@ export default function HistoryPage() {
             <div className="terminal-window-content p-8 text-center">
               <div className="text-4xl mb-4">📭</div>
               <div className="text-xl mb-4">No Teleburns Found</div>
-              <div className="text-terminal-text/60 mb-6">
+              <div className="text-terminal-text mb-6">
                 You haven&apos;t performed any teleburns with this wallet yet.
               </div>
               <a
@@ -232,6 +206,12 @@ export default function HistoryPage() {
               </a>
             </div>
           </div>
+        )}
+
+        {connected && !loading && !error && !complete && (
+          <p className="mb-6 text-sm">
+            This wallet has a long history, so older teleburns may be missing from this list.
+          </p>
         )}
 
         {/* Teleburn History List */}
@@ -255,19 +235,19 @@ export default function HistoryPage() {
                     <div className="space-y-3">
                       <div className="flex items-center gap-2">
                         <span className="text-matrix-red">🔥</span>
-                        <span className="text-terminal-text/60">Solana Mint:</span>
+                        <span className="text-terminal-text">Solana Mint:</span>
                         <a
-                          href={`https://orb.helius.dev/address/${burn.mint}`}
+                          href={`https://orb.helius.dev/address/${burn.asset}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-orange-400 hover:text-orange-300 font-mono text-sm"
                         >
-                          {truncate(burn.mint, 20)}
+                          {truncate(burn.asset, 20)}
                         </a>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-orange-400">₿</span>
-                        <span className="text-terminal-text/60">Inscription:</span>
+                        <span className="text-terminal-text">Inscription:</span>
                         <a
                           href={`https://ordinals.com/inscription/${burn.inscriptionId}`}
                           target="_blank"
@@ -282,11 +262,11 @@ export default function HistoryPage() {
                     {/* Right Column - Details */}
                     <div className="space-y-3">
                       <div className="flex items-center gap-2">
-                        <span className="text-terminal-text/60">📅 Date:</span>
+                        <span className="text-terminal-text">📅 Date:</span>
                         <span className="font-mono text-sm">{formatDate(burn.blockTime)}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-terminal-text/60">📜 Tx:</span>
+                        <span className="text-terminal-text">📜 Tx:</span>
                         <a
                           href={`https://orb.helius.dev/tx/${burn.signature}?tab=instructions`}
                           target="_blank"
@@ -297,18 +277,6 @@ export default function HistoryPage() {
                         </a>
                       </div>
                     </div>
-                  </div>
-
-                  {/* Version/Method Tags */}
-                  <div className="flex gap-2 mt-4 pt-4 border-t border-terminal-text/10">
-                    <span className="px-2 py-1 bg-matrix-red/20 text-matrix-red text-xs rounded">
-                      Kiln v{burn.memo.version}
-                    </span>
-                    {burn.memo.method && (
-                      <span className="px-2 py-1 bg-orange-500/20 text-orange-400 text-xs rounded">
-                        {burn.memo.method}
-                      </span>
-                    )}
                   </div>
                 </div>
               </div>
@@ -328,13 +296,11 @@ export default function HistoryPage() {
                     count: teleburns.length,
                     teleburns: teleburns.map((burn) => ({
                       signature: burn.signature,
-                      mint: burn.mint,
+                      mint: burn.asset,
                       inscriptionId: burn.inscriptionId,
-                      timestamp: burn.timestamp,
                       blockTime: burn.blockTime,
                       date: formatDate(burn.blockTime),
-                      version: burn.memo.version,
-                      method: burn.memo.method,
+                      memo: burn.memo,
                     })),
                   },
                   null,
@@ -360,7 +326,7 @@ export default function HistoryPage() {
 
       {/* Footer */}
       <footer className="border-t border-matrix-red/30 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 py-4 text-center text-terminal-text/40 text-sm">
+        <div className="max-w-7xl mx-auto px-4 py-4 text-center text-terminal-text text-sm">
           <a href="/teleburn" className="hover:text-matrix-red transition-colors">
             ← Back to Teleburn
           </a>

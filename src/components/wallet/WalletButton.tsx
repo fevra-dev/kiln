@@ -32,7 +32,7 @@ export const WalletButton: FC<WalletButtonProps> = ({ className = '', showBalanc
       <WalletMultiButton className="terminal-button wallet-adapter-button-trigger" />
 
       {publicKey && showBalance && (
-        <div className="mt-2 text-xs text-terminal-text opacity-70 font-mono">
+        <div className="mt-2 text-xs text-terminal-text font-mono">
           <span className="text-terminal-prompt">$</span> Connected:{' '}
           {publicKey.toBase58().slice(0, 8)}...
         </div>

@@ -1,0 +1,128 @@
+{
+  "interface": "ProgrammableNFT",
+  "id": "98HS6b3LySdiyGmiq3LsJTsVndTd68wH7KGpi3ScQFg",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "https://madlads.s3.us-west-2.amazonaws.com/json/8825.json",
+    "files": [
+      {
+        "uri": "https://madlads.s3.us-west-2.amazonaws.com/images/8825.png",
+        "mime": "image/png"
+      },
+      {
+        "uri": "https://arweave.net/qJ5B6fx5hEt4P7XbicbJQRyTcbyLaV-OQNA1KjzdqOQ/8825.png",
+        "mime": "image/png"
+      }
+    ],
+    "metadata": {
+      "attributes": [
+        {
+          "value": "Male",
+          "trait_type": "Gender"
+        },
+        {
+          "value": "Light",
+          "trait_type": "Type"
+        },
+        {
+          "value": "Albert",
+          "trait_type": "Expression"
+        },
+        {
+          "value": "Soft Punk",
+          "trait_type": "Hair"
+        },
+        {
+          "value": "Hazel",
+          "trait_type": "Eyes"
+        },
+        {
+          "value": "White",
+          "trait_type": "Mustache"
+        },
+        {
+          "value": "General Uniform",
+          "trait_type": "Clothing"
+        },
+        {
+          "value": "Yellow",
+          "trait_type": "Background"
+        }
+      ],
+      "description": "Fock it.",
+      "name": "Mad Lads #8825",
+      "symbol": "MAD",
+      "token_standard": "ProgrammableNonFungible"
+    },
+    "links": {
+      "external_url": "https://madlads.com",
+      "image": "https://madlads.s3.us-west-2.amazonaws.com/images/8825.png"
+    },
+    "category": "image"
+  },
+  "authorities": [
+    {
+      "address": "2RtGg6fsFiiF1EQzHqbd66AhW7R5bWeQGpTbv2UMkCdW",
+      "scopes": ["full"]
+    }
+  ],
+  "compression": {
+    "eligible": false,
+    "compressed": false,
+    "data_hash": "",
+    "creator_hash": "",
+    "asset_hash": "",
+    "tree": "",
+    "seq": 0,
+    "leaf_id": 0
+  },
+  "grouping": [
+    {
+      "group_key": "collection",
+      "group_value": "J1S9H3QjnRtBbbuD4HjPV6RpRhwuk4zKbxsnCHuTgh9w"
+    }
+  ],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0.042,
+    "basis_points": 420,
+    "primary_sale_happened": true,
+    "locked": false
+  },
+  "creators": [
+    {
+      "address": "5XvhfmRjwXkGp3jHGmaKpqeerNYjkuZZBYLVQYdeVcRv",
+      "share": 0,
+      "verified": true
+    },
+    {
+      "address": "2RtGg6fsFiiF1EQzHqbd66AhW7R5bWeQGpTbv2UMkCdW",
+      "share": 100,
+      "verified": true
+    }
+  ],
+  "ownership": {
+    "frozen": true,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "single",
+    "owner": "9aK8B44zaXskqtYadaSBSqtrtp9yCiGndeDRmMzP7bBP"
+  },
+  "supply": {
+    "print_max_supply": 0,
+    "print_current_supply": 0,
+    "edition_nonce": 255
+  },
+  "mutable": true,
+  "burnt": false,
+  "token_info": {
+    "supply": 1,
+    "decimals": 0,
+    "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "mint_authority": "78LPWUV1eaYDKDmWBKjKg16i8QA8Qvz38UYqoYpDP5rJ",
+    "freeze_authority": "78LPWUV1eaYDKDmWBKjKg16i8QA8Qvz38UYqoYpDP5rJ",
+    "balance": 1,
+    "associated_token_address": "79SuDqjtvggwbQZ8npooAr1cSqFzjY1YKGwgN8qQ2i8N"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "interface": "V1_NFT",
+  "id": "JEKN8CVP7xLgggqTM6ghiPDutc6EeWcThmDtEPbogaX6",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "https://arweave.net/Q5jVRRTepKUgGOX83hJMcpV2cfNyh8q7EpQ8ze_jHyA",
+    "files": [
+      {
+        "uri": "https://arweave.net/SyFGfKmaon3FhbekET8HxHDcNRhPPfZbvQeQrII4V-Q?ext=png",
+        "mime": "image/png"
+      },
+      {
+        "uri": "",
+        "mime": "image/png"
+      }
+    ],
+    "metadata": {
+      "attributes": [
+        {
+          "value": "quietmaybe",
+          "trait_type": "Artist"
+        },
+        {
+          "value": "15",
+          "trait_type": "Drop"
+        },
+        {
+          "value": "Common",
+          "trait_type": "Rarity"
+        }
+      ],
+      "description": "digital abstract by quietmaybe | 2024",
+      "name": "what if",
+      "symbol": "",
+      "token_standard": "NonFungible"
+    },
+    "links": {
+      "animation_url": "",
+      "image": "https://arweave.net/SyFGfKmaon3FhbekET8HxHDcNRhPPfZbvQeQrII4V-Q?ext=png",
+      "external_url": "https://drip.haus/quietmaybe"
+    },
+    "category": "image"
+  },
+  "authorities": [
+    {
+      "address": "3akWxhuMVdEqHdqLAaRN7XtZoU521gi4NkWUGJQmzigp",
+      "scopes": ["full"]
+    }
+  ],
+  "compression": {
+    "eligible": false,
+    "compressed": true,
+    "data_hash": "26ePEZ3ztc27Pog2DxQ8fpTE5YCCFgbtHopMejg6iGWH",
+    "creator_hash": "62JZ6jBDqBiwz4A8BE2NLpY2EtbRLQ4ETco9ejWXe7f3",
+    "asset_hash": "4aDcd8o5JHYaZVnWH2ehpi7HdcMU9Z3e83xvNhqWXgZo",
+    "tree": "FkA8qbfy4R2sZrzbCVBfNeC2qMb1UYW9LLduT7zfRaYZ",
+    "seq": 1062598,
+    "leaf_id": 697396
+  },
+  "grouping": [
+    {
+      "group_key": "collection",
+      "group_value": "QUiErXKooUicq3koDk1pGxjhBfrccL9Bnw49zWUYUCu"
+    }
+  ],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0.095,
+    "basis_points": 950,
+    "primary_sale_happened": false,
+    "locked": false
+  },
+  "creators": [
+    {
+      "address": "QUiEKFmjqUompKYUZQtic7W9DQqVpA1em1KE8QVtbyw",
+      "share": 0,
+      "verified": true
+    },
+    {
+      "address": "WoMbXFtdfH8crq2Zi7bQhfGx2Gv8EN4saP13gcdUGog",
+      "share": 16,
+      "verified": false
+    },
+    {
+      "address": "GvaHBACgmDjuA5FHeX4XzEqXbXoqTrd5Nudnn7s98Zww",
+      "share": 84,
+      "verified": false
+    }
+  ],
+  "ownership": {
+    "frozen": false,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "single",
+    "owner": "2Zy1ZvimHi46fhaSLGGG7mXkS6bc4kP6x2Jh1z3ga8Ys"
+  },
+  "supply": {
+    "print_max_supply": 0,
+    "print_current_supply": 0,
+    "edition_nonce": null
+  },
+  "mutable": true,
+  "burnt": true
+}

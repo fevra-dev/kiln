@@ -24,8 +24,16 @@ export default function HomePage() {
   // gate that used to precede this was removed for public launch — see
   // archive/password-gate/ to restore it.
   useEffect(() => {
-    const timer = setTimeout(() => setBootComplete(true), 8000);
-    return () => clearTimeout(timer);
+    const finish = () => setBootComplete(true);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = setTimeout(finish, reducedMotion ? 0 : 8000);
+    window.addEventListener('keydown', finish, { once: true });
+    window.addEventListener('pointerdown', finish, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', finish);
+      window.removeEventListener('pointerdown', finish);
+    };
   }, []);
 
   return (
@@ -110,6 +118,7 @@ function BootSequence() {
           </div>
         )}
       </div>
+      <p className="absolute bottom-6 text-sm">Press any key or tap to skip</p>
     </div>
   );
 }
@@ -140,18 +149,16 @@ function TerminalInterface() {
   return (
     <div>
       {/* Hero Terminal - Full Viewport */}
-      <div className="min-h-screen px-4 py-1 md:py-8 flex flex-col justify-start md:justify-center w-full max-w-full overflow-x-hidden landing-view">
+      <div className="lg:min-h-screen px-4 py-1 md:py-8 flex flex-col justify-start md:justify-center w-full max-w-full overflow-x-hidden landing-view">
         <div className="max-w-7xl mx-auto w-full">
           {/* Top Content */}
           <div className="terminal p-3 border-t-4 border-b-4 border-matrix-red mb-4">
             <div className="mb-2">
-              <div className="text-3xl font-medium text-glow-red-lg mb-3 tracking-wide text-left">
+              <div className="text-2xl md:text-3xl font-medium text-glow-red-lg mb-3 tracking-wide text-left">
                 [ Kiln ঌ Teleburn ]
               </div>
-              <div className="text-xl text-matrix-red/80 mb-1 text-left">
-                {'>'} SOLANA → BITCOIN
-              </div>
-              <div className="text-xl text-matrix-red/80 mb-4 text-left">
+              <div className="text-xl text-matrix-red mb-1 text-left">{'>'} SOLANA → BITCOIN</div>
+              <div className="text-xl text-matrix-red mb-4 text-left">
                 {'>'} PERMISSIONLESS ◎ TRUSTLESS ◉ PERMANENT
               </div>
 
@@ -186,12 +193,9 @@ function TerminalInterface() {
             </div>
 
             {/* Action Buttons */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <a href="/teleburn" className="btn-matrix group">
                 <span className="relative z-10">▶ INITIATE TELEBURN</span>
-              </a>
-              <a href="/batch" className="btn-matrix group">
-                <span className="relative z-10">▶ BATCH TELEBURN</span>
               </a>
               <a href="/verify" className="btn-matrix group">
                 <span className="relative z-10">▶ VERIFY STATUS</span>
@@ -210,15 +214,15 @@ function TerminalInterface() {
           <div className="terminal p-3 border-b-4 border-matrix-red">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
               <div className="code-block">
-                <div className="text-matrix-red/60 mb-2">PROTOCOL</div>
+                <div className="text-matrix-red mb-2">PROTOCOL</div>
                 <div className="text-matrix-red">KILN v1.0</div>
               </div>
               <div className="code-block">
-                <div className="text-matrix-red/60 mb-2">SECURITY</div>
+                <div className="text-matrix-red mb-2">SECURITY</div>
                 <div className="text-matrix-red">NON-CUSTODIAL</div>
               </div>
               <div className="code-block">
-                <div className="text-matrix-red/60 mb-2">STATUS</div>
+                <div className="text-matrix-red mb-2">STATUS</div>
                 <div className="text-matrix-red">ONLINE</div>
               </div>
             </div>
@@ -300,7 +304,7 @@ function FeatureCard({ icon, title, description, status }: FeatureCardProps) {
           </div>
         </div>
       </div>
-      <div className="text-sm text-matrix-red/70 leading-relaxed">{description}</div>
+      <div className="text-sm text-matrix-red leading-relaxed">{description}</div>
     </div>
   );
 }
@@ -315,7 +319,7 @@ function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
           <div>
             <div className="text-sm font-bold mb-3 text-matrix-red uppercase">Resources</div>
-            <div className="space-y-2 text-sm text-matrix-red/60">
+            <div className="space-y-2 text-sm text-matrix-red">
               <a href="/docs" className="block hover:text-matrix-red cursor-pointer">
                 → Documentation
               </a>
@@ -341,7 +345,7 @@ function Footer() {
           </div>
           <div>
             <div className="text-sm font-bold mb-3 text-matrix-red uppercase">Quick Start</div>
-            <div className="space-y-2 text-sm text-matrix-red/60">
+            <div className="space-y-2 text-sm text-matrix-red">
               <a href="/teleburn" className="block hover:text-matrix-red cursor-pointer">
                 → Start Teleburn
               </a>
@@ -355,7 +359,7 @@ function Footer() {
           </div>
           <div>
             <div className="text-sm font-bold mb-3 text-matrix-red uppercase">Network</div>
-            <div className="space-y-2 text-sm text-matrix-red/60">
+            <div className="space-y-2 text-sm text-matrix-red">
               <a
                 href="https://github.com/fevra-dev"
                 target="_blank"
@@ -377,8 +381,8 @@ function Footer() {
         </div>
 
         <div className="border-t border-matrix-red/20 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="text-sm text-matrix-red/60 font-mono">KILN v1.0</div>
-          <div className="text-sm text-matrix-red/60 font-mono">BUILD.DATE: 2026-07-24</div>
+          <div className="text-sm text-matrix-red font-mono">KILN v1.0</div>
+          <div className="text-sm text-matrix-red font-mono">BUILD.DATE: 2026-07-24</div>
         </div>
       </div>
     </footer>

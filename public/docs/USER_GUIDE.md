@@ -101,7 +101,7 @@ Kiln will automatically:
 - ✅ Show you exactly what will happen
 
 You'll see:
-- 💰 **Estimated fees** (usually ~0.00001 SOL)
+- 💰 **Network fee** (usually about 0.00001 SOL)
 - 📝 **What will happen** (burn NFT + record proof)
 - ⚠️ **Any warnings** (if something looks wrong)
 
@@ -133,18 +133,21 @@ Anyone can verify that an NFT was teleburned using the verification page.
 
 1. Go to [kiln.hot/verify](https://kiln.hot/verify)
 2. Enter the **Solana NFT Mint Address**
-3. Click **Verify**
+3. Click **Verify Teleburn Status**
 
 ### Understanding the Results
 
-**🔥 TELEBURNED** (Orange banner)
-- The NFT has been burned (supply = 0)
-- A teleburn memo was found on-chain (format: `teleburn:<inscription_id>`)
-- The burn is linked to a Bitcoin inscription
+**TELEBURNED TO BITCOIN**
+- One transaction burned the NFT and recorded the Bitcoin inscription
 
-**✓ ACTIVE** (Green banner)
-- The NFT still exists
-- It has NOT been teleburned
+**BURNED, BUT NOT TELEBURNED**
+- The NFT is gone, and no teleburn record was found
+
+**NOT BURNED**
+- The NFT still exists and has not been teleburned
+
+**COULD NOT TELL**
+- Kiln could not read the full history. Try again later
 
 ### What You'll See
 
@@ -184,11 +187,15 @@ If the transaction fails, your NFT is NOT burned. You can try again. Common issu
 Kiln supports:
 - ✅ Regular Solana NFTs
 - ✅ Programmable NFTs (pNFTs)
-- ✅ Metaplex standard NFTs
+- ✅ Compressed NFTs (Bubblegum V1)
 
 Kiln does NOT support:
 - ❌ Fungible tokens (like USDC, SOL)
 - ❌ Semi-fungible tokens (supply > 1)
+- ❌ Metaplex Core, numbered print editions, Bubblegum V2 compressed NFTs (planned)
+- ❌ NFTs with a Metaplex or LibrePlex Inscription (planned). Some collections, including SMB Gen2, have these
+
+Kiln tells you before you sign anything.
 
 ### Where is the proof stored?
 The teleburn proof (memo: `teleburn:<inscription_id>`) is stored **on the Solana blockchain** in the same transaction as the burn. It's permanent and publicly verifiable. The memo is ~78 bytes and uses a simple string format for easy parsing and indexing.
@@ -202,6 +209,6 @@ The teleburn proof (memo: `teleburn:<inscription_id>`) is stored **on the Solana
 
 ---
 
-*Last updated: December 5, 2025*  
+*Last updated: December 23, 2026*  
 *Protocol Version: 1.0*
 

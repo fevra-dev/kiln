@@ -1,0 +1,42 @@
+/**
+ * Builds and simulates real burns on mainnet with the code that ships. Never signs or sends.
+ * Run: pnpm simulate:burns [assetId…]   (SOLANA_RPC_URL must serve DAS; defaults to the public RPC)
+ */
+import { dryRunBurn } from '../src/lib/dry-run';
+import { detectAssetKind } from '../src/lib/local-burn/detect';
+
+const RPC = process.env['SOLANA_RPC_URL'] ?? 'https://api.mainnet-beta.solana.com';
+const INSCRIPTION = '6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799i0';
+const SAMPLES = [
+  '98HS6b3LySdiyGmiq3LsJTsVndTd68wH7KGpi3ScQFg',
+  'JEGrd3hGwAj9tLUjTERphJcRWBYeEvX3Gz4nBzSExib4',
+  'RY7LfpDp5Q3sLRP4W7NWAq5aM3ApnheXt2sDQ7oYV5h',
+  'JEKNV4n8cUtRG5fS84sVMqYJiuKzbVvnu3pAEWHZusr2',
+  'JEKNVWWk5oPzAawWu1BKDS4s11PMvnQ9scDCvRa7eSuf',
+  '14PD6xGcEZgQVoBnKf3SqhiFhcpVLd7G4FznVwTzA19y',
+  '45ajCnCxYqhgwnE8uz5JHvE6qZKHrkZJSKLZ6ukfFF8x',
+  'NLpiVTL4P9rpf3Z1acPGsfZP5VXU9JL24fh6oRWWYjy',
+  '3Q7VbBfJigVbrcWB7C3bWg9bXqZpTYmV9pLASKDBZ2GC',
+  '2HF5KcaZUdVoUwn4fYyCFGSXDzeAudjrAd6eauQvafUy',
+];
+
+async function attempt(id: string): Promise<string> {
+  for (let tries = 0; ; tries++) {
+    try {
+      const { asset } = await detectAssetKind(id, RPC);
+      const burn = { mint: asset.id, owner: asset.ownership.owner, inscriptionId: INSCRIPTION };
+      const report = await dryRunBurn(burn, RPC);
+      return `${report.nftKind.padEnd(8)} ${report.error ?? `OK, ${report.unitsConsumed} units`}`;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/429/.test(message) || tries >= 5) return `refused  ${message}`;
+      await new Promise((resolve) => setTimeout(resolve, 3_000));
+    }
+  }
+}
+
+async function main() {
+  const ids = process.argv.slice(2);
+  for (const id of ids.length > 0 ? ids : SAMPLES) console.log(id.padEnd(45), await attempt(id));
+}
+main();
