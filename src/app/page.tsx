@@ -186,12 +186,9 @@ function TerminalInterface() {
             </div>
 
             {/* Action Buttons */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <a href="/teleburn" className="btn-matrix group">
                 <span className="relative z-10">▶ INITIATE TELEBURN</span>
-              </a>
-              <a href="/batch" className="btn-matrix group">
-                <span className="relative z-10">▶ BATCH TELEBURN</span>
               </a>
               <a href="/verify" className="btn-matrix group">
                 <span className="relative z-10">▶ VERIFY STATUS</span>

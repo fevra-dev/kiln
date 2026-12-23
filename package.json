@@ -9,10 +9,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --ext .ts,.tsx --max-warnings 0",
+    "simulate:burns": "ts-node -T -O '{\"module\":\"commonjs\",\"moduleResolution\":\"node\",\"esModuleInterop\":true}' scripts/simulate-burns.ts",
     "type-check": "tsc --noEmit",
     "test": "jest",
     "test:unit": "jest --testPathPattern=tests/unit",
-    "test:integration": "jest --testPathPattern=tests/integration",
     "test:e2e": "playwright test",
     "test:coverage": "jest --coverage",
     "test:watch": "jest --watch"

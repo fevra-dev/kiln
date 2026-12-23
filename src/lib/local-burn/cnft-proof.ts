@@ -6,6 +6,8 @@
 import { Connection, PublicKey } from '@solana/web3.js';
 import { ConcurrentMerkleTreeAccount } from '@solana/spl-account-compression';
 import type { Umi } from '@metaplex-foundation/umi';
+import { rpcCall } from '../server-rpc';
+import { MalformedDasResponseError } from './errors';
 
 export interface AssetProof {
   root: string;
@@ -16,34 +18,13 @@ export interface AssetProof {
 }
 
 export async function fetchAssetProof(assetId: PublicKey, rpcUrl: string): Promise<AssetProof> {
-  const body = {
-    jsonrpc: '2.0',
-    id: '1',
-    method: 'getAssetProof',
-    params: { id: assetId.toBase58() },
-  };
-
-  const res = await fetch(rpcUrl, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
+  const proof = await rpcCall<AssetProof | null>(rpcUrl, 'getAssetProof', {
+    id: assetId.toBase58(),
   });
-
-  if (!res.ok) {
-    throw new Error(`DAS getAssetProof HTTP ${res.status}`);
+  if (!proof?.root || !Array.isArray(proof.proof)) {
+    throw new MalformedDasResponseError(`no usable proof for ${assetId.toBase58()}`);
   }
-
-  const env = (await res.json()) as { result?: unknown; error?: { code: number; message: string } };
-
-  if (env.error) {
-    throw new Error(`DAS getAssetProof RPC error ${env.error.code}: ${env.error.message}`);
-  }
-
-  if (env.result == null) {
-    throw new Error(`DAS getAssetProof returned null result for asset ${assetId.toBase58()}`);
-  }
-
-  return env.result as AssetProof;
+  return proof;
 }
 
 export async function fetchTreeCanopyDepth(

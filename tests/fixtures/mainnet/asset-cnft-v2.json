@@ -1,0 +1,70 @@
+{
+  "interface": "MplBubblegumV2",
+  "id": "3Q7VbBfJigVbrcWB7C3bWg9bXqZpTYmV9pLASKDBZ2GC",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "https://gateway.pinata.cloud/ipfs/QmR6n1gVtUkk2CPvY1DZGKW91vQH4LUZSKTe941kDdj6i4",
+    "files": [],
+    "metadata": {
+      "name": "0aXTQPnqIY5C",
+      "symbol": "",
+      "token_standard": "NonFungible"
+    },
+    "links": {}
+  },
+  "authorities": [
+    {
+      "address": "4FoUCJCWK5f7PYSs47VmeYpptxbEfjYGUGUhQMfeGRfF",
+      "scopes": ["full"]
+    }
+  ],
+  "compression": {
+    "eligible": false,
+    "compressed": true,
+    "data_hash": "AxdHWtr9BQWBfS2r76dN2uWJmfNgHUsTqLbyKFaWbxA9",
+    "creator_hash": "EVTnduRueEJHFJ9cCt8ZrYHmwWyuuxADM2dgQBhVdjap",
+    "collection_hash": "4k6LZgJnYX4pPgp2RxfKttEYCgYFjQFBCACXxeh4pnQf",
+    "asset_data_hash": "EKDHSGbrGztomDfuiV4iqiZ6LschDJPsFiXjZ83f92Md",
+    "flags": 0,
+    "asset_hash": "5b8ESD4tqMuqo9KkPXFfDa2fVSKufLDhtvefTpJqg5Ey",
+    "tree": "AC2w15ptYAr5ApZWECvBaxpr7yejeAHENmDK5vtL6re5",
+    "seq": 14102,
+    "leaf_id": 14100
+  },
+  "grouping": [
+    {
+      "group_key": "collection",
+      "group_value": "7skF9ipY3X96BpD8mYNvzE59qBQcuj1rPUk6EGWAj3ms"
+    }
+  ],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0.05,
+    "basis_points": 500,
+    "primary_sale_happened": false,
+    "locked": false
+  },
+  "creators": [
+    {
+      "address": "J2SjVxiSFRRq4gPY6R6LNFyfxoELcusjJDiuw1cdRGeV",
+      "share": 100,
+      "verified": false
+    }
+  ],
+  "ownership": {
+    "frozen": false,
+    "non_transferable": false,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "single",
+    "owner": "F798uRiw4eEZtqMHLDsJho9r7h8nhtmRSAaU64CMf5HV"
+  },
+  "supply": {
+    "print_max_supply": 0,
+    "print_current_supply": 0,
+    "edition_nonce": null
+  },
+  "mutable": true,
+  "burnt": false
+}

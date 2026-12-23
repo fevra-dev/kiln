@@ -15,7 +15,7 @@ import { FC, useState, useEffect, useCallback } from 'react';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { TeleburnFormData } from '../teleburn/TeleburnForm';
 import { DryRunPreview } from '../teleburn/DryRunPreview';
-import { DryRunReport } from '@/lib/dry-run';
+import type { DryRunReport } from '@/lib/dry-run';
 import { SimulationSkeleton } from '../ui/Skeleton';
 import { useInscriptionPreflight } from '@/lib/hooks/useInscriptionPreflight';
 import { InscriptionPanel } from '@/components/preflight/InscriptionPanel';
@@ -45,84 +45,39 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
       return;
     }
 
-    console.log('🚀 CLIENT: Starting dry run execution...');
-    console.log('📋 CLIENT: Mint:', formData.mint);
-    console.log('📋 CLIENT: Inscription ID:', formData.inscriptionId);
-
     setLoading(true);
     setError(null);
+    setReport(null);
 
     try {
-      // Call dry run API
-      console.log('🌐 CLIENT: Calling /api/tx/simulate...');
       const response = await fetch('/api/tx/simulate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          payer: publicKey.toBase58(),
           owner: publicKey.toBase58(),
           mint: formData.mint,
           inscriptionId: formData.inscriptionId,
-          method: formData.method,
-          // Use Helius RPC for mainnet
-          rpcUrl: process.env['NEXT_PUBLIC_SOLANA_RPC'] || 'https://api.mainnet-beta.solana.com',
         }),
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Dry run simulation failed');
-      }
-
       const data = await response.json();
-      console.log('✅ CLIENT: Dry run completed successfully');
-      console.log('📊 CLIENT: Report:', data.report);
-      console.log('🔍 CLIENT: Debug info:', data.debug);
-
-      // Log pNFT detection results specifically
-      if (data.report?.debug?.pnftDetection) {
-        console.log('🔍 CLIENT: pNFT Detection Results:', data.report.debug.pnftDetection);
-      } else {
-        console.log('❌ CLIENT: pNFT Detection Results: NOT FOUND in debug object');
-        console.log('🔍 CLIENT: Available debug fields:', Object.keys(data.report?.debug || {}));
-      }
+      if (!response.ok) throw new Error(data.error || 'The dry run could not finish.');
       setReport(data.report);
     } catch (err) {
-      console.error('Dry run error:', err);
       setError(err instanceof Error ? err.message : 'Failed to execute dry run');
     } finally {
       setLoading(false);
     }
-  }, [publicKey, formData.mint, formData.inscriptionId, formData.method]);
+  }, [publicKey, formData.mint, formData.inscriptionId]);
 
-  // Execute dry run on mount
   useEffect(() => {
-    if (publicKey && !report && !loading) {
-      executeDryRun();
-    }
-  }, [publicKey, executeDryRun, report, loading]);
+    executeDryRun();
+  }, [executeDryRun]);
 
   const handleDownloadReceipt = () => {
     if (!report) return;
 
-    // Generate receipt JSON
-    const receipt = {
-      mode: 'dry-run',
-      timestamp: report.timestamp,
-      mint: report.mint,
-      inscription: report.inscriptionId,
-      method: report.method,
-      steps: report.steps.map((step) => ({
-        name: step.name,
-        description: step.description,
-        fee_sol: step.estimatedFee / 1e9,
-        success: step.simulation.success,
-      })),
-      total_fee_sol: report.totalEstimatedFee / 1e9,
-      warnings: report.warnings,
-      errors: report.errors,
-      success: report.success,
-    };
+    const receipt = { mode: 'dry-run', ...report };
 
     // Create and download file
     const blob = new Blob([JSON.stringify(receipt, null, 2)], { type: 'application/json' });
@@ -146,7 +101,7 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
           <br />
           {`> Simulating on-chain...`}
           <br />
-          {`> Computing fees and warnings...`}
+          {`> Computing fees...`}
           <br />
           <span className="animate-terminal-blink">▊</span>
         </div>
@@ -196,11 +151,10 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
           />
 
           {/* NFT identity row — shows compression badge when applicable */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 12, opacity: 0.7 }}>
-              {report.mint}
-            </span>
-            {report?.nftKind === 'cnft' && (
+          <div className="text-sm break-all">
+            <div className="text-lg font-bold">{report.nftName ?? 'Unnamed NFT'}</div>
+            <span className="text-xs">{report.mint}</span>
+            {report.nftKind === 'cnft' && (
               <span
                 title="Stored as a Merkle tree leaf — same teleburn protocol, same on-chain memo, same verification."
                 style={{
@@ -228,7 +182,7 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
               ← BACK
             </button>
 
-            {report.success ? (
+            {report.error === null ? (
               <button
                 onClick={onComplete}
                 disabled={!inscriptionAcknowledged}
@@ -247,7 +201,6 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
               </button>
             ) : (
               <div className="text-right">
-                <div className="text-sm text-matrix-red mb-2">Cannot proceed with errors</div>
                 <button onClick={onBack} className="terminal-button-secondary px-6 py-2">
                   EDIT PARAMETERS
                 </button>

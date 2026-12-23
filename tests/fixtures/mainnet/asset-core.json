@@ -1,0 +1,162 @@
+{
+  "interface": "MplCoreAsset",
+  "id": "2HF5KcaZUdVoUwn4fYyCFGSXDzeAudjrAd6eauQvafUy",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "https://akrd.net/6-7t4Z4UZZtRE1dWe5qeplUc4JuKIyxROtbX_9jbv0k",
+    "files": [
+      {
+        "uri": "https://akrd.net/Zu3bXjc4KokWaW1gk9vFCM0-DFlSTmzEVt0C7qaIcAA",
+        "mime": "image/gif"
+      }
+    ],
+    "metadata": {
+      "attributes": [
+        {
+          "value": "Badge",
+          "trait_type": "Type"
+        },
+        {
+          "value": "Rare",
+          "trait_type": "Rarity"
+        }
+      ],
+      "description": "Lowlife Forms Artifacts [1]. Only for the true 0.Gs. Only the true Lowlifes. Crafted from Alien prisoners blood and cosmic dust.",
+      "name": "LLF 0.G Badge",
+      "symbol": ""
+    },
+    "links": {
+      "image": "https://akrd.net/Zu3bXjc4KokWaW1gk9vFCM0-DFlSTmzEVt0C7qaIcAA",
+      "external_url": "https://lowlifeforms.com/"
+    },
+    "category": "image"
+  },
+  "authorities": [
+    {
+      "address": "CcZGJdvTgbU64DMZVjs6pxVb5BJCaCHDeMgUWxwYPp9h",
+      "scopes": ["full"]
+    }
+  ],
+  "compression": {
+    "eligible": false,
+    "compressed": false,
+    "data_hash": "",
+    "creator_hash": "",
+    "asset_hash": "",
+    "tree": "",
+    "seq": 0,
+    "leaf_id": 0
+  },
+  "grouping": [
+    {
+      "group_key": "collection",
+      "group_value": "F9bxFXkaByBXNaviacFpcLxFezXwsfq9DtCTCMDQ8EZK"
+    }
+  ],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0.05,
+    "basis_points": 500,
+    "primary_sale_happened": false,
+    "locked": false
+  },
+  "creators": [
+    {
+      "address": "rYwh1NJTb4d3XBhWNinRaJWZqyJM7CMXVNEXA3jGFBB",
+      "share": 100,
+      "verified": true
+    }
+  ],
+  "ownership": {
+    "frozen": false,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "single",
+    "owner": "BMaLYu2akppioNgrU6cabaKhUHNwfWiUhRVRcHWCUPGF"
+  },
+  "mutable": true,
+  "burnt": false,
+  "plugins": {
+    "royalties": {
+      "data": {
+        "creators": [
+          {
+            "address": "rYwh1NJTb4d3XBhWNinRaJWZqyJM7CMXVNEXA3jGFBB",
+            "percentage": 100
+          }
+        ],
+        "rule_set": "None",
+        "basis_points": 500
+      },
+      "index": 0,
+      "offset": 157,
+      "authority": {
+        "type": "UpdateAuthority",
+        "address": null
+      }
+    },
+    "attributes": {
+      "data": {
+        "attribute_list": [
+          {
+            "key": "key",
+            "value": "value"
+          }
+        ]
+      },
+      "index": 3,
+      "offset": 201,
+      "authority": {
+        "type": "UpdateAuthority",
+        "address": null
+      }
+    },
+    "update_delegate": {
+      "data": {
+        "additional_delegates": []
+      },
+      "index": 4,
+      "offset": 222,
+      "authority": {
+        "type": "Address",
+        "address": "7VrSdYVAVZ6mSeekuHNNdxaqq5eKQJZdVa172kx6bN7C"
+      }
+    },
+    "permanent_burn_delegate": {
+      "data": {},
+      "index": 5,
+      "offset": 227,
+      "authority": {
+        "type": "Address",
+        "address": "7VrSdYVAVZ6mSeekuHNNdxaqq5eKQJZdVa172kx6bN7C"
+      }
+    },
+    "permanent_freeze_delegate": {
+      "data": {
+        "frozen": true
+      },
+      "index": 1,
+      "offset": 198,
+      "authority": {
+        "type": "Address",
+        "address": "7VrSdYVAVZ6mSeekuHNNdxaqq5eKQJZdVa172kx6bN7C"
+      }
+    },
+    "permanent_transfer_delegate": {
+      "data": {},
+      "index": 2,
+      "offset": 200,
+      "authority": {
+        "type": "Address",
+        "address": "7VrSdYVAVZ6mSeekuHNNdxaqq5eKQJZdVa172kx6bN7C"
+      }
+    }
+  },
+  "mpl_core_info": {
+    "plugins_json_version": 1
+  },
+  "external_plugins": [],
+  "is_agent": false,
+  "asset_signer": "5Ka2iY5ks78b3p71YbtsXZaGEwxeeQHReNoGMjrkG52K"
+}

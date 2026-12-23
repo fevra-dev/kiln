@@ -1,35 +1,17 @@
 'use client';
 
-/**
- * Step 4: Execute Transactions
- *
- * Final step of teleburn wizard - sign and broadcast transactions.
- * Shows real-time status updates for each transaction.
- * Displays success confirmation with proof details.
- *
- * Features:
- * - Confirmation modal before execution
- * - Copy buttons for signatures
- * - Real-time status updates
- *
- * @description Transaction execution step with wallet signing
- * @version 0.1.1
- */
+/** Step 4: build, check, sign and send the burn, then wait for the chain's answer. */
 
 import { FC, useState } from 'react';
-import { useWallet } from '@solana/wallet-adapter-react';
-import { Connection, Transaction, VersionedTransaction, PublicKey } from '@solana/web3.js';
+import { useConnection, useWallet } from '@solana/wallet-adapter-react';
+import { SendTransactionError, VersionedTransaction } from '@solana/web3.js';
+import bs58 from 'bs58';
 import { TeleburnFormData } from '../teleburn/TeleburnForm';
 import { CopyButton } from '../ui/CopyButton';
 import { BurnCelebration } from '../ui/BurnCelebration';
+import { checkBurnTransaction } from '@/lib/burn-tx-check';
+import { confirmSignature } from '@/lib/confirm-signature';
 import { KilnEventLogger } from '@/lib/event-logger';
-import {
-  refreshBlockhashIfNeeded,
-  confirmTransactionWithTimeout,
-  sendTransactionWithRetry,
-  validateAccountStateBeforeSend,
-  DEFAULT_PRIORITY_FEE_MICROLAMPORTS,
-} from '@/lib/transaction-utils';
 
 interface Step4ExecuteProps {
   formData: TeleburnFormData;
@@ -37,346 +19,98 @@ interface Step4ExecuteProps {
   onBack: () => void;
 }
 
-type TxStatus = 'pending' | 'signing' | 'broadcasting' | 'confirming' | 'success' | 'error';
+type TxStatus =
+  | 'pending'
+  | 'signing'
+  | 'broadcasting'
+  | 'confirming'
+  | 'success'
+  | 'error'
+  /** Sent, but the chain has not answered. It may still have burned the NFT. */
+  | 'unknown';
 
 interface TxState {
-  name: string;
   status: TxStatus;
   signature?: string;
   error?: string;
 }
 
-/**
- * Step 4: Execute Transactions
- *
- * Signs and broadcasts seal and retire transactions.
- */
+/** Solana refusing it means nothing was sent. A lost connection does not mean that. */
+function wasRefused(error: unknown): boolean {
+  return error instanceof SendTransactionError && !/already been processed/i.test(error.message);
+}
+
 export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBack }) => {
   const { publicKey, signTransaction } = useWallet();
-  const [executing, setExecuting] = useState(false);
-  const [completed, setCompleted] = useState(false);
+  const { connection } = useConnection();
+  const [tx, setTx] = useState<TxState>({ status: 'pending' });
   const [showCelebration, setShowCelebration] = useState(false);
-  const [updateMetadata, setUpdateMetadata] = useState(false);
-  const [updatingMetadata, setUpdatingMetadata] = useState(false);
-  const [metadataUpdateCompleted, setMetadataUpdateCompleted] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [confirmChecked, setConfirmChecked] = useState(false);
-  const [retryable, setRetryable] = useState(false);
-  const [txStates, setTxStates] = useState<TxState[]>([{ name: 'BURN+MEMO', status: 'pending' }]);
 
-  const updateTxStatus = (index: number, updates: Partial<TxState>) => {
-    setTxStates((prev) => prev.map((tx, i) => (i === index ? { ...tx, ...updates } : tx)));
-  };
+  const completed = tx.status === 'success';
+  const executing = ['signing', 'broadcasting', 'confirming'].includes(tx.status);
+  const canBurn = tx.status === 'pending' || tx.status === 'error';
 
-  const executeTransactions = async () => {
+  const executeBurn = async () => {
     if (!publicKey || !signTransaction) {
-      alert('Wallet not connected');
+      setTx({ status: 'error', error: 'Connect your wallet first.' });
       return;
     }
 
-    setExecuting(true);
-    KilnEventLogger.log('teleburn_started', {
+    const burn = {
       mint: formData.mint,
+      owner: publicKey.toBase58(),
       inscriptionId: formData.inscriptionId,
-    });
+    };
+    let signature: string | undefined;
 
     try {
-      const connection = new Connection(
-        process.env['NEXT_PUBLIC_SOLANA_RPC'] || 'https://api.mainnet-beta.solana.com',
-        'confirmed',
-      );
+      setTx({ status: 'signing' });
+      KilnEventLogger.log('teleburn_started', burn);
 
-      // Build and sign single BURN+MEMO transaction
-      updateTxStatus(0, { status: 'signing' });
-
-      console.log(`🔥 EXECUTION: Building single burn+memo transaction...`);
-      console.log(`📋 EXECUTION: Mint: ${formData.mint}`);
-      console.log(`📋 EXECUTION: Owner: ${publicKey.toBase58()}`);
-      console.log(`📋 EXECUTION: Inscription ID: ${formData.inscriptionId}`);
-
-      const burnMemoResponse = await fetch('/api/tx/burn-memo', {
+      const response = await fetch('/api/tx/burn-memo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mint: formData.mint,
-          owner: publicKey.toBase58(),
-          inscriptionId: formData.inscriptionId,
-          priorityMicrolamports: DEFAULT_PRIORITY_FEE_MICROLAMPORTS, // Use default from utils
-        }),
+        body: JSON.stringify(burn),
       });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || `Request failed (${response.status})`);
 
-      if (!burnMemoResponse.ok) {
-        const body = await burnMemoResponse.json();
-        const code = body.errorCode as string | undefined;
-        let userMessage: string;
-        let isRetryable = false;
+      const unsigned = VersionedTransaction.deserialize(
+        Uint8Array.from(atob(body.transaction), (char) => char.charCodeAt(0)),
+      );
+      checkBurnTransaction(unsigned, burn);
 
-        switch (code) {
-          case 'NOT_AN_NFT':
-            userMessage =
-              "That mint isn't an NFT — looks like a fungible token. Teleburn only supports NFTs.";
-            break;
-          case 'NOT_YET_IMPLEMENTED':
-            userMessage =
-              "That asset standard isn't supported yet. Coming soon: Core, MPL Inscriptions, LibrePlex.";
-            break;
-          case 'UNSUPPORTED_STANDARD':
-            userMessage =
-              'Unrecognized asset standard. KILN supports regular, programmable, and compressed NFTs.';
-            break;
-          case 'ASSET_NOT_FOUND':
-            userMessage = 'Asset not found. Check the mint address.';
-            break;
-          case 'CNFT_DELEGATED':
-            userMessage = 'This cNFT has an active delegate. Revoke delegation before burning.';
-            break;
-          case 'CNFT_OWNERSHIP_MISMATCH':
-            userMessage = "Connected wallet doesn't own this cNFT (it may have been transferred).";
-            break;
-          case 'CNFT_TOO_DEEP':
-            userMessage =
-              "This cNFT's tree is unsupported (proof too large for one transaction). Address Lookup Tables planned for a future release.";
-            break;
-          case 'MALFORMED_DAS_RESPONSE':
-            userMessage =
-              'Solana asset RPC returned unexpected data. Try again or contact support.';
-            break;
-          case 'CNFT_STALE_PROOF':
-            userMessage = 'Tree state changed mid-sign. Click Retry to fetch a fresh proof.';
-            isRetryable = true;
-            break;
-          default:
-            userMessage = body.error || `Request failed (${burnMemoResponse.status})`;
-        }
-
-        setRetryable(isRetryable);
-        updateTxStatus(0, { status: 'error', error: userMessage });
-        setExecuting(false);
+      const signed = await signTransaction(unsigned);
+      setTx({ status: 'broadcasting' });
+      signature = bs58.encode(signed.signatures[0] ?? new Uint8Array());
+      await connection.sendRawTransaction(signed.serialize(), { preflightCommitment: 'confirmed' });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : 'The burn could not be sent.';
+      if (!signature || wasRefused(error)) {
+        setTx({ status: 'error', error: reason });
         return;
       }
+    }
 
-      const burnMemoData = await burnMemoResponse.json();
-      console.log(`✅ EXECUTION: Burn+memo transaction built: ${burnMemoData.nftKind}`);
+    await waitForOutcome(signature);
+  };
 
-      // Parse the transaction (handles both versioned and legacy)
-      let burnMemoTx: Transaction | VersionedTransaction;
-
-      try {
-        const txBuffer = Buffer.from(burnMemoData.transaction, 'base64');
-
-        if (burnMemoData.isVersioned) {
-          // Try versioned transaction first
-          burnMemoTx = VersionedTransaction.deserialize(txBuffer);
-          console.log(`✅ EXECUTION: Parsed VersionedTransaction`);
-
-          // Update fee payer if needed (VersionedTransaction uses message)
-          // The wallet will set the fee payer correctly when signing
-        } else {
-          // Fallback to legacy transaction
-          burnMemoTx = Transaction.from(txBuffer);
-          console.log(`✅ EXECUTION: Parsed legacy Transaction`);
-
-          // Ensure fee payer is set correctly
-          if ('feePayer' in burnMemoTx && burnMemoTx.feePayer) {
-            if (!burnMemoTx.feePayer.equals(publicKey)) {
-              console.log(
-                `🔄 EXECUTION: Updating fee payer from ${burnMemoTx.feePayer.toBase58()} to ${publicKey.toBase58()}`,
-              );
-              burnMemoTx.feePayer = publicKey;
-            }
-          }
-
-          // Refresh blockhash to ensure it's fresh (handles expiry automatically)
-          if (burnMemoTx instanceof Transaction) {
-            burnMemoTx = await refreshBlockhashIfNeeded(burnMemoTx, connection);
-          }
-        }
-      } catch (parseErr) {
-        console.error(`❌ EXECUTION: Failed to parse transaction:`, parseErr);
-        throw new Error(
-          `Failed to parse transaction: ${parseErr instanceof Error ? parseErr.message : String(parseErr)}`,
-          { cause: parseErr },
-        );
-      }
-
-      // Validate account state before sending (for legacy transactions)
-      if (burnMemoTx instanceof Transaction && publicKey) {
-        try {
-          const accountValidation = await validateAccountStateBeforeSend(
-            connection,
-            new PublicKey(formData.mint),
-            publicKey,
-          );
-          if (!accountValidation.valid) {
-            throw new Error(`Account validation failed: ${accountValidation.reason}`);
-          }
-        } catch (validationError) {
-          console.warn(`⚠️ Account validation warning:`, validationError);
-          // Don't block execution, but log the warning
-        }
-      }
-
-      // Sign the transaction (wallet will set correct fee payer)
-      console.log(
-        `🔍 EXECUTION: About to sign transaction. Type: ${burnMemoTx instanceof VersionedTransaction ? 'VersionedTransaction' : 'Transaction'}`,
-      );
-
-      // Declare signature variable outside if/else blocks for scope
-      let burnMemoSig: string;
-
-      // For legacy transactions, use enhanced send with retry
-      if (burnMemoTx instanceof Transaction) {
-        updateTxStatus(0, { status: 'broadcasting' });
-
-        burnMemoSig = await sendTransactionWithRetry(
-          connection,
-          burnMemoTx,
-          async (tx) => {
-            // Ensure fresh blockhash before signing
-            const freshTx = await refreshBlockhashIfNeeded(tx, connection);
-            return (await signTransaction(freshTx)) as Transaction;
-          },
-          {
-            maxRetries: 3,
-            baseDelayMs: 1000,
-          },
-        );
-
-        // Confirm with timeout
-        updateTxStatus(0, { status: 'confirming' });
-        const confirmation = await confirmTransactionWithTimeout(connection, burnMemoSig, {
-          timeoutMs: 30_000, // 30 seconds
-          commitment: 'confirmed',
-        });
-
-        if (!confirmation.confirmed) {
-          throw new Error(`Transaction confirmation failed: ${confirmation.error || 'Timeout'}`);
-        }
-
-        updateTxStatus(0, { status: 'success', signature: burnMemoSig });
-        console.log(`✅ EXECUTION: Burn+memo transaction confirmed: ${burnMemoSig}`);
-      } else {
-        // For versioned transactions, use standard flow (wallet handles differently)
-        const signedBurnMemoTx = await signTransaction(burnMemoTx);
-
-        updateTxStatus(0, { status: 'broadcasting' });
-        const serializedTx = signedBurnMemoTx.serialize();
-        burnMemoSig = await connection.sendRawTransaction(serializedTx);
-
-        updateTxStatus(0, { status: 'confirming' });
-        const confirmation = await confirmTransactionWithTimeout(connection, burnMemoSig, {
-          timeoutMs: 30_000,
-          commitment: 'confirmed',
-        });
-
-        if (!confirmation.confirmed) {
-          throw new Error(`Transaction confirmation failed: ${confirmation.error || 'Timeout'}`);
-        }
-
-        updateTxStatus(0, { status: 'success', signature: burnMemoSig });
-        console.log(`✅ EXECUTION: Burn+memo transaction confirmed: ${burnMemoSig}`);
-      }
-
-      // Mark as completed and trigger celebration
-      setCompleted(true);
+  const waitForOutcome = async (signature: string) => {
+    setTx({ status: 'confirming', signature });
+    const outcome = await confirmSignature(connection, signature);
+    if (outcome === 'confirmed') {
+      setTx({ status: 'success', signature });
       setShowCelebration(true);
       KilnEventLogger.log('teleburn_success', {
         mint: formData.mint,
         inscriptionId: formData.inscriptionId,
       });
-
-      // If user opted to update metadata, do it now
-      if (updateMetadata && publicKey) {
-        await executeMetadataUpdate(burnMemoSig);
-      }
-    } catch (error) {
-      console.error('Transaction execution error:', error);
-      const errorMsg = error instanceof Error ? error.message : 'Transaction failed';
-
-      // Mark current transaction as error
-      const failedIndex = txStates.findIndex(
-        (tx) => tx.status !== 'success' && tx.status !== 'pending',
-      );
-      if (failedIndex !== -1) {
-        updateTxStatus(failedIndex, { status: 'error', error: errorMsg });
-      }
-    } finally {
-      setExecuting(false);
-    }
-  };
-
-  /**
-   * Execute optional metadata update transaction
-   */
-  const executeMetadataUpdate = async (_burnSignature: string) => {
-    if (!publicKey || !signTransaction) {
-      return;
-    }
-
-    setUpdatingMetadata(true);
-
-    try {
-      const connection = new Connection(
-        process.env['NEXT_PUBLIC_SOLANA_RPC'] || 'https://api.mainnet-beta.solana.com',
-        'confirmed',
-      );
-
-      console.log(`🔄 EXECUTION: Building metadata update transaction...`);
-
-      const metadataUpdateResponse = await fetch('/api/tx/update-metadata', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mint: formData.mint,
-          updateAuthority: publicKey.toBase58(),
-          inscriptionId: formData.inscriptionId,
-          priorityMicrolamports: 2_000,
-        }),
-      });
-
-      if (!metadataUpdateResponse.ok) {
-        const errorData = await metadataUpdateResponse.json();
-        throw new Error(
-          `Failed to build metadata update transaction: ${errorData.error || 'Unknown error'}`,
-        );
-      }
-
-      const metadataUpdateData = await metadataUpdateResponse.json();
-      console.log(
-        `✅ EXECUTION: Metadata update transaction built. Ordinals URL: ${metadataUpdateData.ordinalsUrl}`,
-      );
-
-      // Parse the transaction
-      let metadataUpdateTx: Transaction | VersionedTransaction;
-      const txBuffer = Buffer.from(metadataUpdateData.transaction, 'base64');
-
-      if (metadataUpdateData.isVersioned) {
-        metadataUpdateTx = VersionedTransaction.deserialize(txBuffer);
-      } else {
-        metadataUpdateTx = Transaction.from(txBuffer);
-        if ('feePayer' in metadataUpdateTx && metadataUpdateTx.feePayer) {
-          if (!metadataUpdateTx.feePayer.equals(publicKey)) {
-            metadataUpdateTx.feePayer = publicKey;
-          }
-        }
-        const { blockhash } = await connection.getLatestBlockhash('confirmed');
-        metadataUpdateTx.recentBlockhash = blockhash;
-      }
-
-      // Sign and send
-      const signedMetadataUpdateTx = await signTransaction(metadataUpdateTx);
-      const serializedTx = signedMetadataUpdateTx.serialize();
-      const metadataUpdateSig = await connection.sendRawTransaction(serializedTx);
-      await connection.confirmTransaction(metadataUpdateSig, 'confirmed');
-
-      console.log(`✅ EXECUTION: Metadata update transaction confirmed: ${metadataUpdateSig}`);
-      setMetadataUpdateCompleted(true);
-    } catch (error) {
-      console.error('Metadata update error:', error);
-      // Don't fail the entire teleburn if metadata update fails
-      console.warn('🚨 EXECUTION: Metadata update failed (non-fatal):', error);
-    } finally {
-      setUpdatingMetadata(false);
+    } else if (outcome === 'failed') {
+      setTx({ status: 'error', signature, error: 'Solana rejected it. Your NFT was not burned.' });
+    } else {
+      setTx({ status: 'unknown', signature });
     }
   };
 
@@ -394,6 +128,8 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
         return '✓';
       case 'error':
         return '✗';
+      case 'unknown':
+        return '?';
     }
   };
 
@@ -414,7 +150,7 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
       <div className="terminal-output mb-6">
         <div className="text-terminal-prompt mb-2">$ execute_teleburn_transactions</div>
         <div className="text-terminal-text/70 text-sm mb-4">
-          {!executing && !completed && `> Ready to broadcast to Solana mainnet...`}
+          {canBurn && `> Ready to broadcast to Solana mainnet...`}
           {executing && `> Executing teleburn sequence...`}
           {completed && `> Teleburn complete! NFT permanently retired.`}
           <br />
@@ -423,7 +159,7 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
       </div>
 
       {/* Warning Banner */}
-      {!executing && !completed && (
+      {canBurn && (
         <div className="warning-box">
           <div className="flex items-start gap-3">
             <div className="text-2xl">🚨</div>
@@ -434,7 +170,7 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
                 <ul className="list-disc list-inside opacity-80">
                   <li>Cannot be undone or reversed</li>
                   <li>Will record proof on-chain permanently</li>
-                  <li>Requires your explicit signature for each transaction</li>
+                  <li>Happens only if you approve it in your wallet</li>
                 </ul>
                 <p className="mt-3 font-bold">
                   Ensure you have verified the inscription and reviewed the dry run before
@@ -450,112 +186,41 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
       <div className="status-box">
         <div className="text-xs font-bold mb-4 text-terminal-prompt">[ TRANSACTION SEQUENCE ]</div>
 
-        {txStates.map((tx, _index) => (
-          <div key={tx.name} className={`tx-status ${tx.status}`}>
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-3">
-                <div className={`status-icon ${getStatusColor(tx.status)}`}>
-                  {getStatusIcon(tx.status)}
-                </div>
-                <div>
-                  <div className="font-bold">{tx.name} TRANSACTION</div>
-                  <div className="text-xs opacity-70">
-                    {tx.status === 'pending' && 'Waiting...'}
-                    {tx.status === 'signing' && 'Awaiting wallet signature...'}
-                    {tx.status === 'broadcasting' && 'Broadcasting to network...'}
-                    {tx.status === 'confirming' && 'Confirming on-chain...'}
-                    {tx.status === 'success' && 'Confirmed ✓'}
-                    {tx.status === 'error' && `Failed: ${tx.error}`}
-                  </div>
-                </div>
-              </div>
-              {tx.status === 'success' && tx.signature && (
-                <a
-                  href={`https://orb.helius.dev/tx/${tx.signature}?tab=instructions`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs hover:text-terminal-text transition-colors"
-                >
-                  View on Helius Orb →
-                </a>
-              )}
-            </div>
-            {tx.signature && (
-              <div className="signature flex items-center gap-2">
-                <span className="opacity-50">Signature:</span>
-                <CopyButton text={tx.signature} size="sm" />
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-
-      {/* Optional Metadata Update Checkbox (shown before completion) */}
-      {!completed && !executing && (
-        <div className="info-box">
+        <div className={`tx-status ${tx.status}`} role="status">
           <div className="flex items-start gap-3">
-            <input
-              type="checkbox"
-              id="update-metadata"
-              checked={updateMetadata}
-              onChange={(e) => setUpdateMetadata(e.target.checked)}
-              className="mt-1"
-              style={{ width: '20px', height: '20px', cursor: 'pointer' }}
-            />
+            <div className={`status-icon ${getStatusColor(tx.status)}`}>
+              {getStatusIcon(tx.status)}
+            </div>
             <div>
-              <label htmlFor="update-metadata" className="font-bold mb-2 cursor-pointer">
-                OPTIONAL: Update NFT Metadata to Ordinals
-              </label>
-              <div className="text-sm space-y-2 opacity-80">
-                <p>
-                  After teleburn completes, update this NFT&apos;s metadata image URL to point to:
-                </p>
-                <p className="font-mono text-xs break-all">
-                  https://ordinals.com/inscription/{formData.inscriptionId}
-                </p>
-                <p className="text-xs italic">
-                  🚨 Requires: NFT must be mutable and you must be the update authority
-                </p>
+              <div className="font-bold">BURN + MEMO</div>
+              <div className="text-sm">
+                {tx.status === 'pending' && 'Not started'}
+                {tx.status === 'signing' && 'Waiting for your wallet...'}
+                {tx.status === 'broadcasting' && 'Sending to Solana...'}
+                {tx.status === 'confirming' && 'Sent. Waiting for confirmation...'}
+                {tx.status === 'success' && 'Confirmed'}
+                {tx.status === 'error' && tx.error}
+                {tx.status === 'unknown' &&
+                  "Sent, but Solana hasn't confirmed it yet. It may still go through. Check the transaction below before trying again."}
               </div>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Metadata Update Status */}
-      {updatingMetadata && (
-        <div className="status-box">
-          <div className="flex items-center gap-3">
-            <div className="status-icon text-terminal-text">◐</div>
-            <div>
-              <div className="font-bold">UPDATING METADATA</div>
-              <div className="text-xs opacity-70">Pointing NFT image to Ordinals...</div>
+          {tx.signature && (
+            <div className="signature flex flex-wrap items-center gap-2">
+              <span>Signature:</span>
+              <CopyButton text={tx.signature} size="sm" />
+              <a
+                href={`https://orb.helius.dev/tx/${tx.signature}?tab=instructions`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+              >
+                View transaction →
+              </a>
             </div>
-          </div>
+          )}
         </div>
-      )}
-
-      {metadataUpdateCompleted && (
-        <div className="success-box" style={{ borderColor: 'rgba(0, 255, 0, 0.5)' }}>
-          <div className="flex items-center gap-3">
-            <div className="text-2xl">✓</div>
-            <div>
-              <div className="font-bold">METADATA UPDATED</div>
-              <div className="text-sm opacity-80">
-                NFT image now points to{' '}
-                <a
-                  href={`https://ordinals.com/inscription/${formData.inscriptionId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline hover:text-terminal-text"
-                >
-                  Ordinals inscription
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      </div>
 
       {/* Success Message */}
       {completed && (
@@ -580,7 +245,7 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
             </div>
 
             <div className="text-xs opacity-60 mb-4">
-              Review the Helius Orb links above to verify your transactions.
+              Use the transaction link above to check it yourself.
             </div>
             <button onClick={onComplete} className="terminal-button px-8 py-3">
               ✓ CONTINUE
@@ -593,28 +258,24 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
       <div className="flex justify-between pt-6 border-t border-terminal-text/20">
         <button
           onClick={onBack}
-          disabled={executing || completed}
+          disabled={!canBurn}
           className="terminal-button-secondary px-6 py-2"
         >
           ← BACK
         </button>
 
-        {retryable && !executing && !completed && (
+        {tx.status === 'unknown' && tx.signature && (
           <button
-            onClick={() => {
-              setRetryable(false);
-              setTxStates([{ name: 'BURN+MEMO', status: 'pending' }]);
-              setShowConfirmModal(true);
-            }}
+            onClick={() => tx.signature && waitForOutcome(tx.signature)}
             className="terminal-button px-8 py-3"
           >
-            🔁 RETRY (REFRESH PROOF)
+            CHECK AGAIN
           </button>
         )}
 
-        {!retryable && !executing && !completed && (
+        {canBurn && (
           <button onClick={() => setShowConfirmModal(true)} className="terminal-button px-8 py-3">
-            ⚡ EXECUTE TELEBURN
+            {tx.status === 'error' ? 'TRY AGAIN' : '⚡ EXECUTE TELEBURN'}
           </button>
         )}
       </div>
@@ -622,10 +283,17 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
       {/* Confirmation Modal */}
       {showConfirmModal && (
         <div className="modal-overlay">
-          <div className="modal-content">
+          <div
+            className="modal-content"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-title"
+          >
             <div className="modal-header">
               <div className="text-2xl">🔥</div>
-              <h3 className="text-xl font-bold">CONFIRM TELEBURN</h3>
+              <h3 id="confirm-title" className="text-xl font-bold">
+                CONFIRM TELEBURN
+              </h3>
             </div>
 
             <div className="modal-body">
@@ -636,9 +304,7 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
                 </div>
                 <div className="detail-row">
                   <span className="detail-label">Inscription:</span>
-                  <span className="detail-value text-xs">
-                    {formData.inscriptionId.slice(0, 20)}...
-                  </span>
+                  <CopyButton text={formData.inscriptionId} size="sm" />
                 </div>
               </div>
 
@@ -673,7 +339,7 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
                 onClick={() => {
                   setShowConfirmModal(false);
                   setConfirmChecked(false);
-                  executeTransactions();
+                  executeBurn();
                 }}
                 disabled={!confirmChecked}
                 className="terminal-button px-6 py-2"

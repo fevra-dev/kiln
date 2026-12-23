@@ -1,95 +1,97 @@
-/**
- * Typed errors for asset detection + burn dispatch.
- * Each maps to a specific HTTP status + user-facing message in /api/tx/burn-memo.
- */
+/** Refusals from asset detection and burn building. Messages are shown to users as written. */
 
-/**
- * String literal codes attached to each typed error. Consumers (esp. the
- * /api/tx/burn-memo route handler) discriminate on `err.code` to map errors
- * to HTTP responses with user-friendly messages.
- */
 export const ErrorCode = {
   NOT_AN_NFT: 'NOT_AN_NFT',
   NOT_YET_IMPLEMENTED: 'NOT_YET_IMPLEMENTED',
   UNSUPPORTED_STANDARD: 'UNSUPPORTED_STANDARD',
   ASSET_NOT_FOUND: 'ASSET_NOT_FOUND',
-  CNFT_STALE_PROOF: 'CNFT_STALE_PROOF',
+  ALREADY_BURNED: 'ALREADY_BURNED',
+  NOT_OWNER: 'NOT_OWNER',
   CNFT_TOO_DEEP: 'CNFT_TOO_DEEP',
-  CNFT_OWNERSHIP_MISMATCH: 'CNFT_OWNERSHIP_MISMATCH',
   CNFT_DELEGATED: 'CNFT_DELEGATED',
   MALFORMED_DAS_RESPONSE: 'MALFORMED_DAS_RESPONSE',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
 
-export class NotAnNftError extends Error {
-  readonly code: ErrorCode = ErrorCode.NOT_AN_NFT;
-  constructor(public daInterface: string) {
-    super(`asset is a fungible token, not an NFT (interface: ${daInterface})`);
-  }
+export abstract class BurnRefusedError extends Error {
+  abstract readonly code: ErrorCode;
 }
 
-export class NotYetImplementedError extends Error {
-  readonly code: ErrorCode = ErrorCode.NOT_YET_IMPLEMENTED;
-  constructor(public standard: string) {
-    super(`asset standard '${standard}' is recognized but not yet supported`);
-  }
-}
-
-export class UnsupportedStandardError extends Error {
-  readonly code: ErrorCode = ErrorCode.UNSUPPORTED_STANDARD;
-  constructor(public daInterface: string) {
-    super(`unrecognized asset standard (interface: ${daInterface})`);
-  }
-}
-
-export class AssetNotFoundError extends Error {
-  readonly code: ErrorCode = ErrorCode.ASSET_NOT_FOUND;
-  constructor(public id: string) {
-    super(`asset not found: ${id}`);
-  }
-}
-
-export class CnftStaleProofError extends Error {
-  readonly code: ErrorCode = ErrorCode.CNFT_STALE_PROOF;
+export class NotAnNftError extends BurnRefusedError {
+  readonly code = ErrorCode.NOT_AN_NFT;
   constructor() {
-    super('cNFT proof is stale; tree state changed during sign');
+    super('That address is a fungible token, not an NFT. Kiln only burns NFTs.');
   }
 }
 
-export class CnftTooDeepError extends Error {
-  readonly code: ErrorCode = ErrorCode.CNFT_TOO_DEEP;
-  constructor(
-    public tree: string,
-    public proofLength: number,
-    public estimatedSize: number,
-  ) {
-    super(
-      `cNFT tree ${tree} produces a ${proofLength}-node proof (~${estimatedSize} bytes) that exceeds the 1232-byte transaction size limit`,
-    );
+export type UnbuiltKind =
+  | 'cnft-v2'
+  | 'print-edition'
+  | 'core'
+  | 'mpl-inscription'
+  | 'libreplex-inscription';
+
+const UNBUILT_KIND_NAMES: Record<UnbuiltKind, string> = {
+  'cnft-v2': 'Bubblegum V2 compressed NFTs',
+  'print-edition': 'Numbered print editions',
+  core: 'Metaplex Core assets',
+  'mpl-inscription': 'NFTs with a Metaplex Inscription',
+  'libreplex-inscription': 'NFTs with a LibrePlex Inscription',
+};
+
+export class NotYetImplementedError extends BurnRefusedError {
+  readonly code = ErrorCode.NOT_YET_IMPLEMENTED;
+  constructor(readonly standard: UnbuiltKind) {
+    super(`${UNBUILT_KIND_NAMES[standard]} can't be teleburned yet. Nothing was burned.`);
   }
 }
 
-export class CnftOwnershipMismatchError extends Error {
-  readonly code: ErrorCode = ErrorCode.CNFT_OWNERSHIP_MISMATCH;
-  constructor(
-    public daOwner: string,
-    public signer: string,
-  ) {
-    super(`cNFT is owned by ${daOwner} but signer is ${signer}`);
+export class UnsupportedStandardError extends BurnRefusedError {
+  readonly code = ErrorCode.UNSUPPORTED_STANDARD;
+  constructor() {
+    super("Kiln doesn't recognize this kind of asset, so it won't build a burn for it.");
   }
 }
 
-export class CnftDelegatedError extends Error {
-  readonly code: ErrorCode = ErrorCode.CNFT_DELEGATED;
-  constructor(public delegate: string) {
-    super(`cNFT has an active non-owner delegate: ${delegate}`);
+export class AssetNotFoundError extends BurnRefusedError {
+  readonly code = ErrorCode.ASSET_NOT_FOUND;
+  constructor() {
+    super('No NFT was found at that address. Check it and try again.');
   }
 }
 
-export class MalformedDasResponseError extends Error {
-  readonly code: ErrorCode = ErrorCode.MALFORMED_DAS_RESPONSE;
-  constructor(public reason: string) {
-    super(`DAS returned malformed response: ${reason}`);
+export class AlreadyBurnedError extends BurnRefusedError {
+  readonly code = ErrorCode.ALREADY_BURNED;
+  constructor() {
+    super('This NFT has already been burned.');
+  }
+}
+
+export class NotOwnerError extends BurnRefusedError {
+  readonly code = ErrorCode.NOT_OWNER;
+  constructor() {
+    super("The connected wallet doesn't hold this NFT. It may be in another wallet or listed.");
+  }
+}
+
+export class CnftTooDeepError extends BurnRefusedError {
+  readonly code = ErrorCode.CNFT_TOO_DEEP;
+  constructor() {
+    super("This compressed NFT's proof is too large to burn in one transaction.");
+  }
+}
+
+export class CnftDelegatedError extends BurnRefusedError {
+  readonly code = ErrorCode.CNFT_DELEGATED;
+  constructor() {
+    super('This compressed NFT is delegated, usually because it is listed. Remove that first.');
+  }
+}
+
+export class MalformedDasResponseError extends BurnRefusedError {
+  readonly code = ErrorCode.MALFORMED_DAS_RESPONSE;
+  constructor(readonly reason: string) {
+    super('Solana returned incomplete data for this NFT. Nothing was burned. Please try again.');
   }
 }

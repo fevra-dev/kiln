@@ -27,13 +27,6 @@ export type KilnEventType =
   | 'verification_requested'
   | 'verification_success'
   | 'verification_error'
-  // Batch events
-  | 'batch_item_added'
-  | 'batch_item_removed'
-  | 'batch_burn_started'
-  | 'batch_item_success'
-  | 'batch_item_error'
-  | 'batch_burn_completed'
   // History events
   | 'history_loaded'
   // General

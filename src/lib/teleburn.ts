@@ -9,15 +9,11 @@
  * Added: Simple teleburn: prefix format, legacy support
  */
 
-import { PublicKey, TransactionInstruction, Connection } from '@solana/web3.js';
-import { TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID } from '@solana/spl-token';
+import { PublicKey } from '@solana/web3.js';
 
 // ============================================================================
 // CONSTANTS
 // ============================================================================
-
-/** SPL Memo program for on-chain breadcrumbs */
-export const MEMO_PROGRAM_ID = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
 
 /** Canonical Solana incinerator address (provably unspendable) */
 export const INCINERATOR = new PublicKey('1nc1nerator11111111111111111111111111111111');
@@ -306,55 +302,3 @@ export const ALL_TELEBURN_SQL_PATTERNS = [
   'kiln:%', // legacy prefix
   '%"standard":"Kiln"%', // legacy JSON
 ];
-
-// ============================================================================
-// TOKEN PROGRAM DETECTION
-// ============================================================================
-
-/**
- * Detect token program (TOKEN_PROGRAM_ID or TOKEN_2022_PROGRAM_ID)
- *
- * @param connection - Solana connection
- * @param mint - Mint public key
- * @returns Token program ID
- */
-export async function getTokenProgramId(
-  connection: Connection,
-  mint: PublicKey,
-): Promise<PublicKey> {
-  try {
-    const accountInfo = await connection.getAccountInfo(mint);
-    if (!accountInfo) {
-      throw new Error('Mint account not found');
-    }
-
-    // Check owner
-    if (accountInfo.owner.equals(TOKEN_2022_PROGRAM_ID)) {
-      return TOKEN_2022_PROGRAM_ID;
-    }
-
-    return TOKEN_PROGRAM_ID;
-  } catch (error) {
-    // Default to TOKEN_PROGRAM_ID on error
-    console.warn('Failed to detect token program, defaulting to TOKEN_PROGRAM_ID:', error);
-    return TOKEN_PROGRAM_ID;
-  }
-}
-
-// ============================================================================
-// MEMO INSTRUCTIONS
-// ============================================================================
-
-/**
- * Create SPL Memo instruction with string payload (v1.0 format)
- *
- * @param memo - Memo string (e.g., "teleburn:abc123...i0")
- * @returns Memo instruction
- */
-export function createMemoInstruction(memo: string): TransactionInstruction {
-  return new TransactionInstruction({
-    programId: MEMO_PROGRAM_ID,
-    keys: [],
-    data: Buffer.from(memo, 'utf-8'),
-  });
-}

@@ -1,113 +1,138 @@
 /**
- * Asset detection — Helius DAS-driven, returns NftKind discriminated union.
+ * Asset detection — DAS-driven, returns NftKind discriminated union.
  * See: docs/superpowers/specs/2026-05-19-cnft-burn-and-asset-foundation-design.md §4
  */
 
 import { PublicKey } from '@solana/web3.js';
+import { publicKeyBytes } from '@metaplex-foundation/umi';
+import {
+  LIBREPLEX_INSCRIPTION_PROGRAM,
+  MPL_INSCRIPTION_PROGRAM,
+  TOKEN_METADATA_PROGRAM,
+} from '../programs';
+import { RpcResponseError, rpcCall } from '../server-rpc';
 import type { NftKind, DasAsset } from './types';
 import { AssetNotFoundError, MalformedDasResponseError, NotAnNftError } from './errors';
 
-const DAS_GETASSET_TIMEOUT_MS = 10_000;
+/** Token Metadata's `Key::EditionV1`: the account of a numbered print, not of a master edition. */
+const PRINT_EDITION_KEY = 1;
 
 export async function detectAssetKind(
   mintOrAssetId: string,
   rpcUrl: string,
 ): Promise<{ kind: NftKind; asset: DasAsset }> {
-  const body = {
-    jsonrpc: '2.0',
-    id: '1',
-    method: 'getAsset',
-    params: { id: mintOrAssetId },
-  };
+  const asset = await fetchAsset(mintOrAssetId, rpcUrl);
+  return { kind: await classify(asset, rpcUrl), asset };
+}
 
-  let res;
+export async function fetchAsset(id: string, rpcUrl: string): Promise<DasAsset> {
+  let asset: DasAsset | null;
   try {
-    res = await fetch(rpcUrl, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(DAS_GETASSET_TIMEOUT_MS),
-    });
-  } catch (e) {
-    if (e instanceof DOMException && (e.name === 'TimeoutError' || e.name === 'AbortError')) {
-      throw new Error(`DAS getAsset timed out after ${DAS_GETASSET_TIMEOUT_MS}ms`, { cause: e });
-    }
-    throw new Error(`DAS getAsset fetch failed: ${e instanceof Error ? e.message : String(e)}`, {
-      cause: e,
-    });
-  }
-
-  if (!res.ok) {
-    throw new Error(`DAS getAsset HTTP ${res.status}`);
-  }
-
-  const env = (await res.json()) as {
-    jsonrpc?: string;
-    id?: string;
-    result?: unknown;
-    error?: { code: number; message: string };
-  };
-
-  if (env.error) {
-    // DAS returns -32000 "RecordNotFound" when the asset doesn't exist
+    asset = await rpcCall<DasAsset | null>(rpcUrl, 'getAsset', { id });
+  } catch (error) {
     if (
-      env.error.message?.toLowerCase().includes('recordnotfound') ||
-      env.error.message?.toLowerCase().includes('asset not found')
+      error instanceof RpcResponseError &&
+      /recordnotfound|asset not found/i.test(error.rpcMessage)
     ) {
-      throw new AssetNotFoundError(mintOrAssetId);
+      throw new AssetNotFoundError();
     }
-    throw new Error(`DAS getAsset RPC error ${env.error.code}: ${env.error.message}`);
+    throw error;
   }
+  if (!asset) throw new AssetNotFoundError();
+  return asset;
+}
 
-  const result = env.result;
-
-  if (result === null || result === undefined) {
-    throw new AssetNotFoundError(mintOrAssetId);
-  }
-
-  const asset = result as DasAsset;
+async function classify(asset: DasAsset, rpcUrl: string): Promise<NftKind> {
   const iface = typeof asset.interface === 'string' ? asset.interface : '';
 
-  // Order matters: compression check beats interface check (a cNFT may
-  // have interface 'V1_NFT' but be compressed).
+  // Compression beats the interface check: a cNFT can report interface 'V1_NFT'.
   if (asset.compression?.compressed === true) {
-    const c = asset.compression;
-    if (!c.tree || c.leaf_id == null || !c.data_hash || !c.creator_hash) {
-      throw new MalformedDasResponseError(
-        `compressed asset is missing required fields (tree=${!!c.tree}, leaf_id=${c.leaf_id != null}, data_hash=${!!c.data_hash}, creator_hash=${!!c.creator_hash})`,
-      );
-    }
-    return {
-      kind: {
-        kind: 'cnft',
-        assetId: new PublicKey(asset.id),
-        tree: new PublicKey(c.tree),
-        leafIndex: c.leaf_id,
-        dataHash: c.data_hash,
-        creatorHash: c.creator_hash,
-      },
-      asset,
-    };
+    return iface === 'MplBubblegumV2'
+      ? { kind: 'cnft-v2', assetId: new PublicKey(asset.id) }
+      : classifyCnft(asset, asset.compression);
   }
 
-  if (iface === 'ProgrammableNFT') {
-    return { kind: { kind: 'pnft', mint: new PublicKey(asset.id) }, asset };
-  }
+  // DAS labels some fungible tokens "Custom" (USDC is one), so the numbers decide, not the label.
+  const { supply = 1, decimals = 0 } = asset.token_info ?? {};
+  if (supply > 1 || decimals > 0) throw new NotAnNftError();
 
-  if (iface === 'V1_NFT' || iface === 'V1_PRINT' || iface === 'V2_NFT') {
-    return { kind: { kind: 'regular', mint: new PublicKey(asset.id) }, asset };
+  switch (iface) {
+    case 'ProgrammableNFT':
+    case 'V1_NFT':
+    case 'V1_PRINT':
+    case 'V2_NFT':
+      return classifyTokenMetadataNft(new PublicKey(asset.id), iface, rpcUrl);
+    case 'MplCoreAsset':
+    case 'MplCoreCollection':
+      return { kind: 'core', assetId: new PublicKey(asset.id) };
+    case 'FungibleToken':
+    case 'FungibleAsset':
+      throw new NotAnNftError();
+    default:
+      return { kind: 'unknown', daInterface: iface, identifier: asset.id };
   }
+}
 
-  if (iface === 'MplCoreAsset' || iface === 'MplCoreCollection') {
-    return { kind: { kind: 'core', assetId: new PublicKey(asset.id) }, asset };
+function classifyCnft(asset: DasAsset, c: NonNullable<DasAsset['compression']>): NftKind {
+  if (!c.tree || c.leaf_id == null) {
+    throw new MalformedDasResponseError('compressed asset has no tree or leaf_id');
   }
-
-  if (iface === 'FungibleToken' || iface === 'FungibleAsset') {
-    throw new NotAnNftError(iface);
-  }
-
   return {
-    kind: { kind: 'unknown', daInterface: iface, identifier: asset.id },
-    asset,
+    kind: 'cnft',
+    assetId: new PublicKey(asset.id),
+    tree: new PublicKey(c.tree),
+    leafIndex: c.leaf_id,
+    dataHash: decodeHash('data_hash', c.data_hash),
+    creatorHash: decodeHash('creator_hash', c.creator_hash),
   };
+}
+
+function decodeHash(field: string, value: string | undefined): Uint8Array {
+  try {
+    return publicKeyBytes(value ?? '');
+  } catch {
+    throw new MalformedDasResponseError(`${field} is not 32 bytes of base58`);
+  }
+}
+
+/**
+ * DAS reports inscribed NFTs and prints as ordinary NFTs, so their accounts are checked directly.
+ * Burning an inscribed NFT as an ordinary one leaves its inscription account behind.
+ */
+async function classifyTokenMetadataNft(
+  mint: PublicKey,
+  iface: string,
+  rpcUrl: string,
+): Promise<NftKind> {
+  const seed = (text: string) => new TextEncoder().encode(text);
+  const pda = (seeds: Uint8Array[], program: PublicKey) =>
+    PublicKey.findProgramAddressSync(seeds, program)[0].toBase58();
+
+  const addresses = [
+    pda(
+      [seed('Inscription'), MPL_INSCRIPTION_PROGRAM.toBytes(), mint.toBytes()],
+      MPL_INSCRIPTION_PROGRAM,
+    ),
+    pda([seed('inscription_v3'), mint.toBytes()], LIBREPLEX_INSCRIPTION_PROGRAM),
+    pda(
+      [seed('metadata'), TOKEN_METADATA_PROGRAM.toBytes(), mint.toBytes(), seed('edition')],
+      TOKEN_METADATA_PROGRAM,
+    ),
+  ];
+  const { value } = await rpcCall<{ value: Array<{ data: [string, string] } | null> }>(
+    rpcUrl,
+    'getMultipleAccounts',
+    [addresses, { encoding: 'base64', dataSlice: { offset: 0, length: 1 } }],
+  );
+  if (value?.length !== addresses.length) {
+    throw new MalformedDasResponseError('getMultipleAccounts returned the wrong number of rows');
+  }
+  const [mplInscription, libreplexInscription, edition] = value;
+
+  if (mplInscription) return { kind: 'mpl-inscription', mint };
+  if (libreplexInscription) return { kind: 'libreplex-inscription', mint };
+  if (edition && Buffer.from(edition.data[0], 'base64')[0] === PRINT_EDITION_KEY) {
+    return { kind: 'print-edition', mint };
+  }
+  return { kind: iface === 'ProgrammableNFT' ? 'pnft' : 'regular', mint };
 }

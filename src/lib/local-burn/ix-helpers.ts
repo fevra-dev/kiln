@@ -3,8 +3,7 @@
  */
 import { publicKey, transactionBuilder, type Umi } from '@metaplex-foundation/umi';
 import { setComputeUnitLimit, setComputeUnitPrice } from '@metaplex-foundation/mpl-toolbox';
-
-const MEMO_PROGRAM_ID = publicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
+import { MEMO_PROGRAM } from '../programs';
 
 /**
  * Attach compute budget instructions with sensible defaults.
@@ -30,7 +29,7 @@ export function withSplMemoString(tb: ReturnType<typeof transactionBuilder>, mem
   const data = new TextEncoder().encode(memoString);
   return tb.add({
     instruction: {
-      programId: MEMO_PROGRAM_ID,
+      programId: publicKey(MEMO_PROGRAM.toBase58()),
       keys: [],
       data,
     },

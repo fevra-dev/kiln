@@ -1,0 +1,83 @@
+{
+  "interface": "V1_NFT",
+  "id": "JEKNV4n8cUtRG5fS84sVMqYJiuKzbVvnu3pAEWHZusr2",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "https://ipfs.io/ipfs/bafkreic3gdzb5vvpyjqtozxpvla24xyiirezvolq6sz3zv2gckke6r6vdi",
+    "files": [
+      {
+        "uri": "https://ipfs.io/ipfs/bafkreia3lgmjvvsfab3fbypsbufjqqrnihk4lazndllfmcvrwietplxisq",
+        "mime": "image/png"
+      }
+    ],
+    "metadata": {
+      "attributes": [
+        {
+          "value": "1 hour",
+          "trait_type": "TIME LEFT"
+        },
+        {
+          "value": "x2",
+          "trait_type": "BONUS MULTIPLIER"
+        },
+        {
+          "value": "1",
+          "trait_type": "LEVEL"
+        }
+      ],
+      "description": "Scan now to reveal your special offer",
+      "name": "! 🌟 Gift #457",
+      "symbol": "CRATE",
+      "token_standard": "NonFungible"
+    },
+    "links": {
+      "external_url": "magiceden-voucher.com",
+      "image": "https://ipfs.io/ipfs/bafkreia3lgmjvvsfab3fbypsbufjqqrnihk4lazndllfmcvrwietplxisq"
+    }
+  },
+  "authorities": [
+    {
+      "address": "EGSRPVwLirh69mUZjoWRg5cSGMQ4FbQDgwGc8v7A1SVL",
+      "scopes": ["full"]
+    }
+  ],
+  "compression": {
+    "eligible": false,
+    "compressed": true,
+    "data_hash": "MwwDvEwMck4GELGbpiJVXUxQy3BxaVXcRn7T8pS5wTb",
+    "creator_hash": "EKDHSGbrGztomDfuiV4iqiZ6LschDJPsFiXjZ83f92Md",
+    "asset_hash": "HiT311DVq5uj4iB5kHq1zU11jtXRWp2QVJ1i2eB7vMX9",
+    "tree": "ACGfAr8Dk5u4Dtg4JPr9sJeqQ1WnmbfPsFLAp4Y4spST",
+    "seq": 1548337,
+    "leaf_id": 1547424
+  },
+  "grouping": [
+    {
+      "group_key": "collection",
+      "group_value": "6PMJzNam9K999TDmV6UrUyGyCesCZWuZBA9JjuMGzXQ"
+    }
+  ],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0.055,
+    "basis_points": 550,
+    "primary_sale_happened": false,
+    "locked": false
+  },
+  "creators": [],
+  "ownership": {
+    "frozen": false,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "single",
+    "owner": "F9KhdXjPnNhorBhapMFhpmE8KsMYBDeUeegZ2VudueB4"
+  },
+  "supply": {
+    "print_max_supply": 0,
+    "print_current_supply": 0,
+    "edition_nonce": null
+  },
+  "mutable": false,
+  "burnt": false
+}

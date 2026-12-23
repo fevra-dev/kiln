@@ -44,10 +44,7 @@ export const Step1Connect: FC<Step1ConnectProps> = ({ onComplete }) => {
         })
         .catch((err) => {
           console.error('Failed to fetch balance:', err);
-          setBalance(0); // Set to 0 instead of null so we can proceed
-          setBalanceError(
-            'Unable to fetch balance (RPC error). You may need to configure a custom RPC endpoint.',
-          );
+          setBalanceError("Couldn't read your balance. You can continue; the dry run checks it.");
         })
         .finally(() => setLoading(false));
     } else {
@@ -58,7 +55,7 @@ export const Step1Connect: FC<Step1ConnectProps> = ({ onComplete }) => {
 
   // Auto-advance when wallet connected
   useEffect(() => {
-    if (connected && publicKey && balance !== null) {
+    if (connected && publicKey && (balance !== null || balanceError)) {
       // Small delay to show balance before advancing
       const timer = setTimeout(() => {
         onComplete();
@@ -66,7 +63,7 @@ export const Step1Connect: FC<Step1ConnectProps> = ({ onComplete }) => {
       return () => clearTimeout(timer);
     }
     return undefined;
-  }, [connected, publicKey, balance, onComplete]);
+  }, [connected, publicKey, balance, balanceError, onComplete]);
 
   return (
     <div className="step-connect space-y-6">
@@ -128,21 +125,17 @@ export const Step1Connect: FC<Step1ConnectProps> = ({ onComplete }) => {
                     {loading ? (
                       <span className="animate-pulse">Loading...</span>
                     ) : balanceError ? (
-                      <span className="text-yellow-500 text-xs">
-                        {balance?.toFixed(4) || '0.0000'} SOL (unverified)
-                      </span>
+                      <span>Unknown</span>
                     ) : balance !== null ? (
                       <span className="text-terminal-text">{balance.toFixed(4)} SOL</span>
                     ) : (
                       <span className="opacity-50">Unknown</span>
                     )}
                   </div>
-                  {balanceError && (
-                    <div className="text-xs text-yellow-500/80 mt-2">🚨 {balanceError}</div>
-                  )}
+                  {balanceError && <div className="text-xs mt-2">{balanceError}</div>}
                   <div>
                     <span className="text-terminal-prompt">STATUS:</span>{' '}
-                    <span className="text-terminal-text">AUTHENTICATED</span>
+                    <span className="text-terminal-text">CONNECTED</span>
                   </div>
                 </div>
               </div>

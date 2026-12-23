@@ -1,128 +1,94 @@
+import { hash } from '@metaplex-foundation/mpl-bubblegum';
+import bs58 from 'bs58';
 import { detectAssetKind } from '@/lib/local-burn/detect';
-import { MalformedDasResponseError, NotAnNftError } from '@/lib/local-burn/errors';
-import dasRegular from '../fixtures/das-regular-nft.json';
-import dasPnft from '../fixtures/das-pnft.json';
-import dasCnft from '../fixtures/das-cnft.json';
-import dasCore from '../fixtures/das-core.json';
-import dasFungible from '../fixtures/das-fungible.json';
+import {
+  AssetNotFoundError,
+  MalformedDasResponseError,
+  NotAnNftError,
+} from '@/lib/local-burn/errors';
+import type { DasAsset } from '@/lib/local-burn/types';
+import { u64le } from '@/lib/programs';
+import { RpcUnavailableError } from '@/lib/server-rpc';
+import { RPC_URL, mainnet, mockRpc } from '../helpers';
 
-const fetchMock = global.fetch as jest.Mock;
-const RPC_URL = 'https://mock-rpc';
+const MASTER_EDITION = { data: [Buffer.from([6]).toString('base64'), 'base64'] };
+const PRINT_EDITION = { data: [Buffer.from([1]).toString('base64'), 'base64'] };
 
-function mockDasResponse(result: unknown) {
-  fetchMock.mockResolvedValueOnce({
-    ok: true,
-    status: 200,
-    headers: new Headers({ 'content-type': 'application/json' }),
-    json: async () => ({ jsonrpc: '2.0', id: '1', result }),
-  });
+function mockAsset(asset: unknown, accounts: unknown[] = [null, null, MASTER_EDITION]) {
+  return mockRpc({ getAsset: asset, getMultipleAccounts: { value: accounts } });
 }
+const kindOf = async () => (await detectAssetKind('any', RPC_URL)).kind.kind;
 
 describe('detectAssetKind', () => {
-  beforeEach(() => fetchMock.mockReset());
-
-  it('classifies regular NFT (interface: V1_NFT)', async () => {
-    mockDasResponse(dasRegular);
-    const out = await detectAssetKind('test-mint', RPC_URL);
-    expect(out.kind.kind).toBe('regular');
+  it.each([
+    ['regular', 'regular'],
+    ['pnft', 'pnft'],
+    ['core', 'core'],
+    ['cnft-v1', 'cnft'],
+    ['cnft-v2', 'cnft-v2'],
+  ])('recognizes a real %s asset', async (fixture, kind) => {
+    mockAsset(mainnet(`asset-${fixture}`));
+    expect(await kindOf()).toBe(kind);
   });
 
-  it('classifies pNFT (interface: ProgrammableNFT)', async () => {
-    mockDasResponse(dasPnft);
-    const out = await detectAssetKind('test-mint', RPC_URL);
-    expect(out.kind.kind).toBe('pnft');
+  it('decodes cNFT hashes to the bytes the tree committed to', async () => {
+    const asset = mainnet<DasAsset>('asset-cnft-v1');
+    mockAsset(asset);
+    const { kind } = await detectAssetKind(asset.id, RPC_URL);
+    if (kind.kind !== 'cnft') throw new Error('not a cNFT');
+
+    const owner = bs58.decode(asset.ownership.owner);
+    const leaf = hash([
+      Uint8Array.from([1]),
+      kind.assetId.toBytes(),
+      owner,
+      asset.ownership.delegate ? bs58.decode(asset.ownership.delegate) : owner,
+      u64le(BigInt(kind.leafIndex)),
+      kind.dataHash,
+      kind.creatorHash,
+    ]);
+    expect(bs58.encode(leaf)).toBe(asset.compression?.asset_hash);
   });
 
-  it('classifies cNFT and extracts tree/leaf/hashes', async () => {
-    mockDasResponse(dasCnft);
-    const out = await detectAssetKind('test-asset-id', RPC_URL);
-    expect(out.kind.kind).toBe('cnft');
-    if (out.kind.kind === 'cnft') {
-      expect(out.kind.tree.toBase58()).toMatch(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
-      expect(out.kind.leafIndex).toBeGreaterThanOrEqual(0);
-      expect(out.kind.dataHash).toMatch(/^[0-9a-fA-F]+$/);
-      expect(out.kind.creatorHash).toMatch(/^[0-9a-fA-F]+$/);
-    }
+  it('refuses a cNFT whose hash is not 32 bytes', async () => {
+    const asset = mainnet<DasAsset>('asset-cnft-v1');
+    mockAsset({ ...asset, compression: { ...asset.compression, data_hash: 'abc' } });
+    await expect(kindOf()).rejects.toBeInstanceOf(MalformedDasResponseError);
   });
 
-  it('classifies Core asset (interface: MplCoreAsset)', async () => {
-    mockDasResponse(dasCore);
-    const out = await detectAssetKind('test-asset-id', RPC_URL);
-    expect(out.kind.kind).toBe('core');
+  it('refuses a cNFT with missing tree data', async () => {
+    mockAsset({ ...mainnet<DasAsset>('asset-cnft-v1'), compression: { compressed: true } });
+    await expect(kindOf()).rejects.toBeInstanceOf(MalformedDasResponseError);
   });
 
-  it('throws NotAnNftError for fungible tokens', async () => {
-    mockDasResponse(dasFungible);
-    await expect(detectAssetKind('test-mint', RPC_URL)).rejects.toBeInstanceOf(NotAnNftError);
+  it('tells a numbered print apart from its master', async () => {
+    mockAsset(mainnet('asset-print-edition'), [null, null, PRINT_EDITION]);
+    expect(await kindOf()).toBe('print-edition');
   });
 
-  it('returns "unknown" for unrecognized DAS interface', async () => {
-    mockDasResponse({
-      id: 'x',
-      interface: 'Custom',
-      ownership: { owner: 'o', delegate: null, ownership_model: 'single' },
-      content: { metadata: {} },
-    });
-    const out = await detectAssetKind('test-id', RPC_URL);
-    expect(out.kind.kind).toBe('unknown');
-    if (out.kind.kind === 'unknown') {
-      expect(out.kind.daInterface).toBe('Custom');
-    }
+  it('spots inscribed NFTs that DAS reports as ordinary ones', async () => {
+    mockAsset(mainnet('asset-regular'), [MASTER_EDITION, null, MASTER_EDITION]);
+    expect(await kindOf()).toBe('mpl-inscription');
+    mockAsset(mainnet('asset-regular'), [null, MASTER_EDITION, MASTER_EDITION]);
+    expect(await kindOf()).toBe('libreplex-inscription');
   });
 
-  it('returns the normalized DAS asset alongside the kind', async () => {
-    mockDasResponse(dasRegular);
-    const out = await detectAssetKind('test-mint', RPC_URL);
-    expect(out.asset.id).toBeDefined();
-    expect(out.asset.interface).toBeDefined();
-    expect(out.asset.ownership).toBeDefined();
+  it('refuses when the inscription check returns nothing', async () => {
+    mockAsset(mainnet('asset-regular'), []);
+    await expect(kindOf()).rejects.toBeInstanceOf(MalformedDasResponseError);
   });
 
-  it('throws AssetNotFoundError when DAS returns null result', async () => {
-    mockDasResponse(null);
-    await expect(detectAssetKind('missing-mint', RPC_URL)).rejects.toThrow(/not found/i);
-  });
-});
-
-describe('detectAssetKind error paths', () => {
-  beforeEach(() => fetchMock.mockReset());
-
-  it('throws on JSON-RPC error envelope', async () => {
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      headers: new Headers({ 'content-type': 'application/json' }),
-      json: async () => ({
-        jsonrpc: '2.0',
-        id: '1',
-        error: { code: -32602, message: 'Invalid params' },
-      }),
-    });
-    await expect(detectAssetKind('test-id', RPC_URL)).rejects.toThrow(/RPC error -32602/);
+  it('refuses fungible tokens and missing assets', async () => {
+    mockAsset(mainnet('asset-fungible'));
+    await expect(kindOf()).rejects.toBeInstanceOf(NotAnNftError);
+    mockAsset(null);
+    await expect(kindOf()).rejects.toBeInstanceOf(AssetNotFoundError);
   });
 
-  it('throws MalformedDasResponseError when compressed=true but fields missing', async () => {
-    mockDasResponse({
-      id: 'x',
-      interface: 'V1_NFT',
-      ownership: { owner: 'o', delegate: null, ownership_model: 'single' },
-      content: { metadata: {} },
-      compression: { compressed: true }, // missing tree/leaf_id/data_hash/creator_hash
-    });
-    await expect(detectAssetKind('test-id', RPC_URL)).rejects.toBeInstanceOf(
-      MalformedDasResponseError,
-    );
-  });
-
-  it('throws on fetch timeout', async () => {
-    fetchMock.mockImplementationOnce(() =>
-      Promise.reject(Object.assign(new DOMException('timed out', 'TimeoutError'), {})),
-    );
-    await expect(detectAssetKind('test-id', RPC_URL)).rejects.toThrow(/timed out/i);
-  });
-
-  it('throws on generic fetch failure', async () => {
-    fetchMock.mockImplementationOnce(() => Promise.reject(new TypeError('network error')));
-    await expect(detectAssetKind('test-id', RPC_URL)).rejects.toThrow(/fetch failed/);
+  it('reports a dead RPC without revealing its key', async () => {
+    global.fetch = jest.fn(async () => new Response('no', { status: 401 })) as typeof fetch;
+    const error = await detectAssetKind('any', RPC_URL).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(RpcUnavailableError);
+    expect(String(error)).not.toContain('SECRET');
   });
 });

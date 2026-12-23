@@ -6,23 +6,20 @@
  * User input form for teleburn parameters:
  * - Solana mint address
  * - Bitcoin inscription ID
- * - Retire method: teleburn-derived (fixed)
  *
  * @description Main input form for teleburn wizard
  * @version 1.0
  */
 
 import { FC, useState } from 'react';
-import { PublicKey } from '@solana/web3.js';
-import { TeleburnMethod } from '@/lib/transaction-builder';
-import { isValidInscriptionId, isValidPublicKey } from '@/lib/schemas';
+import { isValidPublicKey } from '@/lib/request-schemas';
+import { isValidInscriptionId } from '@/lib/teleburn';
 import { useInscriptionPreflight } from '@/lib/hooks/useInscriptionPreflight';
 import { InscriptionStatusRow } from '@/components/preflight/InscriptionStatusRow';
 
 export interface TeleburnFormData {
   mint: string;
   inscriptionId: string;
-  method: TeleburnMethod;
 }
 
 interface TeleburnFormProps {
@@ -40,7 +37,6 @@ export const TeleburnForm: FC<TeleburnFormProps> = ({ onSubmit, onBack, initialD
   const [formData, setFormData] = useState<TeleburnFormData>({
     mint: initialData?.mint || '',
     inscriptionId: initialData?.inscriptionId || '',
-    method: initialData?.method || 'teleburn-derived',
   });
 
   const [errors, setErrors] = useState<Partial<Record<keyof TeleburnFormData, string>>>({});
@@ -62,8 +58,6 @@ export const TeleburnForm: FC<TeleburnFormProps> = ({ onSubmit, onBack, initialD
     }
   };
 
-  // SHA-256 auto-fetch removed in v1.0 protocol
-
   const handleBlur = (field: keyof TeleburnFormData) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
     validateField(field, formData[field]);
@@ -77,13 +71,7 @@ export const TeleburnForm: FC<TeleburnFormProps> = ({ onSubmit, onBack, initialD
         if (!value) {
           error = 'Mint address is required';
         } else if (!isValidPublicKey(value)) {
-          error = 'Invalid Solana public key format';
-        } else {
-          try {
-            new PublicKey(value);
-          } catch {
-            error = 'Invalid Solana address';
-          }
+          error = 'That is not a valid Solana address';
         }
         break;
 
@@ -94,8 +82,6 @@ export const TeleburnForm: FC<TeleburnFormProps> = ({ onSubmit, onBack, initialD
           error = 'Invalid format. Expected: <64-hex-txid>i<number>';
         }
         break;
-
-      // SHA-256 validation removed in v1.0 protocol
     }
 
     setErrors((prev) => ({ ...prev, [field]: error }));
@@ -131,19 +117,19 @@ export const TeleburnForm: FC<TeleburnFormProps> = ({ onSubmit, onBack, initialD
         {/* Mint Address */}
         <div className="form-field">
           <label htmlFor="mint" className="form-label">
-            <span className="text-terminal-prompt">→</span> SOLANA MINT ADDRESS
+            <span className="text-terminal-prompt">→</span> SOLANA NFT ADDRESS
           </label>
           <input
             id="mint"
             type="text"
             value={formData.mint}
-            onChange={(e) => handleChange('mint', e.target.value)}
+            onChange={(e) => handleChange('mint', e.target.value.trim())}
             onBlur={() => handleBlur('mint')}
             className={`form-input ${touched.mint && errors.mint ? 'error' : ''}`}
             placeholder="e.g., 7xKXy9H8P3ZYQEXxf5..."
           />
           {touched.mint && errors.mint && <div className="form-error">🚨 {errors.mint}</div>}
-          <div className="form-hint">The Solana NFT you want to teleburn to Bitcoin</div>
+          <div className="form-hint">The mint address, or the asset ID for a compressed NFT</div>
         </div>
 
         {/* Inscription ID */}
@@ -155,7 +141,7 @@ export const TeleburnForm: FC<TeleburnFormProps> = ({ onSubmit, onBack, initialD
             id="inscriptionId"
             type="text"
             value={formData.inscriptionId}
-            onChange={(e) => handleChange('inscriptionId', e.target.value)}
+            onChange={(e) => handleChange('inscriptionId', e.target.value.trim())}
             onBlur={() => handleBlur('inscriptionId')}
             className={`form-input ${touched.inscriptionId && errors.inscriptionId ? 'error' : ''}`}
             placeholder="e.g., abc123...def789i0"
@@ -171,39 +157,6 @@ export const TeleburnForm: FC<TeleburnFormProps> = ({ onSubmit, onBack, initialD
             />
           )}
           <div className="form-hint">Format: {'<64-hex-txid>i<index>'} (from ordinals.com)</div>
-        </div>
-
-        {/* SHA-256 field removed in v1.0 protocol */}
-
-        {/* Retire Method - Fixed to teleburn-derived */}
-        <div className="method-info">
-          <div className="text-xs font-bold mb-3 text-terminal-prompt">[ TELEBURN-DERIVED ]</div>
-          <div className="space-y-2 text-xs">
-            <div className="flex gap-2">
-              <div className="text-terminal-green">✓</div>
-              <div>
-                <strong>Cryptographically linked to Bitcoin inscription</strong>
-                <br />
-                Derives deterministic off-curve address from inscription ID
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <div className="text-terminal-green">✓</div>
-              <div>
-                <strong>Provably unspendable</strong>
-                <br />
-                No private key exists for the derived address
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <div className="text-terminal-green">✓</div>
-              <div>
-                <strong>Verifiable on-chain</strong>
-                <br />
-                Anyone can verify the burn is linked to your inscription
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -265,25 +218,6 @@ export const TeleburnForm: FC<TeleburnFormProps> = ({ onSubmit, onBack, initialD
           box-shadow: 0 0 10px rgba(200, 0, 0, 0.3);
         }
 
-        /* SHA-256 styles removed in v1.0 protocol */
-
-        .copy-hash-btn {
-          position: absolute;
-          right: 0.5rem;
-          background: transparent;
-          border: 1px solid rgba(255, 255, 255, 0.2);
-          color: var(--terminal-text);
-          padding: 0.25rem 0.5rem;
-          font-size: 0.875rem;
-          cursor: pointer;
-          transition: all 0.2s;
-        }
-
-        .copy-hash-btn:hover {
-          background: rgba(255, 255, 255, 0.1);
-          border-color: var(--terminal-text);
-        }
-
         .form-error {
           margin-top: 0.5rem;
           font-size: 0.75rem;
@@ -294,12 +228,6 @@ export const TeleburnForm: FC<TeleburnFormProps> = ({ onSubmit, onBack, initialD
           margin-top: 0.5rem;
           font-size: 0.75rem;
           opacity: 0.6;
-        }
-
-        .method-info {
-          padding: 1rem;
-          border: 1px solid rgba(255, 0, 0, 0.2);
-          background: rgba(0, 0, 0, 0.3);
         }
 
         .terminal-button {

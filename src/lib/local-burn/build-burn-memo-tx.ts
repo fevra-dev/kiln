@@ -5,16 +5,24 @@
 
 import { createUmi } from '@metaplex-foundation/umi-bundle-defaults';
 import { publicKey, signerIdentity, createNoopSigner } from '@metaplex-foundation/umi';
-import { Connection, PublicKey, VersionedTransaction, TransactionMessage } from '@solana/web3.js';
+import { PublicKey, VersionedTransaction, TransactionMessage } from '@solana/web3.js';
 import { toWeb3JsInstruction } from '@metaplex-foundation/umi-web3js-adapters';
 import { TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID } from '@solana/spl-token';
 import { Buffer } from 'buffer';
 import { mplBubblegum } from '@metaplex-foundation/mpl-bubblegum';
+import { checkBurnTransaction } from '../burn-tx-check';
+import { displayText } from '../display-text';
+import { rpcCall } from '../server-rpc';
 import { detectAssetKind } from './detect';
 import { buildPnftBurn } from './pnft-burn';
 import { buildRegularBurn } from './regular-burn';
 import { buildCnftBurn } from './cnft-burn';
-import { NotYetImplementedError, UnsupportedStandardError } from './errors';
+import {
+  AlreadyBurnedError,
+  NotOwnerError,
+  NotYetImplementedError,
+  UnsupportedStandardError,
+} from './errors';
 import type { BuiltBurnTx } from './types';
 
 export interface BuildBurnMemoArgs {
@@ -22,45 +30,18 @@ export interface BuildBurnMemoArgs {
   mint: string; // mint OR cNFT assetId OR Core assetId
   owner: string;
   inscriptionId: string;
-  priorityMicrolamports?: number;
 }
 
-const FALLBACK_RPC_ENDPOINTS = [
-  'https://solana-rpc.publicnode.com',
-  'https://api.mainnet-beta.solana.com',
-];
-
-async function getWorkingRpcUrl(rpcUrl: string): Promise<string> {
-  try {
-    const conn = new Connection(rpcUrl, 'confirmed');
-    await conn.getSlot();
-    return rpcUrl;
-  } catch (error) {
-    const msg = error instanceof Error ? error.message : String(error);
-    if (msg.includes('401') || msg.includes('403') || msg.includes('Unauthorized')) {
-      for (const fallback of FALLBACK_RPC_ENDPOINTS) {
-        try {
-          const c = new Connection(fallback, 'confirmed');
-          await c.getSlot();
-          return fallback;
-        } catch {
-          // try next
-        }
-      }
-    }
-    return rpcUrl;
-  }
-}
+const PRIORITY_MICROLAMPORTS = 2_000;
 
 export async function buildBurnMemoTransaction(args: BuildBurnMemoArgs): Promise<BuiltBurnTx> {
-  const priorityMicrolamports = args.priorityMicrolamports ?? 2_000;
-  const workingRpcUrl = await getWorkingRpcUrl(args.rpcUrl);
-
   // 1. Detect asset kind
-  const { kind, asset } = await detectAssetKind(args.mint, workingRpcUrl);
+  const { kind, asset } = await detectAssetKind(args.mint, args.rpcUrl);
+  if (asset.burnt) throw new AlreadyBurnedError();
+  if (asset.ownership.owner !== args.owner) throw new NotOwnerError();
 
   // 2. Set up Umi
-  const umi = createUmi(workingRpcUrl);
+  const umi = createUmi(args.rpcUrl);
   umi.programs.add({
     name: 'splToken',
     publicKey: publicKey(TOKEN_PROGRAM_ID.toString()),
@@ -86,8 +67,8 @@ export async function buildBurnMemoTransaction(args: BuildBurnMemoArgs): Promise
     asset,
     inscriptionId: args.inscriptionId,
     ownerPubkey,
-    priorityMicrolamports,
-    rpcUrl: workingRpcUrl,
+    priorityMicrolamports: PRIORITY_MICROLAMPORTS,
+    rpcUrl: args.rpcUrl,
   };
 
   // 3. Dispatch
@@ -102,34 +83,38 @@ export async function buildBurnMemoTransaction(args: BuildBurnMemoArgs): Promise
     case 'cnft':
       tb = await buildCnftBurn({ ...common, kindInfo: kind });
       break;
+    case 'cnft-v2':
+    case 'print-edition':
     case 'core':
     case 'mpl-inscription':
     case 'libreplex-inscription':
       throw new NotYetImplementedError(kind.kind);
     case 'unknown':
-      throw new UnsupportedStandardError(kind.daInterface);
+      throw new UnsupportedStandardError();
   }
 
   // 4. Compile + serialize
-  const conn = new Connection(workingRpcUrl, 'confirmed');
-  const { blockhash } = await conn.getLatestBlockhash();
+  const { value: latest } = await rpcCall<{ value: { blockhash: string } }>(
+    args.rpcUrl,
+    'getLatestBlockhash',
+    [{ commitment: 'confirmed' }],
+  );
 
   const umiInstructions = tb.getInstructions();
   const web3JsInstructions = umiInstructions.map((ix) => toWeb3JsInstruction(ix));
 
   const messageV0 = new TransactionMessage({
     payerKey: ownerPubkey,
-    recentBlockhash: blockhash,
+    recentBlockhash: latest.blockhash,
     instructions: web3JsInstructions,
   }).compileToV0Message();
 
-  const versionedTx = new VersionedTransaction(messageV0);
-  const serialized = versionedTx.serialize();
-  const base64Tx = Buffer.from(serialized).toString('base64');
+  const tx = new VersionedTransaction(messageV0);
+  checkBurnTransaction(tx, args);
 
   return {
-    transaction: base64Tx,
-    isVersioned: true,
+    transaction: Buffer.from(tx.serialize()).toString('base64'),
     nftKind: kind.kind,
+    nftName: displayText(asset.content?.metadata?.name),
   };
 }
