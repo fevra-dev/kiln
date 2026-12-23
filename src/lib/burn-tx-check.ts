@@ -34,7 +34,8 @@ export class UnexpectedTransactionError extends Error {
 const SET_COMPUTE_UNIT_LIMIT = 2;
 const SET_COMPUTE_UNIT_PRICE = 3;
 const MAX_COMPUTE_UNIT_PRICE = 1_000_000n;
-const TOKEN_METADATA_BURN = 41;
+/** Token Metadata `burnV1`: discriminator 41, version 0, then the amount as a little-endian u64. */
+const BURN_ONE_TOKEN = [41, 0, 1, 0, 0, 0, 0, 0, 0, 0].join();
 const TOKEN_METADATA_BURN_MINT_ACCOUNT = 4;
 
 export function checkBurnTransaction(
@@ -63,7 +64,7 @@ export function checkBurnTransaction(
         return describeComputeBudget(data, refuse);
 
       case TOKEN_METADATA_PROGRAM.toBase58():
-        if (data[0] !== TOKEN_METADATA_BURN) refuse('it calls Token Metadata without burning');
+        if (data.join() !== BURN_ONE_TOKEN) refuse('it does not burn exactly one token');
         if (accounts[TOKEN_METADATA_BURN_MINT_ACCOUNT] !== expected.mint) {
           refuse('it burns a different NFT');
         }

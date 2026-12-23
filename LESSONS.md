@@ -23,6 +23,11 @@ that mentions somebody else's NFT and add any memo to it.
 **Why it was dangerous.** A stranger could make a living NFT look teleburned, or point a burned one at the wrong
 inscription. The proof is the whole product.
 
+**The first fix had a hole too.** For old-format memos, a token sent to the incinerator* counts as retired. The code
+ignored the incinerator after the transaction but still counted it before. A token that had been sitting there for
+years therefore looked as if it had just vanished, and anyone could claim it. An independent reviewer found this; our
+own tests had not. When you compare before and after, apply the same rule to both sides.
+
 **What we do now.** One successful transaction must both burn that exact NFT and carry the memo. If we could not read
 the full history, the page says it could not tell.
 
@@ -100,6 +105,7 @@ passed. The browser console showed it only when a burn completed.
 - **CI** — The checks GitHub runs automatically on every pull request.
 - **Compressed NFT (cNFT)** — An NFT stored as one entry in a large shared tree instead of in its own account.
 - **Content security policy** — A list the site sends to the browser of the places it may load things from.
+- **Incinerator** — A Solana address nobody holds the key to. Tokens sent there cannot come back.
 - **Memo** — A short text attached to a Solana transaction. Anyone can write one.
 - **pNFT** — A programmable NFT. Its token account is locked, so it needs a special burn instruction.
 - **RPC** — The service a site uses to read from and send to Solana. Ours is Helius.

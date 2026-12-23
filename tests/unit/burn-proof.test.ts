@@ -74,6 +74,16 @@ describe('extractTeleburn', () => {
     expect(toIncinerator(`kiln:${INSCRIPTION}`)?.asset).toBe(PNFT);
     expect(toIncinerator(MEMO)).toBeNull();
   });
+
+  it('is not fooled by a memo that merely names an NFT already in the incinerator', () => {
+    const tx = burnWithMemo('tx-pnft-burn', `kiln:${INSCRIPTION}`);
+    const parked = (meta(tx).preTokenBalances ?? []).map((balance) => ({
+      ...balance,
+      owner: INCINERATOR.toBase58(),
+    }));
+    Object.assign(meta(tx), { preTokenBalances: parked, postTokenBalances: parked });
+    expect(extractTeleburn(tx)).toBeNull();
+  });
 });
 
 describe('findTeleburns', () => {

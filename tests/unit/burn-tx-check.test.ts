@@ -10,7 +10,7 @@ import {
 import { checkBurnTransaction } from '@/lib/burn-tx-check';
 import { buildBurnMemoTransaction } from '@/lib/local-burn/build-burn-memo-tx';
 import type { DasAsset } from '@/lib/local-burn/types';
-import { MEMO_PROGRAM } from '@/lib/programs';
+import { MEMO_PROGRAM, TOKEN_METADATA_PROGRAM } from '@/lib/programs';
 import { INSCRIPTION, RPC_URL, mainnet, mockRpc } from '../helpers';
 
 jest.mock('@/lib/local-burn/cnft-proof', () => ({
@@ -67,6 +67,22 @@ describe('checkBurnTransaction', () => {
     expect(() => checkBurnTransaction(tx, { ...burn, mint: OTHER.toBase58() })).toThrow(
       /different NFT/,
     );
+  });
+
+  it.each([
+    ['more than one token', 2, 2],
+    ['another kind of burn', 1, 1],
+  ])('refuses a burn of %s', async (_label, offset, value) => {
+    const { tx, burn } = await build('regular');
+    const altered = rebuild(tx, (ixs) =>
+      ixs.map((ix) => {
+        if (!ix.programId.equals(TOKEN_METADATA_PROGRAM)) return ix;
+        const data = Buffer.from(ix.data);
+        data[offset] = value;
+        return new TransactionInstruction({ programId: ix.programId, keys: ix.keys, data });
+      }),
+    );
+    expect(() => checkBurnTransaction(altered, burn)).toThrow(/exactly one token/);
   });
 
   it('refuses a different inscription or payer', async () => {

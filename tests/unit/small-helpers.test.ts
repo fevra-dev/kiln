@@ -32,7 +32,17 @@ describe('confirmSignature', () => {
       confirmationStatus: 'confirmed',
     });
     expect(await confirmSignature(flaky, 's', { intervalMs: 5 })).toBe('confirmed');
-    expect(await confirmSignature(connection({ err: {} }), 's')).toBe('failed');
+    const failed = { err: {}, confirmationStatus: 'confirmed' };
+    expect(await confirmSignature(connection(failed), 's', fast)).toBe('failed');
+  });
+
+  it('does not trust an error until the chain has confirmed it', async () => {
+    const early = { err: {}, confirmationStatus: 'processed' };
+    expect(await confirmSignature(connection(early), 's', fast)).toBe('unknown');
+    const landed = { err: null, confirmationStatus: 'confirmed' };
+    expect(await confirmSignature(connection(early, landed), 's', { intervalMs: 5 })).toBe(
+      'confirmed',
+    );
   });
 
   it('never reports silence as failure', async () => {

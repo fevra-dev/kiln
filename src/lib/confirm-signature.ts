@@ -14,9 +14,8 @@ export async function confirmSignature(
       // oxlint-disable-next-line no-await-in-loop -- polling
       const { value } = await connection.getSignatureStatuses([signature]);
       const [status] = value;
-      if (status?.err) return 'failed';
       if (status?.confirmationStatus === 'confirmed' || status?.confirmationStatus === 'finalized')
-        return 'confirmed';
+        return status.err ? 'failed' : 'confirmed';
     } catch {
       // A failed poll says nothing about the burn; keep asking until the deadline.
     }

@@ -31,12 +31,14 @@ If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. E
 
 ## What was verified on 2026-12-23
 
-- Jest: 117 of 117 passed. Type-check and production build passed.
+- Jest: 121 of 121 passed. Type-check and production build passed.
 - 13 deliberate breakages of the safety code: tests caught all 13.
 - Simulated on mainnet with 2a72dda: 7 of 7 pNFTs and 1 of 1 regular NFT succeeded. 2 of 4 compressed NFTs succeeded;
   the other 2 failed only because their owners hold no SOL.
 - Browser walk with a stand-in wallet and Mad Lads #8825: rejection, a tampered transaction, and a confirmed burn
   all behaved correctly. Sending was intercepted.
+- One independent review of the safety code. It found one launch blocker: a stranger could make `/verify` call an NFT
+  in the incinerator "teleburned". That and two smaller findings are fixed, each with a test. The rest are listed below.
 - **Not tested:** a real wallet extension, a phone, Safari, and a real burn.
 
 ## Decisions for the operator
@@ -52,6 +54,12 @@ If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. E
 
 ## Known limits
 
+- **Spam can hide a real teleburn.** For very little SOL, someone can send about 41 memo transactions that name an NFT.
+  `/verify` then says "could not tell" instead of "teleburned". It never gives a wrong answer. A fix would be to let
+  people paste the burn's transaction signature. The review rated this "should fix"; it does not put an NFT at risk.
+- The site checks the transaction before the wallet sees it, not after. Some wallets add their own safety
+  instructions, so a second check would reject them.
+- `/api/rpc` accepts requests with no `Origin` header, so a script can use it within the rate limit.
 - The rate limiter counts per server instance. Move it to a shared store or Vercel's firewall if quota is abused.
 - `bigint-buffer` has one high advisory with no fixed version. It is accepted in `.trivyignore.yaml` until
   **2027-03-20**. After that date every PR fails until someone reviews the entry again.

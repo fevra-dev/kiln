@@ -96,15 +96,12 @@ function burnedMints(
       .filter((b) => b.mint === mint)
       .reduce((sum, b) => sum + BigInt(b.uiTokenAmount.amount), 0n);
 
-  const surviving = (post ?? []).filter(
-    (b) => !(incineratorCounts && b.owner === INCINERATOR.toBase58()),
-  );
-  const nftMints = new Set(
-    (pre ?? []).filter((b) => b.uiTokenAmount.decimals === 0).map((b) => b.mint),
-  );
-  return [...nftMints].filter(
-    (mint) => total(pre ?? [], mint) === 1n && total(surviving, mint) === 0n,
-  );
+  const held = (balances: TokenBalance[] | null | undefined) =>
+    (balances ?? []).filter((b) => !(incineratorCounts && b.owner === INCINERATOR.toBase58()));
+  const before = held(pre);
+  const after = held(post);
+  const nftMints = new Set(before.filter((b) => b.uiTokenAmount.decimals === 0).map((b) => b.mint));
+  return [...nftMints].filter((mint) => total(before, mint) === 1n && total(after, mint) === 0n);
 }
 
 interface SignatureInfo {
