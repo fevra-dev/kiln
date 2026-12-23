@@ -38,13 +38,20 @@ export function cnftAssetId(tree: PublicKey, nonce: bigint): PublicKey {
   )[0];
 }
 
-/** The cNFT a Bubblegum instruction burns, or null if it is not a burn. A V2 burn counts only if the owner approved it. */
-export function burnedCnft(data: Uint8Array, accounts: string[]): string | null {
+/**
+ * The cNFT a Bubblegum instruction burns, or null if it is not a burn its owner approved. Delegates can
+ * burn NFTs that other people own, but only the owner can teleburn. `signers` signed the transaction.
+ */
+export function burnedCnft(data: Uint8Array, accounts: string[], signers: string[]): string | null {
   const calls = (discriminator: number[]) => discriminator.every((byte, i) => data[i] === byte);
-  if (calls(BUBBLEGUM_BURN)) return cnftAt(accounts[3], data, AFTER_THREE_HASHES);
+  if (calls(BUBBLEGUM_BURN)) {
+    const [, owner = '', delegate, tree] = accounts;
+    // Bubblegum requires one of the two to sign, so an owner without a delegate always approved.
+    const ownerApproved = owner === delegate || signers.includes(owner);
+    return ownerApproved ? cnftAt(tree, data, AFTER_THREE_HASHES) : null;
+  }
   if (!calls(BUBBLEGUM_BURN_V2)) return null;
 
-  // A collection's burn delegate can burn NFTs that other people own. Only the owner can teleburn.
   const [, payer, authority, owner, , tree] = accounts;
   const approver = authority === BUBBLEGUM_PROGRAM.toBase58() ? payer : authority;
   if (approver !== owner) return null;

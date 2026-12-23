@@ -49,7 +49,8 @@ wallet holds both, the burn frees the print's number, so Step 3 requires a check
 (`burn-disclosures.ts`). A new warning belongs in `BurnDisclosures`.
 
 **Bubblegum V2** leaves also commit to a collection, flags and an asset-data hash, held in `kind.v2`. A collection can
-name somebody who may burn its holders' NFTs, so `burnedCnft` counts a V2 burn only if the leaf owner approved it.
+name somebody who may burn its holders' NFTs, and a V1 owner can name a delegate, so `burnedCnft` counts a burn only if
+the leaf owner approved it.
 
 **Metaplex Core** has no mint and no token account. A burned asset leaves one zero byte on chain, and Metaplex's fee
 collection later hands that byte to the System Program, so `/verify` accepts both owners. Every asset also owns a

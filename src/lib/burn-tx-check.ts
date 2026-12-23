@@ -76,7 +76,9 @@ export function checkBurnTransaction(
         return { programName: 'Metaplex Token Metadata', instructionName: 'Burn NFT' };
 
       case BUBBLEGUM_PROGRAM.toBase58():
-        if (burnedCnft(data, accounts) !== expected.mint) refuse('it burns a different NFT');
+        if (burnedCnft(data, accounts, [expected.owner]) !== expected.mint) {
+          refuse('it burns a different NFT, or one this wallet does not own');
+        }
         burns++;
         return { programName: 'Metaplex Bubblegum', instructionName: 'Burn compressed NFT' };
 
