@@ -109,6 +109,20 @@ describe('checkBurnTransaction', () => {
     },
   );
 
+  it('refuses a V1 burn as the delegate of an NFT that somebody else owns', async () => {
+    const { tx, burn } = await build('cnft-v1');
+    const withOther = (position: number) =>
+      rebuild(tx, (ixs) => {
+        const account = ixs.find((ix) => ix.programId.equals(BUBBLEGUM_PROGRAM))?.keys[position];
+        if (!account) throw new Error('no Bubblegum burn');
+        Object.assign(account, { pubkey: OTHER, isSigner: false });
+        return ixs;
+      });
+    const [owner, delegate] = [1, 2];
+    expect(() => checkBurnTransaction(withOther(owner), burn)).toThrow(/does not own/);
+    expect(() => checkBurnTransaction(withOther(delegate), burn)).not.toThrow();
+  });
+
   it.each([
     ['more than one token', 2, 2],
     ['another kind of burn', 1, 1],

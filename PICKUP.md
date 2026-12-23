@@ -4,10 +4,11 @@
 
 ## Exact next task
 
-The operator does the go-live steps below. Claude's next task, on branch `fix/v1-owner-approval`: make `/verify` count a
-Bubblegum V1 burn only if the NFT's owner signed it, as V2 already does. Start at `burnedCnft` in `src/lib/programs.ts`,
-which does not yet know who signed, and see the first entry under "Known limits". Then run `/scope` for Token-2022 NFTs
-and NFTs held outside the usual token account (see "After launch").
+The operator does the go-live steps below. Claude's next task: **let Kiln read version 1 transactions, before go-live.**
+Solana now has them (295 of 521 in one block on 2026-12-23), and Kiln's RPC calls allow version 0 at most, so the RPC
+answers with an error. One version 1 transaction with a teleburn memo that names an NFT is enough to make `/verify` fail
+for it. Raise `maxSupportedTransactionVersion` in `src/lib/burn-proof.ts` and `src/lib/local-burn/print-burn.ts`, with a
+recorded version 1 fixture. After that, build Token-2022 support as the operator decides (see "After launch", item 5).
 
 | Work | Where |
 |---|---|
@@ -16,8 +17,9 @@ and NFTs held outside the usual token account (see "After launch").
 | Metaplex Core | on `main` since 2026-12-23 (PR 6, merge f4280bd) |
 | Print editions | on `main` since 2026-12-23 (PR 7, merge adf5b12) |
 | Bubblegum V2 compressed NFTs | on `main` since 2026-12-23 (PR 8, merge 24ed5d6) |
+| `/verify` needs the owner's approval for a V1 burn | branch `fix/v1-owner-approval`, committed, not pushed |
 
-First file to read: `src/lib/programs.ts`.
+First file to read: `src/lib/burn-proof.ts`.
 
 ## Go-live steps, in this order
 
@@ -46,6 +48,14 @@ If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. E
 - One independent review of the safety code. It found one launch blocker: a stranger could make `/verify` call an NFT
   in the incinerator "teleburned". That and two smaller findings are fixed, each with a test. The rest are listed below.
 - **Not tested:** a real wallet extension, a phone, Safari, and a real burn.
+
+On `fix/v1-owner-approval`:
+
+- Jest: 184 of 184 passed. 6 deliberate breakages of the new rule: tests caught all 6.
+- Simulated on mainnet: 2 of 4 V1 NFTs and 1 of 1 V2 NFT succeeded. The other two V1 owners cannot pay the fee.
+- One independent review: no way found for anyone but the owner to have a V1 burn counted.
+- **Not tested on a real asset:** a V1 burn signed by a delegate. The rule follows the program's source and is tested by
+  editing a real burn.
 
 On `feat/cnft-v2`:
 
@@ -100,10 +110,11 @@ On `feat/inscribed-nfts`:
 
 ## Known limits
 
-- **`/verify` cannot always tell who approved a burn.** Somebody the owner gave burn rights to (a V1 delegate), or a
-  Core collection's permanent burn delegate, can burn the NFT with a teleburn memo of their own. `/verify` would call
-  that a teleburn. Bubblegum V2 burns are checked for the owner's approval. V1 could be, by reading who signed. Core's
-  burn instruction does not name the owner, so it would need another source.
+- **`/verify` cannot always tell who approved a burn.** A token delegate of a regular NFT or pNFT, or a Core
+  collection's permanent burn delegate, can burn the NFT with a teleburn memo of their own. `/verify` would call that a
+  teleburn. Compressed NFTs are checked for the owner's approval. Regular NFTs and pNFTs could be: the transaction's token
+  balances name the owner. Core's burn instruction does not, so it would need another source.
+- A compressed NFT owned by a program and also delegated reads as "burned", not "teleburned". Kiln cannot build that burn.
 - A creator who holds their own frozen V2 NFT, and has the collection's burn rights, could burn it on Solana. Kiln refuses.
 
 - **A print whose original was burned, or is of a very old type, cannot be burned** by Solana's own program. Kiln refuses,
@@ -147,8 +158,15 @@ Today it refuses the types below. Items 5 and 6 each need a spec before code, be
    prints until a real one can be simulated. None turned up in 35,000 Token Metadata transactions from four periods.
 4. **Bubblegum V2 compressed NFTs: built** (PR 8), sharing the V1 path. Decided by the operator on
    2026-12-23: refuse frozen and delegated ones, allow soulbound ones.
-5. **Token-2022 NFTs, and NFTs held outside the usual token account.** The review expects these to fail in simulation
-   rather than burn wrongly [assumed]. Find real examples first.
+5. **Token-2022 NFTs, and NFTs held outside the usual token account: scoped 2026-12-23, waiting for the operator.**
+   - Kiln refuses Token-2022 NFTs or fails in simulation today [measured on 2 real ones].
+   - **Many are money, not art.** Of 31 found in 9 recent blocks, 26 were liquidity positions (24 Meteora, 2 Orca) and 5
+     were already closed. DAS labels most of them `V1_NFT`, like art. Solana would burn one without complaint [2 Orca positions simulated].
+   - Real art: the "Elements" collection on the Wen New Standard, for example
+     `BtjK95fu66gdjYEbVJKbZkbG8xufYX4fUeLA1FN8NvkH`. A plain Token-2022 burn plus memo simulated for 4 of 4.
+   - Token Metadata's `burnV1` also takes Token-2022, and any token account the owner holds [read in its source]. No real
+     Metaplex NFT on Token-2022 turned up.
+   - 0 of 600 SMB Gen2 and Mad Lads NFTs were wallet-held outside the usual account. No real example yet.
 6. **Semi-fungible tokens (supply above 1).** Decide whether these count as NFTs. One memo cannot stand for many copies.
 
 Only the shared foundation and compressed NFTs have a spec today

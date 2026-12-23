@@ -48,6 +48,15 @@ const meta = (tx: RawTransaction) => {
   if (!tx.meta) throw new Error('fixture has no meta');
   return tx.meta;
 };
+const bubblegumCall = (tx: RawTransaction) => {
+  const keys = accountKeysOf(tx);
+  const inner = (meta(tx).innerInstructions ?? []).flatMap((group) => group.instructions);
+  const call = [...tx.transaction.message.instructions, ...inner].find(
+    (ix) => keys[ix.programIdIndex] === BUBBLEGUM_PROGRAM.toBase58(),
+  );
+  if (!call) throw new Error('fixture has no Bubblegum call');
+  return call;
+};
 
 describe('extractTeleburn', () => {
   it.each([
@@ -75,14 +84,32 @@ describe('extractTeleburn', () => {
     expect(extractTeleburn(tx)).toBeNull();
   });
 
+  it('counts a V1 burn only if the owner approved it', () => {
+    const tx = burnWithMemo('tx-cnft-burn', MEMO);
+    const call = bubblegumCall(tx);
+    const [treeConfig = 0, signer = 0, , tree = 0, ...rest] = call.accounts;
+    const somebodyElse = rest[0] ?? 0;
+    const burnedWith = (owner: number, delegate: number) => {
+      call.accounts = [treeConfig, owner, delegate, tree, ...rest];
+      return extractTeleburn(tx)?.asset;
+    };
+
+    expect(burnedWith(signer, signer)).toBe(CNFT);
+    expect(burnedWith(signer, somebodyElse)).toBe(CNFT);
+    expect(burnedWith(somebodyElse, signer)).toBeUndefined();
+  });
+
+  it('counts a V1 burn by an undelegated owner that is not among the signers, as a program-owned vault is not', () => {
+    const tx = burnWithMemo('tx-cnft-burn', MEMO);
+    const call = bubblegumCall(tx);
+    const [treeConfig = 0, , , tree = 0, vault = 0, ...rest] = call.accounts;
+    call.accounts = [treeConfig, vault, vault, tree, vault, ...rest];
+    expect(extractTeleburn(tx)?.asset).toBe(CNFT);
+  });
+
   it('does not count a V2 burn that somebody other than the owner approved', () => {
     const tx = burnWithMemo('tx-cnft-v2-burn', MEMO);
-    const keys = accountKeysOf(tx);
-    const inner = (meta(tx).innerInstructions ?? []).flatMap((group) => group.instructions);
-    const call = [...tx.transaction.message.instructions, ...inner].find(
-      (ix) => keys[ix.programIdIndex] === BUBBLEGUM_PROGRAM.toBase58(),
-    );
-    if (!call) throw new Error('fixture has no Bubblegum call');
+    const call = bubblegumCall(tx);
     const program = call.programIdIndex;
     const somebodyElse = call.accounts[5] ?? 0;
     const [tree, payer = 0, , ...rest] = call.accounts;

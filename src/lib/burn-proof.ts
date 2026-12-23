@@ -31,7 +31,13 @@ interface TokenBalance {
 /** `getTransaction` with encoding "json". */
 export interface RawTransaction {
   blockTime?: number | null;
-  transaction: { message: { accountKeys: string[]; instructions: RawInstruction[] } };
+  transaction: {
+    message: {
+      header: { numRequiredSignatures: number };
+      accountKeys: string[];
+      instructions: RawInstruction[];
+    };
+  };
   meta: {
     err: unknown;
     innerInstructions?: Array<{ instructions: RawInstruction[] }> | null;
@@ -57,7 +63,10 @@ export function accountKeysOf({ transaction, meta }: RawTransaction): string[] {
 }
 
 /** Assets without a mint: the burn instruction itself is the evidence. */
-const BURN_READERS: Record<string, (data: Uint8Array, accounts: string[]) => string | null> = {
+const BURN_READERS: Record<
+  string,
+  (data: Uint8Array, accounts: string[], signers: string[]) => string | null
+> = {
   [BUBBLEGUM_PROGRAM.toBase58()]: burnedCnft,
   [MPL_CORE_PROGRAM.toBase58()]: burnedCoreAsset,
 };
@@ -67,6 +76,7 @@ export function extractTeleburn(tx: RawTransaction): Teleburn | null {
 
   const { message } = tx.transaction;
   const keys = accountKeysOf(tx);
+  const signers = keys.slice(0, message.header.numRequiredSignatures);
 
   const memos = message.instructions
     .filter((ix) => keys[ix.programIdIndex] === MEMO_PROGRAM.toBase58())
@@ -85,7 +95,7 @@ export function extractTeleburn(tx: RawTransaction): Teleburn | null {
   const burnedByInstruction = [...message.instructions, ...inner].flatMap((ix) => {
     const readBurn = BURN_READERS[keys[ix.programIdIndex] ?? ''];
     const accounts = ix.accounts.map((index) => keys[index] ?? '');
-    return readBurn?.(bs58.decode(ix.data), accounts) ?? [];
+    return readBurn?.(bs58.decode(ix.data), accounts, signers) ?? [];
   });
 
   const burned = [
