@@ -4,8 +4,10 @@
 
 ## Exact next task
 
-Finish the go-live steps below, then run `/scope` for Token-2022 NFTs and NFTs held outside the usual token account
-(see "After launch").
+The operator does the go-live steps below. Claude's next task, on branch `fix/v1-owner-approval`: make `/verify` count a
+Bubblegum V1 burn only if the NFT's owner signed it, as V2 already does. Start at `burnedCnft` in `src/lib/programs.ts`,
+which does not yet know who signed, and see the first entry under "Known limits". Then run `/scope` for Token-2022 NFTs
+and NFTs held outside the usual token account (see "After launch").
 
 | Work | Where |
 |---|---|
@@ -13,9 +15,9 @@ Finish the go-live steps below, then run `/scope` for Token-2022 NFTs and NFTs h
 | Inscribed NFTs | on `main` since 2026-12-23 (PR 5, merge 8c4222f) |
 | Metaplex Core | on `main` since 2026-12-23 (PR 6, merge f4280bd) |
 | Print editions | on `main` since 2026-12-23 (PR 7, merge adf5b12) |
-| Bubblegum V2 compressed NFTs | branch `feat/cnft-v2` |
+| Bubblegum V2 compressed NFTs | on `main` since 2026-12-23 (PR 8, merge 24ed5d6) |
 
-First file to read: `src/lib/local-burn/detect.ts`.
+First file to read: `src/lib/programs.ts`.
 
 ## Go-live steps, in this order
 
@@ -143,7 +145,7 @@ Today it refuses the types below. Items 5 and 6 each need a spec before code, be
 3. **Print editions: built** (PR 7). Kiln finds the original by itself. Decided by the operator on
    2026-12-23: show a notice with a checkbox when the number could be printed again, and keep refusing programmable
    prints until a real one can be simulated. None turned up in 35,000 Token Metadata transactions from four periods.
-4. **Bubblegum V2 compressed NFTs: built** on `feat/cnft-v2`, sharing the V1 path. Decided by the operator on
+4. **Bubblegum V2 compressed NFTs: built** (PR 8), sharing the V1 path. Decided by the operator on
    2026-12-23: refuse frozen and delegated ones, allow soulbound ones.
 5. **Token-2022 NFTs, and NFTs held outside the usual token account.** The review expects these to fail in simulation
    rather than burn wrongly [assumed]. Find real examples first.
