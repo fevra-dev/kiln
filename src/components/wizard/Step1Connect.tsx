@@ -70,7 +70,7 @@ export const Step1Connect: FC<Step1ConnectProps> = ({ onComplete }) => {
       {/* Terminal Prompt */}
       <div className="terminal-output mb-8">
         <div className="text-terminal-prompt mb-2">$ init_teleburn_session</div>
-        <div className="text-terminal-text/70 text-sm mb-4">
+        <div className="text-terminal-text text-sm mb-4">
           {`> Initializing Kiln protocol...`}
           <br />
           {`> Awaiting wallet authentication...`}
@@ -87,7 +87,7 @@ export const Step1Connect: FC<Step1ConnectProps> = ({ onComplete }) => {
               <div className="text-2xl">🚨</div>
               <div>
                 <div className="font-bold mb-1">WALLET CONNECTION REQUIRED</div>
-                <div className="text-sm opacity-80">
+                <div className="text-sm">
                   This protocol requires a Solana wallet to sign transactions. Connect your wallet
                   to begin the teleburn process.
                 </div>
@@ -99,7 +99,7 @@ export const Step1Connect: FC<Step1ConnectProps> = ({ onComplete }) => {
             <WalletButton />
           </div>
 
-          <div className="security-notice text-xs opacity-60 text-center space-y-2">
+          <div className="security-notice text-xs text-center space-y-2">
             <div>🔒 Your keys never leave your wallet</div>
             <div>🔍 All transactions are simulated before execution</div>
             <div>⚡ No automatic signing - explicit approval required</div>
@@ -129,7 +129,7 @@ export const Step1Connect: FC<Step1ConnectProps> = ({ onComplete }) => {
                     ) : balance !== null ? (
                       <span className="text-terminal-text">{balance.toFixed(4)} SOL</span>
                     ) : (
-                      <span className="opacity-50">Unknown</span>
+                      <span>Unknown</span>
                     )}
                   </div>
                   {balanceError && <div className="text-xs mt-2">{balanceError}</div>}
@@ -143,7 +143,7 @@ export const Step1Connect: FC<Step1ConnectProps> = ({ onComplete }) => {
           </div>
 
           {/* Auto-advancing message */}
-          <div className="text-center text-sm opacity-70">
+          <div className="text-center text-sm">
             <div className="animate-pulse">{`> Proceeding to inscription verification...`}</div>
           </div>
         </div>
@@ -154,13 +154,13 @@ export const Step1Connect: FC<Step1ConnectProps> = ({ onComplete }) => {
         <div className="text-xs font-bold mb-3 text-terminal-prompt">[ REQUIREMENTS ]</div>
         <div className="space-y-2 text-xs">
           <div className="flex items-center gap-2">
-            <div className={connected ? 'text-green-500' : 'text-terminal-text/40'}>
+            <div className={connected ? 'text-green-500' : 'text-terminal-text'}>
               {connected ? '✓' : '○'}
             </div>
             <div>Solana wallet installed (Phantom, Solflare, etc.)</div>
           </div>
           <div className="flex items-center gap-2">
-            <div className={connected ? 'text-green-500' : 'text-terminal-text/40'}>
+            <div className={connected ? 'text-green-500' : 'text-terminal-text'}>
               {connected ? '✓' : '○'}
             </div>
             <div>Wallet connected to mainnet</div>
@@ -168,7 +168,7 @@ export const Step1Connect: FC<Step1ConnectProps> = ({ onComplete }) => {
           <div className="flex items-center gap-2">
             <div
               className={
-                balance !== null && balance > 0.01 ? 'text-green-500' : 'text-terminal-text/40'
+                balance !== null && balance > 0.01 ? 'text-green-500' : 'text-terminal-text'
               }
             >
               {balance !== null && balance > 0.01 ? '✓' : '○'}

@@ -90,15 +90,12 @@ export default function HistoryPage() {
               >
                 ঌ
               </a>
-              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-terminal-text glow-text whitespace-nowrap">
+              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-terminal-text glow-text">
                 [ My Teleburns ]
               </h1>
             </div>
-            <div className="status-badge">
-              <span>ONLINE</span>
-            </div>
           </div>
-          <p className="text-lg text-matrix-red/80 mb-2">
+          <p className="text-lg text-matrix-red mb-2">
             <span className="text-terminal-prompt">$</span> query_teleburn_history --wallet{' '}
             {publicKey?.toBase58().slice(0, 8) || '...'}
           </p>
@@ -109,7 +106,7 @@ export default function HistoryPage() {
       <main className="max-w-6xl mx-auto px-4 py-8">
         {/* Terminal Style Header */}
         <div className="terminal-output mb-6">
-          <div className="text-terminal-text/70 text-sm">
+          <div className="text-terminal-text text-sm">
             {loading && '> Searching blockchain for Kiln teleburns...'}
             {!loading &&
               connected &&
@@ -133,7 +130,7 @@ export default function HistoryPage() {
             <div className="terminal-window-content p-8 text-center">
               <div className="text-4xl mb-4">🔒</div>
               <div className="text-xl mb-4">Connect Your Wallet</div>
-              <div className="text-terminal-text/60 mb-6">
+              <div className="text-terminal-text mb-6">
                 Connect your Solana wallet to view your teleburn history.
               </div>
               <WalletMultiButton />
@@ -198,7 +195,7 @@ export default function HistoryPage() {
             <div className="terminal-window-content p-8 text-center">
               <div className="text-4xl mb-4">📭</div>
               <div className="text-xl mb-4">No Teleburns Found</div>
-              <div className="text-terminal-text/60 mb-6">
+              <div className="text-terminal-text mb-6">
                 You haven&apos;t performed any teleburns with this wallet yet.
               </div>
               <a
@@ -238,7 +235,7 @@ export default function HistoryPage() {
                     <div className="space-y-3">
                       <div className="flex items-center gap-2">
                         <span className="text-matrix-red">🔥</span>
-                        <span className="text-terminal-text/60">Solana Mint:</span>
+                        <span className="text-terminal-text">Solana Mint:</span>
                         <a
                           href={`https://orb.helius.dev/address/${burn.asset}`}
                           target="_blank"
@@ -250,7 +247,7 @@ export default function HistoryPage() {
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-orange-400">₿</span>
-                        <span className="text-terminal-text/60">Inscription:</span>
+                        <span className="text-terminal-text">Inscription:</span>
                         <a
                           href={`https://ordinals.com/inscription/${burn.inscriptionId}`}
                           target="_blank"
@@ -265,11 +262,11 @@ export default function HistoryPage() {
                     {/* Right Column - Details */}
                     <div className="space-y-3">
                       <div className="flex items-center gap-2">
-                        <span className="text-terminal-text/60">📅 Date:</span>
+                        <span className="text-terminal-text">📅 Date:</span>
                         <span className="font-mono text-sm">{formatDate(burn.blockTime)}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-terminal-text/60">📜 Tx:</span>
+                        <span className="text-terminal-text">📜 Tx:</span>
                         <a
                           href={`https://orb.helius.dev/tx/${burn.signature}?tab=instructions`}
                           target="_blank"
@@ -329,7 +326,7 @@ export default function HistoryPage() {
 
       {/* Footer */}
       <footer className="border-t border-matrix-red/30 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 py-4 text-center text-terminal-text/40 text-sm">
+        <div className="max-w-7xl mx-auto px-4 py-4 text-center text-terminal-text text-sm">
           <a href="/teleburn" className="hover:text-matrix-red transition-colors">
             ← Back to Teleburn
           </a>

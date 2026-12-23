@@ -107,7 +107,7 @@ export const TeleburnForm: FC<TeleburnFormProps> = ({ onSubmit, onBack, initialD
     <form onSubmit={handleSubmit} className="teleburn-form space-y-6">
       {/* Terminal Header */}
       <div className="terminal-output mb-6">
-        <div className="text-terminal-text/70 text-sm mb-4">
+        <div className="text-terminal-text text-sm mb-4">
           {`> Enter your Solana NFT and Bitcoin Ordinal details...`}
         </div>
       </div>
@@ -149,7 +149,7 @@ export const TeleburnForm: FC<TeleburnFormProps> = ({ onSubmit, onBack, initialD
           {touched.inscriptionId && errors.inscriptionId && (
             <div className="form-error">🚨 {errors.inscriptionId}</div>
           )}
-          {touched.inscriptionId && !errors.inscriptionId && (
+          {isValidInscriptionId(formData.inscriptionId) && (
             <InscriptionStatusRow
               state={preflight.state}
               result={preflight.result}
@@ -227,7 +227,6 @@ export const TeleburnForm: FC<TeleburnFormProps> = ({ onSubmit, onBack, initialD
         .form-hint {
           margin-top: 0.5rem;
           font-size: 0.75rem;
-          opacity: 0.6;
         }
 
         .terminal-button {

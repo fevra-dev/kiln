@@ -91,15 +91,12 @@ export default function TeleburnPage() {
                 >
                   ঌ
                 </a>
-                <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-terminal-text glow-text whitespace-nowrap">
+                <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-terminal-text glow-text">
                   [ Configure Teleburn ]
                 </h1>
               </div>
-              <div className="status-badge">
-                <span>ONLINE</span>
-              </div>
             </div>
-            <p className="text-lg text-matrix-red/80 mb-2">
+            <p className="text-lg text-matrix-red mb-2">
               <span className="text-terminal-prompt">$</span> configure_teleburn_parameters
             </p>
           </div>
@@ -111,7 +108,7 @@ export default function TeleburnPage() {
                 <div className="w-3 h-3 rounded-full bg-matrix-red/50"></div>
                 <div className="w-3 h-3 rounded-full bg-matrix-red/30"></div>
               </div>
-              <div className="text-xs opacity-50">TELEBURN_CONFIG // Parameter Input</div>
+              <div className="text-xs">TELEBURN_CONFIG // Parameter Input</div>
             </div>
             <div className="terminal-window-content p-8">
               <TeleburnForm onSubmit={handleFormSubmit} initialData={formData || undefined} />

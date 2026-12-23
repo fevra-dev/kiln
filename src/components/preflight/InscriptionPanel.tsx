@@ -91,15 +91,15 @@ export const InscriptionPanel: FC<InscriptionPanelProps> = ({
   if (!result.exists) {
     // not_found — no override
     return (
-      <div style={{ ...panelStyle, borderColor: '#c0392b' }}>
-        <div style={{ fontWeight: 600, color: '#c0392b', marginBottom: 8 }}>
+      <div style={{ ...panelStyle, borderColor: '#ff3b30' }}>
+        <div style={{ fontWeight: 600, color: '#ff3b30', marginBottom: 8 }}>
           ⛔ Inscription not found on Bitcoin
         </div>
         <div style={{ fontSize: 13 }}>
           Both indexers returned 404. Check the ID for typos or wrong index (most commonly{' '}
           <code>i0</code> vs <code>i1</code>).
         </div>
-        <div style={{ fontSize: 12, marginTop: 8, opacity: 0.7 }}>
+        <div style={{ fontSize: 12, marginTop: 8 }}>
           ID: <code>{result.inscriptionId}</code>
         </div>
       </div>
@@ -115,8 +115,8 @@ export const InscriptionPanel: FC<InscriptionPanelProps> = ({
   return (
     <div style={panelStyle}>
       <div style={{ fontWeight: 600, marginBottom: 12 }}>BITCOIN INSCRIPTION</div>
-      <div style={{ display: 'grid', gridTemplateColumns: '256px 1fr', gap: 16 }}>
-        <div>
+      <div className="flex flex-col md:flex-row gap-4">
+        <div className="shrink-0">
           <ContentRenderer
             contentType={result.contentType}
             contentUrl={result.contentUrl}
@@ -124,7 +124,7 @@ export const InscriptionPanel: FC<InscriptionPanelProps> = ({
             inscriptionId={result.inscriptionId}
           />
         </div>
-        <div style={{ fontSize: 13, lineHeight: 1.6 }}>
+        <div className="min-w-0" style={{ fontSize: 13, lineHeight: 1.6 }}>
           <Field
             label="ID"
             value={
@@ -133,25 +133,22 @@ export const InscriptionPanel: FC<InscriptionPanelProps> = ({
           />
           <Field label="Type" value={result.contentType} />
           <Field label="Size" value={sizeStr} />
-          {result.contentSha256 ? (
+          {result.contentSha256 && (
             <Field
               label="SHA-256"
               value={
                 <code style={{ fontSize: 11, wordBreak: 'break-all' }}>{result.contentSha256}</code>
               }
             />
-          ) : (
-            <Field
-              label="SHA-256"
-              value={<span style={{ opacity: 0.6 }}>(too large to hash, or fallback indexer)</span>}
-            />
           )}
-          <Field label="Sat" value={`${result.sat.toLocaleString()} (${result.satRarity})`} />
+          {result.sat > 0 && (
+            <Field label="Sat" value={`${result.sat.toLocaleString()} (${result.satRarity})`} />
+          )}
           <Field
             label="Block"
             value={
               result.genesisBlockHeight === null ? (
-                <span style={{ color: '#cc6328' }}>mempool (0 conf)</span>
+                <span style={{ color: '#ff8c42' }}>mempool (0 conf)</span>
               ) : (
                 <>
                   {result.genesisBlockHeight.toLocaleString()} ·{' '}
@@ -197,7 +194,7 @@ export const InscriptionPanel: FC<InscriptionPanelProps> = ({
 
 const Field: FC<{ label: string; value: ReactNode }> = ({ label, value }) => (
   <div style={{ display: 'flex', gap: 12, marginBottom: 4 }}>
-    <span style={{ minWidth: 72, opacity: 0.7 }}>{label}</span>
+    <span style={{ minWidth: 72 }}>{label}</span>
     <span>{value}</span>
   </div>
 );

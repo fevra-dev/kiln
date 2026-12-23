@@ -149,7 +149,7 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
       {/* Terminal Header */}
       <div className="terminal-output mb-6">
         <div className="text-terminal-prompt mb-2">$ execute_teleburn_transactions</div>
-        <div className="text-terminal-text/70 text-sm mb-4">
+        <div className="text-terminal-text text-sm mb-4">
           {canBurn && `> Ready to broadcast to Solana mainnet...`}
           {executing && `> Executing teleburn sequence...`}
           {completed && `> Teleburn complete! NFT permanently retired.`}
@@ -167,7 +167,7 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
               <div className="font-bold mb-2">FINAL WARNING: IRREVERSIBLE ACTION</div>
               <div className="text-sm space-y-2">
                 <p>You are about to permanently retire your Solana NFT. This action:</p>
-                <ul className="list-disc list-inside opacity-80">
+                <ul className="list-disc list-inside">
                   <li>Cannot be undone or reversed</li>
                   <li>Will record proof on-chain permanently</li>
                   <li>Happens only if you approve it in your wallet</li>
@@ -228,10 +228,10 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
           <div className="text-center py-8">
             <div className="text-6xl mb-4 animate-pulse-red">✓</div>
             <div className="text-2xl font-bold mb-4">TELEBURN COMPLETE</div>
-            <div className="text-sm opacity-80 mb-6 space-y-2">
+            <div className="text-sm mb-6 space-y-2">
               <p>Your Solana NFT has been permanently retired.</p>
               <p>Proof of burn recorded on-chain.</p>
-              <p>Bitcoin Ordinal inscription: {formData.inscriptionId}</p>
+              <p className="break-all">Bitcoin Ordinal inscription: {formData.inscriptionId}</p>
             </div>
 
             {/* Memo Display */}
@@ -244,9 +244,7 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
               </div>
             </div>
 
-            <div className="text-xs opacity-60 mb-4">
-              Use the transaction link above to check it yourself.
-            </div>
+            <div className="text-xs mb-4">Use the transaction link above to check it yourself.</div>
             <button onClick={onComplete} className="terminal-button px-8 py-3">
               ✓ CONTINUE
             </button>
@@ -299,11 +297,11 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
             <div className="modal-body">
               <div className="confirm-details">
                 <div className="detail-row">
-                  <span className="detail-label">Mint:</span>
+                  <span>Mint:</span>
                   <CopyButton text={formData.mint} size="sm" />
                 </div>
                 <div className="detail-row">
-                  <span className="detail-label">Inscription:</span>
+                  <span>Inscription:</span>
                   <CopyButton text={formData.inscriptionId} size="sm" />
                 </div>
               </div>
@@ -393,6 +391,8 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
 
         .detail-row {
           display: flex;
+          flex-wrap: wrap;
+          gap: 0.25rem 0.5rem;
           justify-content: space-between;
           align-items: center;
           margin-bottom: 0.5rem;
@@ -400,10 +400,6 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
 
         .detail-row:last-child {
           margin-bottom: 0;
-        }
-
-        .detail-label {
-          opacity: 0.6;
         }
 
         .confirm-warning {
@@ -556,7 +552,7 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, onComplete, onBa
         }
 
         .terminal-button-secondary:disabled {
-          opacity: 0.3;
+          opacity: 0.5;
           cursor: not-allowed;
         }
 

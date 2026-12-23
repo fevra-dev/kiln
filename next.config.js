@@ -11,7 +11,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   `img-src 'self' data: ${ORDINALS}`,
-  `media-src ${ORDINALS}`,
+  `media-src 'self' ${ORDINALS}`,
   `frame-src ${ORDINALS}`,
   "connect-src 'self'",
   "object-src 'none'",

@@ -205,7 +205,6 @@ body {
     0 0 5px rgba(255, 0, 0, 0.8),
     0 0 10px rgba(255, 0, 0, 0.6),
     0 0 15px rgba(255, 0, 0, 0.4);
-  animation: pulse-red 2s infinite;
 }
 
 /* Glowing Border */
@@ -290,7 +289,7 @@ body {
 
 @media (max-width: 768px) {
   .ascii-art-container {
-    font-size: 0.32rem;
+    font-size: 2.2vw;
     overflow: hidden;
     line-height: 1;
     transform-origin: center top;
@@ -299,8 +298,7 @@ body {
   }
 
   .ascii-art {
-    font-size: inherit;
-    letter-spacing: -0.5px;
+    letter-spacing: 0;
   }
 
   .kiln-version-box {
@@ -332,18 +330,6 @@ body {
   .status-badge-online {
     font-size: 0.65rem;
     padding: 0.2rem 0.5rem;
-  }
-}
-
-/* Extra small screens */
-@media (max-width: 480px) {
-  .ascii-art-container {
-    font-size: 0.26rem;
-    line-height: 0.95;
-  }
-
-  .ascii-art {
-    letter-spacing: -0.8px;
   }
 }
 
@@ -457,39 +443,6 @@ body {
   color: #ff0000;
 }
 
-/* Dry Run Preview - Fix scrolling issues */
-.dry-run-preview {
-  overflow-y: auto;
-  overflow-x: hidden;
-  max-height: 70vh;
-  scroll-behavior: smooth;
-  position: relative;
-  will-change: scroll-position;
-}
-
-.dry-run-preview * {
-  animation: none !important;
-  transform: none !important;
-  transition: none !important;
-}
-
-.dry-run-preview::-webkit-scrollbar {
-  width: 8px;
-}
-
-.dry-run-preview::-webkit-scrollbar-track {
-  background: rgba(10, 10, 10, 0.5);
-}
-
-.dry-run-preview::-webkit-scrollbar-thumb {
-  background: rgba(255, 0, 0, 0.3);
-  border-radius: 4px;
-}
-
-.dry-run-preview::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 0, 0, 0.5);
-}
-
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 12px;
@@ -512,5 +465,15 @@ body {
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

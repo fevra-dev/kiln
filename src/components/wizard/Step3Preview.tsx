@@ -96,7 +96,7 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
       {/* Terminal Header */}
       <div className="terminal-output mb-6">
         <div className="text-terminal-prompt mb-2">$ execute_dry_run_simulation</div>
-        <div className="text-terminal-text/70 text-sm mb-4">
+        <div className="text-terminal-text text-sm mb-4">
           {`> Building transactions...`}
           <br />
           {`> Simulating on-chain...`}
@@ -115,7 +115,7 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
               <div className="spinner"></div>
               <div>
                 <div className="font-bold text-sm">SIMULATING TRANSACTION...</div>
-                <div className="text-xs opacity-60">Building and validating on-chain</div>
+                <div className="text-xs">Building and validating on-chain</div>
               </div>
             </div>
           </div>
@@ -166,7 +166,6 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
                   fontSize: 11,
                   border: '1px solid currentColor',
                   borderRadius: 12,
-                  opacity: 0.8,
                 }}
               >
                 🌳 Compressed NFT

@@ -124,7 +124,7 @@ export const DocumentWindow: FC<DocumentWindowProps> = ({
               title="Close"
             />
             <button
-              className="w-3 h-3 rounded-full bg-yellow-500 hover:bg-yellow-600 transition-colors opacity-50 cursor-not-allowed"
+              className="w-3 h-3 rounded-full bg-yellow-500 hover:bg-yellow-600 transition-colors cursor-not-allowed"
               title="Minimize (disabled)"
             />
             <button
@@ -133,7 +133,7 @@ export const DocumentWindow: FC<DocumentWindowProps> = ({
               title={isMaximized ? 'Restore' : 'Maximize'}
             />
           </div>
-          <div className="text-xs text-matrix-red/80 font-mono ml-2 select-none">{title}</div>
+          <div className="text-xs text-matrix-red font-mono ml-2 select-none">{title}</div>
         </div>
       </div>
 
@@ -197,19 +197,19 @@ export const DocumentWindow: FC<DocumentWindowProps> = ({
           font-weight: bold;
           margin-top: 1.25rem;
           margin-bottom: 0.5rem;
-          color: rgba(255, 0, 0, 0.9);
+          color: #ff0000;
         }
 
         .window-content :global(p) {
           margin-bottom: 1rem;
-          color: rgba(255, 0, 0, 0.8);
+          color: #ff0000;
         }
 
         .window-content :global(ul),
         .window-content :global(ol) {
           margin-left: 1.5rem;
           margin-bottom: 1rem;
-          color: rgba(255, 0, 0, 0.8);
+          color: #ff0000;
         }
 
         .window-content :global(li) {
@@ -236,7 +236,7 @@ export const DocumentWindow: FC<DocumentWindowProps> = ({
         .window-content :global(pre code) {
           background: none;
           padding: 0;
-          color: rgba(255, 0, 0, 0.9);
+          color: #ff0000;
         }
 
         .window-content :global(blockquote) {
@@ -244,7 +244,7 @@ export const DocumentWindow: FC<DocumentWindowProps> = ({
           padding-left: 1rem;
           margin-left: 0;
           margin-bottom: 1rem;
-          color: rgba(255, 0, 0, 0.7);
+          color: #ff0000;
           font-style: italic;
         }
 
@@ -288,7 +288,7 @@ export const DocumentWindow: FC<DocumentWindowProps> = ({
 
         .window-content :global(em) {
           font-style: italic;
-          color: rgba(255, 0, 0, 0.9);
+          color: #ff0000;
         }
 
         /* Scrollbar styling */

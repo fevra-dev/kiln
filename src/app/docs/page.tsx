@@ -212,29 +212,29 @@ function DocsPageContent() {
             >
               ঌ
             </a>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-terminal-text glow-text whitespace-nowrap">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-terminal-text glow-text">
               [ Kiln Teleburn Documentation ]
             </h1>
           </div>
-          <p className="text-lg text-matrix-red/80 mb-2">
+          <p className="text-lg text-matrix-red mb-2">
             <span className="text-terminal-prompt">$</span> Documentation Index
           </p>
-          <p className="text-sm text-matrix-red/60">
+          <p className="text-sm text-matrix-red">
             Complete technical documentation for the Kiln-Teleburn protocol
           </p>
         </div>
 
         {/* Quick Links */}
         <div className="terminal p-6 mb-8">
-          <div className="text-sm text-matrix-red/60 mb-4">QUICK START</div>
+          <div className="text-sm text-matrix-red mb-4">QUICK START</div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Link href="/teleburn" className="code-block hover:border-matrix-red transition-colors">
               <div className="text-matrix-red font-bold mb-1">→ Launch Teleburn</div>
-              <div className="text-xs text-matrix-red/60">Start burning NFTs</div>
+              <div className="text-xs text-matrix-red">Start burning NFTs</div>
             </Link>
             <Link href="/verify" className="code-block hover:border-matrix-red transition-colors">
               <div className="text-matrix-red font-bold mb-1">→ Verify Status</div>
-              <div className="text-xs text-matrix-red/60">Check burn status</div>
+              <div className="text-xs text-matrix-red">Check burn status</div>
             </Link>
             <a
               href="https://github.com/fevra-dev"
@@ -243,14 +243,14 @@ function DocsPageContent() {
               className="code-block hover:border-matrix-red transition-colors"
             >
               <div className="text-matrix-red font-bold mb-1">→ GitHub Repo</div>
-              <div className="text-xs text-matrix-red/60">View source code</div>
+              <div className="text-xs text-matrix-red">View source code</div>
             </a>
           </div>
         </div>
 
         {/* Documentation Tree */}
         <div className="terminal p-8">
-          <div className="text-sm text-matrix-red/60 mb-6">
+          <div className="text-sm text-matrix-red mb-6">
             <span className="text-terminal-prompt">$</span> tree ./docs
           </div>
 
@@ -269,17 +269,17 @@ function DocsPageContent() {
                     className="block group w-full text-left"
                   >
                     <div className="flex items-start gap-3 hover:bg-matrix-red/10 p-3 -ml-3 rounded transition-colors cursor-pointer">
-                      <span className="text-matrix-red/60 mt-1">
+                      <span className="text-matrix-red mt-1">
                         {index === docs.length - 1 ? '└─' : '├─'}
                       </span>
                       <div className="flex-1">
                         <div className="text-matrix-red group-hover:text-glow-red font-mono mb-1">
                           {doc.title}
                         </div>
-                        <div className="text-xs text-matrix-red/60">{doc.description}</div>
-                        <div className="text-xs text-matrix-red/40 mt-1 font-mono">{doc.path}</div>
+                        <div className="text-xs text-matrix-red">{doc.description}</div>
+                        <div className="text-xs text-matrix-red mt-1 font-mono">{doc.path}</div>
                       </div>
-                      <span className="text-matrix-red/40 group-hover:text-matrix-red transition-colors">
+                      <span className="text-matrix-red group-hover:text-matrix-red transition-colors">
                         ⊞
                       </span>
                     </div>
@@ -291,7 +291,7 @@ function DocsPageContent() {
         </div>
 
         {/* Footer Info */}
-        <div className="mt-12 text-center text-sm text-matrix-red/60">
+        <div className="mt-12 text-center text-sm text-matrix-red">
           <div className="mb-2">All documentation is available in the project repository</div>
           <div className="font-mono">
             <span className="text-terminal-prompt">$</span> cat docs/*.md
@@ -341,7 +341,7 @@ function DocsPageContent() {
       {openWindows.length > 0 && (
         <div className="fixed bottom-0 left-0 right-0 bg-black/90 border-t border-matrix-red/30 p-2 backdrop-blur-sm z-[9999]">
           <div className="flex items-center gap-2 max-w-7xl mx-auto">
-            <div className="text-xs text-matrix-red/60 mr-2">OPEN:</div>
+            <div className="text-xs text-matrix-red mr-2">OPEN:</div>
             {openWindows.map((window) => (
               <button
                 key={window.id}

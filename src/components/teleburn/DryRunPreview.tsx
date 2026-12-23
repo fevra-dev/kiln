@@ -33,9 +33,9 @@ export const DryRunPreview: FC<DryRunPreviewProps> = ({ report, onDownloadReceip
         <div className="font-bold text-sm mb-4 text-terminal-prompt">[ WHAT YOU WILL SIGN ]</div>
         <ol className="space-y-3 text-sm">
           {report.instructions.map((ix, i) => (
-            <li key={i} className="break-all">
+            <li key={i} style={{ overflowWrap: 'anywhere' }}>
               <span className="font-bold">{ix.instructionName}</span>
-              <span className="block text-xs detail-label">{ix.programName}</span>
+              <span className="block text-xs">{ix.programName}</span>
             </li>
           ))}
         </ol>
@@ -44,11 +44,11 @@ export const DryRunPreview: FC<DryRunPreviewProps> = ({ report, onDownloadReceip
       <div className="summary-box">
         <div className="grid grid-cols-2 gap-4 text-center">
           <div>
-            <div className="text-xs detail-label mb-1">Network fee</div>
+            <div className="text-xs mb-1">Network fee</div>
             <div className="text-lg font-bold">{(report.feeLamports / 1e9).toFixed(6)} SOL</div>
           </div>
           <div>
-            <div className="text-xs detail-label mb-1">Compute units</div>
+            <div className="text-xs mb-1">Compute units</div>
             <div className="text-lg font-bold">{report.unitsConsumed.toLocaleString('en-US')}</div>
           </div>
         </div>
@@ -95,10 +95,6 @@ export const DryRunPreview: FC<DryRunPreviewProps> = ({ report, onDownloadReceip
           padding: 1.5rem;
           border: 1px solid rgba(255, 0, 0, 0.3);
           background: rgba(0, 0, 0, 0.4);
-        }
-
-        .detail-label {
-          opacity: 0.8;
         }
 
         .logs-container {

@@ -74,11 +74,11 @@ export const WizardLayout: FC<WizardLayoutProps> = ({ currentStep, children, onS
                         onClick={() => onStepChange?.(step.id)}
                         disabled={isUpcoming}
                         className={`
-                          w-10 h-10 rounded-full border-2 flex items-center justify-center
+                          w-8 h-8 md:w-10 md:h-10 shrink-0 rounded-full border-2 flex items-center justify-center
                           font-bold text-sm transition-all duration-200
                           ${isActive ? 'border-terminal-text bg-terminal-text text-black glow-border' : ''}
-                          ${isCompleted ? 'border-terminal-text/50 bg-transparent text-terminal-text/50' : ''}
-                          ${isUpcoming ? 'border-terminal-text/30 bg-transparent text-terminal-text/30 cursor-not-allowed' : ''}
+                          ${isCompleted ? 'border-terminal-text/50 bg-transparent text-terminal-text' : ''}
+                          ${isUpcoming ? 'border-terminal-text/30 bg-transparent text-terminal-text cursor-not-allowed' : ''}
                           ${!isUpcoming ? 'hover:scale-110' : ''}
                         `}
                       >
@@ -86,27 +86,18 @@ export const WizardLayout: FC<WizardLayoutProps> = ({ currentStep, children, onS
                       </button>
 
                       {/* Step Label */}
-                      <div className="ml-3">
-                        <div
-                          className={`text-xs font-bold ${
-                            isActive ? 'text-terminal-text' : 'text-terminal-text/50'
-                          }`}
-                        >
-                          {step.label}
+                      <div className="ml-2 md:ml-3 text-xs">
+                        <div className="font-bold">
+                          <span className="hidden md:inline">{step.label}</span>
+                          <span className="md:hidden">{step.label.slice(3)}</span>
                         </div>
-                        <div
-                          className={`text-xs ${
-                            isActive ? 'text-terminal-text/70' : 'text-terminal-text/40'
-                          }`}
-                        >
-                          {step.description}
-                        </div>
+                        <div className="hidden md:block">{step.description}</div>
                       </div>
                     </div>
 
                     {/* Connector Line */}
                     {index < STEPS.length - 1 && (
-                      <div className="absolute top-5 left-10 right-0 h-0.5 bg-terminal-text/20 -z-10">
+                      <div className="hidden md:block absolute top-5 left-10 right-0 h-0.5 bg-terminal-text/20 -z-10">
                         <div
                           className={`h-full bg-terminal-text transition-all duration-300 ${
                             isCompleted ? 'w-full' : 'w-0'
@@ -132,11 +123,9 @@ export const WizardLayout: FC<WizardLayoutProps> = ({ currentStep, children, onS
                 <div className="w-3 h-3 rounded-full bg-matrix-red/50"></div>
                 <div className="w-3 h-3 rounded-full bg-matrix-red/30"></div>
               </div>
-              <div className="text-xs opacity-50">
-                {STEPS[currentStepIndex]?.label} {/* {STEPS[currentStepIndex]?.description} */}
-              </div>
+              <div className="text-xs">{STEPS[currentStepIndex]?.label}</div>
             </div>
-            <div className="terminal-window-content p-8">{children}</div>
+            <div className="terminal-window-content p-4 md:p-8">{children}</div>
           </div>
         </div>
       </div>
@@ -162,7 +151,6 @@ export const WizardLayout: FC<WizardLayoutProps> = ({ currentStep, children, onS
           background: rgba(0, 0, 0, 0.8);
           border: 1px solid var(--terminal-text);
           box-shadow: 0 0 30px rgba(255, 0, 0, 0.3);
-          backdrop-filter: blur(10px);
         }
 
         .terminal-window-header {
