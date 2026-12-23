@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
           error: {
             code: -32600,
             message: 'Invalid JSON-RPC request',
-            data: error.errors,
+            data: error.issues,
           },
         },
         { status: 400 },

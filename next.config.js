@@ -31,11 +31,9 @@ const nextConfig = {
     ORDINALS_API_URL: process.env.ORDINALS_API_URL || 'https://ordinals.com',
   },
 
-  // Image optimization configuration
-  images: {
-    remotePatterns: [{ protocol: 'https', hostname: 'ordinals.com' }],
-    formats: ['image/avif', 'image/webp'],
-  },
+  // No page uses next/image. Off, so /_next/image is not an open decoder for remote files
+  // (GHSA-2464-fhr4-w9xw, GHSA-2xp9-vwfh-vxw4).
+  images: { unoptimized: true },
 
   // Headers for security
   async headers() {
