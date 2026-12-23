@@ -22,7 +22,8 @@ burn today, and that is protecting users: **do not install a working key until t
 
 1. Merge and deploy both branches.
 2. Create a new Helius key. In Vercel, set it as `SOLANA_RPC_URL`. Put the same value in `.env.local`.
-3. Delete `NEXT_PUBLIC_SOLANA_RPC` from Vercel and `.env.local`. Revoke the old key in Helius.
+3. Delete `NEXT_PUBLIC_SOLANA_RPC` from Vercel and `.env.local`. **Revoke every older Helius key**,
+   not only the one in use today.
 4. Redeploy. Check that `/verify` answers for a known NFT.
 5. Burn one cheap NFT of each supported type: regular, pNFT, and compressed (V1). Look each up on `/verify`.
    No real burn has been signed with this code. Everything so far is simulation.
@@ -43,13 +44,10 @@ If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. E
 
 ## Decisions for the operator
 
-1. **Should Kiln burn NFTs that carry a Metaplex Inscription?** Kiln refuses them today. All 100 SMB Gen2 NFTs sampled
-   have one, so that collection cannot teleburn. A plain pNFT burn of SMB #2832 simulated successfully, but the
-   inscription account would stay on chain. Suggested: allow it, and say so on the preview screen.
-2. **Is the `SECURITY-REVIEW:` note in f61ac75 right?** Claude wrote it. ADR-0017 expects a person to stand behind it.
-3. **Should the server-only RPC rule and the "memo plus burn" proof rule become an ADR?** Both are enforced by tests
+1. **Turn on private vulnerability reporting on GitHub?** It is off, so `SECURITY.md` gives an email address instead.
+2. **Should the server-only RPC rule and the "memo plus burn" proof rule become an ADR?** Both are enforced by tests
    and described in `CLAUDE.md`, but no ADR records them.
-4. **Should the protocol spec change?** `TELEBURN_SPEC_v1.0.md` section 4 only mentions `BurnV1`, so it leaves out
+3. **Should the protocol spec change?** `TELEBURN_SPEC_v1.0.md` section 4 only mentions `BurnV1`, so it leaves out
    compressed NFTs, and it does not say the burn must be of the same NFT.
 
 ## Known limits
@@ -72,6 +70,18 @@ If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. E
 
 ## After launch
 
-One spec each, in this order: Metaplex Core, print editions, Bubblegum V2, then inscribed NFTs if decision 1 needs
-more than a disclosure. Only the shared foundation and compressed NFTs have a spec today
+**Decided by the operator on 2026-12-23: Kiln should cover every type of NFT on Solana, including inscribed ones.**
+Today it refuses the types below. Each needs a spec before code, because a wrong burn cannot be undone.
+
+1. **NFTs with a Metaplex or LibrePlex Inscription.** All 100 SMB Gen2 NFTs sampled have a Metaplex one. A plain pNFT
+   burn of SMB #2832 simulated successfully. Open question: can the owner also close the inscription account, or does
+   it stay on chain? The preview must say which.
+2. **Metaplex Core.**
+3. **Print editions.**
+4. **Bubblegum V2 compressed NFTs.**
+5. **Token-2022 NFTs, and NFTs held outside the usual token account.** The review expects these to fail in simulation
+   rather than burn wrongly [assumed]. Find real examples first.
+6. **Semi-fungible tokens (supply above 1).** Decide whether these count as NFTs. One memo cannot stand for many copies.
+
+Only the shared foundation and compressed NFTs have a spec today
 (`docs/superpowers/specs/2026-05-19-cnft-burn-and-asset-foundation-design.md`).

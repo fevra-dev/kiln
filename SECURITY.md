@@ -15,8 +15,7 @@ jurisdiction. The maintainer accepts no liability for unauthorized use.
 
 ## Reporting a vulnerability
 
-Report privately via [GitHub Security Advisories](../../security/advisories/new) — not a
-public issue. Include a description, reproduction steps, and impact assessment.
+Email **fev.dev@proton.me** — not a public issue. Include a description, reproduction steps, and impact assessment.
 
 Expect an acknowledgement within 72 hours and a status update within 7 days. Coordinated
 disclosure is preferred; credit is given unless you ask otherwise.

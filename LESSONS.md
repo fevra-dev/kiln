@@ -99,6 +99,18 @@ passed. The browser console showed it only when a burn completed.
 
 **What we do now.** After changing the policy, walk through the whole flow in a browser and read the console.
 
+### 11. Check the reason you accepted a risk
+
+**What happened.** One package has a known flaw with no fix. We accepted it because the faulty part was "not used": a
+build log showed the safe version running. On this Mac the faulty part had been compiled and was in use. The log came
+from one machine, and the note claimed it for all of them.
+
+**Why it was dangerous.** An accepted risk is a warning we have agreed to stop seeing. If the reason is wrong, nothing
+will ever remind us.
+
+**What we do now.** Packages may no longer run code while they install, so the faulty part is never compiled anywhere.
+That also closes a common route for malicious packages. Make the reason true by design instead of by observation.
+
 ## Glossary
 
 - **Base58** — A way of writing bytes as text that avoids lookalike characters. Solana addresses use it.

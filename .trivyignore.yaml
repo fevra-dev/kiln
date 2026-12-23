@@ -14,7 +14,7 @@
 
 vulnerabilities:
   - id: CVE-2025-3194
-    statement: "transitive: bigint-buffer 1.1.5 via @solana/spl-token > @solana/buffer-layout-utils. No patched version exists. The overflow is in the native binding's toBigIntLE; kiln only reaches it through spl-token's fixed-width u64 fields, and the build logs show the pure-JS fallback in use."
+    statement: "transitive: bigint-buffer 1.1.5 via @solana/spl-token > @solana/buffer-layout-utils. No patched version exists. The overflow is in the native binding, which pnpm.onlyBuiltDependencies=[] in package.json stops from being compiled, so the pure-JS fallback runs. Re-review if any package is allowed to run install scripts."
     expired_at: 2027-03-20
 
 licenses:
