@@ -36,6 +36,10 @@ const CORE_BURN =
 const PRINT_BURN =
   '2zKQrJ1pPRUyUCZtmw9iiMxJkbTyFKAfzBaWddAd2M9NrhJkyfmvCcAqRRoSLx9L1w9MJ3E5TuwK2jRJYgAxqUwt';
 
+/** An ordinary trade in the transaction format Solana added in 2026. */
+const VERSION_1 =
+  '5CQo24LVYEv66n7bfg7wB8wcE4iK2jGUbp51hGZt9vNygQwMjBWKFu75rxVZ5rZYYevSQSjVuAjwhL6ZV27YRuTi';
+
 const INSCRIBED = {
   'inscribed-metaplex': 'JEGrd3hGwAj9tLUjTERphJcRWBYeEvX3Gz4nBzSExib4',
   'inscribed-libreplex': '2z254qVZKd5fj2g2JqfQVbJiGGhX2Brbj8EpL8FJMygP',
@@ -68,7 +72,7 @@ const save = (name, data) => {
 };
 
 const getTx = (signature) =>
-  rpc('getTransaction', [signature, { encoding: 'json', maxSupportedTransactionVersion: 0 }]);
+  rpc('getTransaction', [signature, { encoding: 'json', maxSupportedTransactionVersion: 1 }]);
 
 for (const [name, id] of Object.entries(ASSETS)) {
   if (wanted(name)) save(`asset-${name}`, await rpc('getAsset', { id }));
@@ -79,6 +83,7 @@ for (const name of ['core', 'core-burned', 'core-collected', 'core-collection'])
   const { id } = JSON.parse(readFileSync(new URL(`asset-${name}.json`, OUT), 'utf8'));
   save(`account-${name}`, await rpc('getAccountInfo', [id, { encoding: 'jsonParsed' }]));
 }
+if (wanted('tx-version-1')) save('tx-version-1', await getTx(VERSION_1));
 if (wanted('tx-core-burn')) save('tx-core-burn', await getTx(CORE_BURN));
 
 const pda = (program, ...seeds) =>

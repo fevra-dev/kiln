@@ -28,7 +28,7 @@ interface TokenBalance {
   uiTokenAmount: { amount: string; decimals: number };
 }
 
-/** `getTransaction` with encoding "json". */
+/** What `fetchTransaction` returns. */
 export interface RawTransaction {
   blockTime?: number | null;
   transaction: {
@@ -127,6 +127,23 @@ function burnedMints(
   return [...nftMints].filter((mint) => total(before, mint) === 1n && total(after, mint) === 0n);
 }
 
+/** Solana refuses to return a transaction newer than the version named here. */
+const NEWEST_READABLE_VERSION = 1;
+
+export function fetchTransaction(
+  rpcUrl: string,
+  signature: string,
+): Promise<RawTransaction | null> {
+  return rpcCall(rpcUrl, 'getTransaction', [
+    signature,
+    {
+      encoding: 'json',
+      commitment: 'confirmed',
+      maxSupportedTransactionVersion: NEWEST_READABLE_VERSION,
+    },
+  ]);
+}
+
 interface SignatureInfo {
   signature: string;
   err: unknown;
@@ -174,10 +191,7 @@ export async function readTeleburns(
     // oxlint-disable-next-line no-await-in-loop -- batched so one request cannot flood the RPC
     const batch = await Promise.all(
       signatures.slice(i, i + BATCH).map(async (signature) => {
-        const tx = await rpcCall<RawTransaction | null>(rpcUrl, 'getTransaction', [
-          signature,
-          { encoding: 'json', commitment: 'confirmed', maxSupportedTransactionVersion: 0 },
-        ]);
+        const tx = await fetchTransaction(rpcUrl, signature);
         const teleburn = tx && extractTeleburn(tx);
         return teleburn ? [{ ...teleburn, signature }] : [];
       }),

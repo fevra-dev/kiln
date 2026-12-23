@@ -67,6 +67,8 @@ Refusals are `BurnRefusedError` subclasses (`local-burn/errors.ts`). Their messa
   `request-schemas.ts`. Callers never choose an RPC URL.
 - **A memo alone is not proof.** `burn-proof.ts` requires the burn of that exact NFT and the memo in one successful
   transaction. `verify-teleburn.ts` answers `inconclusive` when it could not read the whole history.
+- **Read transactions only through `fetchTransaction`** (`burn-proof.ts`). Solana answers with an error for any
+  transaction newer than the version a caller names, and anyone can send one that names an NFT.
 
 ## Testing the burn path
 
