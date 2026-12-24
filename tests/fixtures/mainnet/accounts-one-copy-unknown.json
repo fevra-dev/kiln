@@ -1,0 +1,24 @@
+{
+  "EvmkmdpW9J2uqJcrx8TdWr6kfS2fQamAhuWh56CDva75": {
+    "data": {
+      "parsed": {
+        "info": {
+          "decimals": 0,
+          "freezeAuthority": null,
+          "isInitialized": true,
+          "mintAuthority": null,
+          "supply": "1"
+        },
+        "type": "mint"
+      },
+      "program": "spl-token",
+      "space": 82
+    },
+    "executable": false,
+    "lamports": 540750,
+    "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "rentEpoch": 18446744073709552000,
+    "space": 82
+  },
+  "8gsGfLC5QSJcE6FAa5Es5Am6qw66ah8wjAFcnig4DBLc": null
+}

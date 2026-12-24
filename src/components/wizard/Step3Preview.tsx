@@ -20,6 +20,7 @@ import type { DryRunReport } from '@/lib/dry-run';
 import { SimulationSkeleton } from '../ui/Skeleton';
 import { useInscriptionPreflight } from '@/lib/hooks/useInscriptionPreflight';
 import { InscriptionPanel } from '@/components/preflight/InscriptionPanel';
+import { ReissueNotice } from '@/components/preflight/ReissueNotice';
 import { ReprintNotice } from '@/components/preflight/ReprintNotice';
 import { SolanaInscriptionNotice } from '@/components/preflight/SolanaInscriptionNotice';
 
@@ -45,10 +46,13 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
   const leavesData = report !== null && report.solanaInscriptions.length > 0;
   const [reprintAcknowledged, setReprintAcknowledged] = useState(false);
   const reprintable = report?.reprintableNumber ?? null;
+  const [reissueAcknowledged, setReissueAcknowledged] = useState(false);
+  const reissuableBy = report?.reissuableBy ?? null;
   const canProceed =
     inscriptionAcknowledged &&
     (!leavesData || leftoverAcknowledged) &&
-    (reprintable === null || reprintAcknowledged);
+    (reprintable === null || reprintAcknowledged) &&
+    (reissuableBy === null || reissueAcknowledged);
 
   const executeDryRun = useCallback(async () => {
     if (!publicKey) {
@@ -61,6 +65,7 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
     setReport(null);
     setLeftoverAcknowledged(false);
     setReprintAcknowledged(false);
+    setReissueAcknowledged(false);
 
     try {
       const response = await fetch('/api/tx/simulate', {
@@ -198,6 +203,10 @@ export const Step3Preview: FC<Step3PreviewProps> = ({ formData, onComplete, onBa
               editionNumber={reprintable}
               onAcknowledgedChange={setReprintAcknowledged}
             />
+          )}
+
+          {reissuableBy !== null && (
+            <ReissueNotice issuer={reissuableBy} onAcknowledgedChange={setReissueAcknowledged} />
           )}
 
           <DryRunPreview report={report} onDownloadReceipt={handleDownloadReceipt} />

@@ -36,6 +36,7 @@ Both tx routes call `buildBurnMemoTransaction` (`src/lib/local-burn/build-burn-m
 | `core` | ✅ | Core `BurnV1`, built by hand in `core-burn.ts`; owner only |
 | `print-edition` | ✅ | Token Metadata `burnV1` that also names the original (`print-burn.ts`); programmable prints are refused |
 | `token-2022` (Wen New Standard only) | ✅ | Token-2022 `BurnChecked` + `CloseAccount` (`token-2022-burn.ts`) |
+| `ftx` (FTX-issued) | ✅ | Token Metadata `burnV1` as `FungibleAsset` (`ftx-burn.ts`) |
 | `unknown` | ⛔ `UnsupportedStandardError` | — |
 
 **Solana inscriptions** (Metaplex, LibrePlex) are not a kind. A `regular` or `pnft` may carry them, and it burns the
@@ -56,6 +57,12 @@ the leaf owner approved it.
 **Token-2022** is an allow-list, and it must stay one. Most Token-2022 "NFTs" are liquidity positions: DAS labels them
 `V1_NFT`, and Solana burns them without complaint. `classifyToken2022` reads the mint account itself and accepts only the
 Wen New Standard's own authorities. Do not use that standard's burn instruction: it deletes the mint, which `/verify` needs.
+
+**FTX NFTs** have one copy but no edition account, so FTX could mint again. Never widen this to "one copy, no edition": old Orca
+and Raydium positions look the same, and the missing edition is all that stops Kiln from burning them. `classifyFtx` requires
+FTX as mint authority **and** as verified creator, because anyone can name FTX as mint authority. Step 3 asks the user to
+accept `reissuableBy`, and `/verify` answers `reissued` when a copy exists after a teleburn. Tokens with several copies are
+refused.
 
 **Metaplex Core** has no mint and no token account. A burned asset leaves one zero byte on chain, and Metaplex's fee
 collection later hands that byte to the System Program, so `/verify` accepts both owners. Every asset also owns a

@@ -35,6 +35,13 @@ export class NotAnNftError extends BurnRefusedError {
   }
 }
 
+export class ManyCopiesError extends BurnRefusedError {
+  readonly code = ErrorCode.NOT_AN_NFT;
+  constructor() {
+    super("This token has more than one copy, so one inscription can't replace it.");
+  }
+}
+
 export class NotYetImplementedError extends BurnRefusedError {
   readonly code = ErrorCode.NOT_YET_IMPLEMENTED;
   constructor() {

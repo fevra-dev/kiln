@@ -8,9 +8,15 @@ import { PublicKey } from '@solana/web3.js';
 import { publicKeyBytes } from '@metaplex-foundation/umi';
 import { TOKEN_METADATA_PROGRAM, TOKEN_PROGRAM } from '../programs';
 import { RpcResponseError, rpcCall } from '../server-rpc';
+import { classifyFtx } from './ftx-burn';
 import { classifyToken2022 } from './token-2022-burn';
 import type { NftKind, DasAsset } from './types';
-import { AssetNotFoundError, MalformedDasResponseError, NotAnNftError } from './errors';
+import {
+  AssetNotFoundError,
+  MalformedDasResponseError,
+  ManyCopiesError,
+  NotAnNftError,
+} from './errors';
 import {
   INSCRIPTION_BYTES,
   inscriptionAddresses,
@@ -57,7 +63,8 @@ async function classify(asset: DasAsset, rpcUrl: string): Promise<NftKind> {
 
   // DAS labels some fungible tokens "Custom" (USDC is one), so the numbers decide, not the label.
   const { supply = 1, decimals = 0 } = asset.token_info ?? {};
-  if (supply > 1 || decimals > 0) throw new NotAnNftError();
+  if (decimals > 0) throw new NotAnNftError();
+  if (supply > 1) throw new ManyCopiesError();
 
   // DAS labels Token-2022 tokens like any other NFT, and sometimes returns no token data for them.
   const isCore = iface === 'MplCoreAsset' || iface === 'MplCoreCollection';
@@ -85,7 +92,13 @@ async function classify(asset: DasAsset, rpcUrl: string): Promise<NftKind> {
     case 'FungibleAsset':
       throw new NotAnNftError();
     default:
-      return { kind: 'unknown', daInterface: iface, identifier: asset.id };
+      return (
+        (await classifyFtx(new PublicKey(asset.id), rpcUrl)) ?? {
+          kind: 'unknown',
+          daInterface: iface,
+          identifier: asset.id,
+        }
+      );
   }
 }
 

@@ -12,6 +12,9 @@ export const LIBREPLEX_INSCRIPTION_PROGRAM = new PublicKey(
   'inscokhJarcjaEs59QbQ7hYjrKz25LEPRfCbP8EmdUp',
 );
 
+/** Signed as creator of the NFTs FTX issued, and kept the right to mint them. */
+export const FTX_ISSUER = new PublicKey('7WwfRCyBftGU5gcEfKnLzcnFQvq1CUEZafSDcqcC5PVk');
+
 const ASSOCIATED_TOKEN_PROGRAM = new PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL');
 const WNS_PROGRAM = new PublicKey('wns1gDLt8fgLcGhWi5MqAqgXpwEP1JftKE9eZnXS1HM');
 /** The Wen New Standard makes this address the freeze and mint authority of every NFT. */
@@ -28,6 +31,13 @@ export function associatedTokenAddress(
   return PublicKey.findProgramAddressSync(
     [owner.toBytes(), tokenProgram.toBytes(), mint.toBytes()],
     ASSOCIATED_TOKEN_PROGRAM,
+  )[0];
+}
+
+export function metadataAddress(mint: PublicKey): PublicKey {
+  return PublicKey.findProgramAddressSync(
+    [new TextEncoder().encode('metadata'), TOKEN_METADATA_PROGRAM.toBytes(), mint.toBytes()],
+    TOKEN_METADATA_PROGRAM,
   )[0];
 }
 

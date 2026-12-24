@@ -31,6 +31,9 @@ const SAMPLES = [
   'BsBhXtJX29QDPypENqkAeY5H9TnWq9XqeKDY2Hu56ogn',
   'EzqdQyZL2Vys6A12WYW5m3ZHfGPvTbUjuC1Huhoczkn1',
   'mkxYSRbRabsZGwpiocQ7E6Zgh6RSetwLinU71shcj6g',
+  'JEEjxagMHGQ8dpt9Yo9HAuSbBZ4682Ssh7yvCYJRcHD3',
+  'JE5cBkBQjWvW8ztgqqG2DCdfPz3ub66mvmTvgWS2T6kq',
+  'tiorehR1rLfeATZ96YoByUkvNFsBfUUSQWgSH2mizXL',
 ];
 
 async function attempt(id: string): Promise<string> {

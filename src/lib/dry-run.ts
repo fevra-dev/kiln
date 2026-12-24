@@ -19,6 +19,7 @@ export interface DryRunReport {
   nftName: string | null;
   solanaInscriptions: SolanaInscription[];
   reprintableNumber: string | null;
+  reissuableBy: string | null;
   instructions: DescribedInstruction[];
   feeLamports: number;
   unitsConsumed: number;
@@ -52,6 +53,7 @@ export async function dryRunBurn(burn: ExpectedBurn, rpcUrl: string): Promise<Dr
     nftName: built.nftName,
     solanaInscriptions: built.solanaInscriptions,
     reprintableNumber: built.reprintableNumber,
+    reissuableBy: built.reissuableBy,
     instructions: checkBurnTransaction(tx, burn),
     feeLamports: fee.value ?? 0,
     unitsConsumed: simulation.value.unitsConsumed ?? 0,

@@ -19,6 +19,7 @@ import { buildRegularBurn } from './regular-burn';
 import { buildCnftBurn } from './cnft-burn';
 import { buildCoreBurn } from './core-burn';
 import { buildPrintBurn, findOriginal } from './print-burn';
+import { buildFtxBurn } from './ftx-burn';
 import { buildToken2022Burn } from './token-2022-burn';
 import {
   AlreadyBurnedError,
@@ -77,6 +78,7 @@ export async function buildBurnMemoTransaction(args: BuildBurnMemoArgs): Promise
   // 3. Dispatch
   let tb;
   let reprintableNumber: string | null = null;
+  let reissuableBy: string | null = null;
   switch (kind.kind) {
     case 'pnft':
       tb = await buildPnftBurn({ ...common, kindInfo: kind });
@@ -92,6 +94,10 @@ export async function buildBurnMemoTransaction(args: BuildBurnMemoArgs): Promise
       break;
     case 'token-2022':
       tb = await buildToken2022Burn({ ...common, kindInfo: kind });
+      break;
+    case 'ftx':
+      tb = buildFtxBurn({ ...common, kindInfo: kind });
+      reissuableBy = 'FTX';
       break;
     case 'print-edition': {
       if (kind.programmable) throw new NotYetImplementedError();
@@ -129,5 +135,6 @@ export async function buildBurnMemoTransaction(args: BuildBurnMemoArgs): Promise
     nftName: displayText(asset.content?.metadata?.name),
     solanaInscriptions: 'solanaInscriptions' in kind ? kind.solanaInscriptions : [],
     reprintableNumber,
+    reissuableBy,
   };
 }
