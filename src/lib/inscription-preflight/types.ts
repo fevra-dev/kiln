@@ -28,7 +28,8 @@ export interface PreflightSuccess {
   sat: number;
   satRarity: SatRarity;
   cursed: boolean;
-  burned: boolean;
+  /** Null when the indexer did not say. */
+  burned: boolean | null;
   indexerUsed: IndexerName;
   cached: boolean;
   checkedAt: number;
@@ -60,7 +61,8 @@ export interface IndexerResponse {
   contentLength: number;
   contentSha256: string | null;
   cursed: boolean;
-  burned: boolean;
+  /** Null when the indexer did not say. */
+  burned: boolean | null;
 }
 
 export interface IndexerResult {

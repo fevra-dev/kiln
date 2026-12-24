@@ -2,6 +2,49 @@
 
 Newest first. Words marked with * are in the glossary at the bottom.
 
+## 2026-12-24 — The new look
+
+### 20. A build that asks the internet can fail without a change
+
+**What happened.** The first preview of the new look did not build. Next.js downloads the typeface from Google during every
+build, and that one time the answer was not in the form it expects. The same code built fine on this Mac.
+
+**Why it was dangerous.** An urgent fix could have been held up by a company that has nothing to do with Kiln.
+
+**What we do now.** The font is a file in the repo, and a lint rule refuses the old way. The Node version is set in one place,
+`package.json`: Vercel had moved to 26 by itself, GitHub ran 20 and the tests here ran on 22.
+
+### 19. Leaving a page does not stop what it started
+
+**What happened.** Back was blocked while a burn waited for the wallet, and that was tested. The "Docs" link at the top of
+the same page was not. Whoever used it left the burn running with no screen to show it. Coming back, they could start a
+second burn of the same NFT with another inscription, and then approve the older one by mistake.
+
+**Why it was dangerous.** A burn is final, and this one could have recorded the wrong inscription. All 787 tests passed. A
+reviewer who had not written the code found it by asking for every way off the page, not only the one we had named.
+
+**What we do now.** A burn asks whether its page is still open before the wallet is asked, and again before anything is
+sent. An approval that arrives later is thrown away. The rule sits with the burn, so a new link cannot get around it.
+
+### 18. A list can be full and still be empty
+
+**What happened.** Kiln was going to ask Helius for the first 1,000 NFTs of a wallet, as planned. For 2 of 22 real wallets,
+all 1,000 were NFTs burned long ago, so somebody with living NFTs would have read that the wallet has none. The test
+wallets chosen by hand all worked. It showed only when every wallet in our recorded test data was tried.
+
+**What we do now.** Ask the service to leave burned NFTs out, instead of removing them after they have used up the page.
+Try a new request on every real example we have, not on one or two that look typical.
+
+### 17. A test can fail because of the test
+
+**What happened.** While the new screens were compared with the old code, four burns gave different answers. Nothing was
+wrong with them: four checks ran at once and Helius refused some requests as too many. Another check counted pictures
+before they had time to load and reported most of them missing.
+
+**Why it was dangerous.** Both looked like bugs in Kiln. "Fixing" them would have changed code that worked.
+
+**What we do now.** Before changing the code, repeat a surprising result alone and slowly, and read the actual error.
+
 ## 2026-12-23 — Bubblegum V2
 
 ### 16. Measure the real thing instead of estimating it

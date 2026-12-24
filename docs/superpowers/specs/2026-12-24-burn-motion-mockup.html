@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burn button motion</title>
+<meta name="claude:search" content="Throwaway mock-up comparing six ASCII fire animations for a confirm button and four small loading animations. Press a button or step through its states to watch them side by side. Black page, white monospace text, red fire made of characters.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff;--quiet:#c4c4c4;--field:#767676;--line:#3c3c3c;--link:#ff4a38;--fire:#ff2a1a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:#000;color:var(--ink);font:16px/24px 'JetBrains Mono',Menlo,monospace}
+main,header{max-width:1240px;margin:auto;padding:24px 16px}
+@media(min-width:700px){main,header{padding-inline:32px}}
+h1{font-size:32px;line-height:40px;margin:8px 0 16px}
+h2{font-size:24px;line-height:32px;margin:48px 0 8px}
+h3{font-size:16px;margin:0 0 8px}
+p{margin:0 0 8px;max-width:65ch}
+.quiet{color:var(--quiet);font-size:15px}
+nav{position:sticky;top:0;z-index:5;background:#000;border-block:1px solid var(--line)}
+nav div{max-width:1240px;margin:auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px}
+@media(min-width:700px){nav div{padding-inline:32px}}
+button{font:inherit;color:inherit;cursor:pointer}
+nav button{min-height:44px;padding:0 12px;background:#000;border:1px solid var(--field)}
+nav button[aria-pressed=true]{border-color:#fff;font-weight:700;box-shadow:inset 0 -3px var(--fire)}
+nav #play{background:var(--fire);color:#000;border-color:var(--fire);font-weight:700}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,344px),1fr));gap:40px 32px;margin-top:24px}
+article{border-top:1px solid var(--line);padding-top:16px}
+@media(min-width:768px){#burns article>p:first-of-type{min-height:144px}#loads article>p:first-of-type{min-height:72px}}
+.stage{position:relative;width:328px;max-width:100%;height:136px;margin:16px 0 8px;overflow:hidden}
+.stage canvas{position:absolute;left:0;top:0;width:328px;height:136px}
+.plate{position:absolute;left:0;top:64px;width:100%;height:48px;border:1px solid var(--fire);background:var(--fire);color:#000;font-weight:700}
+.plate[data-s=off],.plate[data-s=refused]{background:none;border-color:var(--field);color:var(--quiet)}
+.plate[data-s=burned]{background:none;border-color:#fff;color:#fff}
+.own .plate[data-s=armed],.own .plate[data-s=wallet],.own .plate[data-s=sent]{background:none}
+.own .plate[data-s=burned]{border-color:transparent}
+.own .plate.wait{color:transparent}
+.wait-box{display:flex;gap:16px;align-items:center;min-height:72px;margin:8px 0}
+.wait-box pre{margin:0;color:var(--link);font:700 16px/16px 'JetBrains Mono',Menlo,monospace}
+.arch{border:3px solid #a8452a;border-bottom-width:5px;border-radius:40px 40px 0 0;padding:14px 8px 2px;height:72px;overflow:hidden}
+.arch pre{font-size:12px;line-height:12px}
+.brick{display:inline-block;width:44px;height:16px;background:#3a2a25;margin-right:4px;vertical-align:middle}
+.brick.done{background:#c4401e}
+table{border-collapse:collapse;margin-top:16px;width:100%;max-width:900px}
+td,th{text-align:left;padding:8px 16px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:600px){td,th{font-size:13px;line-height:20px;padding-right:8px}}
+</style>
+</head>
+<body>
+<header>
+<h1>What the Burn button does once you press it</h1>
+<p>Press any button, or use the bar to hold all of them at one moment. Each one follows what really happens: it warms up while the wallet is open, burns only when Solana confirms, and goes out if you refuse.</p>
+<p class="quiet">Throwaway mock-up. The NFT and inscription are examples. Nothing here is sent. Sizes are before compression and leave out the fire code they share.</p>
+</header>
+<nav aria-label="Moment to show"><div id="bar"></div></nav>
+<main>
+<div class="grid" id="burns"></div>
+
+<h2>Loading</h2>
+<p>These waits are short. Measured on a Mac against the production build, three runs each (two for Bitcoin). A phone on a slow network takes longer, and the NFT list is not built yet.</p>
+<table>
+<thead><tr><th>Wait</th><th>Took</th><th>Suggested</th></tr></thead>
+<tbody>
+<tr><td>Test of the burn, in Review</td><td>0.24 to 0.85 s</td><td>Animation, after 0.4 s</td></tr>
+<tr><td>Bitcoin check</td><td>0.22 to 0.43 s</td><td>Sentence only</td></tr>
+<tr><td>Check an NFT</td><td>0.23 to 0.36 s</td><td>Animation, after 0.4 s</td></tr>
+<tr><td>NFT list</td><td>not measured</td><td>Animation, after 0.4 s</td></tr>
+<tr><td>Wallet, then Solana</td><td>not measured</td><td>The button above</td></tr>
+</tbody>
+</table>
+<div class="grid" id="loads"></div>
+</main>
+<script>
+{
+const CW=8,CH=13,COLS=41,TOP=64,PLATE=48,W=328,H=136;
+const RAMP=' .:;!+*#%@',HOT=['#4a0a04','#7a0f05','#ad1607','#dc200c','#ff3214','#ff5c2e','#ff8a55'];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const hash=(x,y)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/2**32};
+const ease=t=>t*t*(3-2*t);
+const noise=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=ease(x-i),v=ease(y-j),a=hash(i,j),b=hash(i+1,j),c=hash(i,j+1),d=hash(i+1,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+const FONT="'JetBrains Mono',Menlo,monospace";
+let clock=0;
+
+function put(g,ch,x,y,colour,size=13){g.font=`700 ${size}px ${FONT}`;g.fillStyle=colour;g.fillText(ch,x,y)}
+const glow=v=>HOT[clamp(Math.floor(v*7),0,6)];
+
+function makeFire(cols,rows){
+  const n=rows*2,heat=new Float32Array(cols*(n+1));
+  return{
+    step(level){
+      for(let x=0;x<cols;x++)heat[n*cols+x]=level*(.55+.45*noise(x*.2,clock*.07));
+      for(let y=1;y<=n;y++)for(let i=0;i<cols;i++){
+        const x=(y+clock)&1?cols-1-i:i,r=Math.random(),to=x+(r<.3?-1:r>.7?1:0);
+        if(to<0||to>=cols)continue;
+        const d=noise(x*.15+3,clock*.03)*.75+noise(x*.4,clock*.05+9)*.25;
+        heat[(y-1)*cols+to]=Math.max(0,heat[y*cols+x]-Math.random()*2/(n*(.12+2.1*d*d)));
+      }
+    },
+    draw(g,ox,oy){
+      for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+        const v=(heat[y*2*cols+x]+heat[(y*2+1)*cols+x])/2;
+        if(v>.1)put(g,RAMP[clamp(Math.floor(v*9)+1,1,9)],ox+x*CW,oy+(y+.8)*CH,glow(v));
+      }
+    }};
+}
+const LEVEL={off:0,armed:.35,wallet:.6,sent:1,burned:0,refused:0};
+function follow(rate=.08){let l=0;return s=>l+=(LEVEL[s]-l)*rate}
+
+function burnThrough(stoked){const f=makeFire(COLS,5),l=follow(.06);let lvl=0;return{
+  step(s,k){lvl=l(s);f.step(s==='burned'?clamp(1.7-k)*(stoked?1:clamp(k*3)):stoked?lvl:0)},
+  draw(g,s,k){
+    f.draw(g,0,TOP-5*CH);
+    if(s==='off'||s==='refused')return;
+    const p=s==='burned'?k/1.5:-1;
+    if(p<0){g.fillStyle='#ff2a1a';g.fillRect(0,TOP,W,PLATE)}
+    for(let y=0;y<4;y++)for(let x=0;x<COLS;x++){
+      const X=x*CW,Y=TOP+y*12;
+      if(p<0){
+        const e=lvl*(.3+noise(x*.3,clock*.06)*.9);
+        if(!stoked&&y===3&&s!=='armed')put(g,RAMP[clamp(Math.floor(e*9)+1,1,9)],X,Y+11,'#4a0a04');
+        continue}
+      const th=(3-y)/3*.5+.45*noise(x*.35,y*.8+5),d=p-th;
+      if(d<0){g.fillStyle='#ff2a1a';g.fillRect(X,Y,CW+.5,12.5)}
+      else if(d<.3)put(g,RAMP[clamp(9-Math.floor(d*30),1,9)],X,Y+11,glow(1-d*3));
+    }}}}
+
+const burns=[
+{name:'Stoke, then burn through (recommended)',own:true,what:'Fire stands on the button and grows while you wait, so the words stay clear. When Solana confirms, the same fire eats the button, and the result is what is left.',
+ cost:'Joins the calm wait of Stoke to the end of Burn through. The words are gone for about a second at the end.',
+ make:()=>burnThrough(true)},
+
+{name:'Stoke',what:'Fire stands on the button and grows with each step: embers when every box is ticked, higher while the wallet is open, full once it is sent. It dies down when the burn is confirmed.',
+ cost:'Closest to what is planned, and the fire code exists already. Calm, but the end is quiet.',
+ make(){const f=makeFire(COLS,5),l=follow();return{step(s){f.step(l(s))},draw(g){f.draw(g,0,TOP-5*CH)}}}},
+
+{name:'Fuse',what:'A fuse lies under the button. Its spark waits while the wallet is open, travels while Solana confirms, and flares at the end.',
+ cost:'Reads as progress, but nobody knows how long Solana takes, so the spark has to slow down and guess.',
+ make(){const f=makeFire(COLS,5);let p=0;return{
+  step(s,k){
+    const to=s==='sent'?.9*(1-Math.exp(-k/5)):s==='burned'?1:s==='refused'?p:0;
+    p+=(to-p)*.15;f.step(s==='burned'?clamp(1.5-k):0)},
+  draw(g,s){
+    f.draw(g,0,TOP-5*CH);
+    const at=Math.round(p*(COLS-1)),lit=s==='wallet'||s==='sent';
+    for(let x=0;x<COLS;x++)put(g,x<at?'.':'-',x*CW,TOP+PLATE+15,x<at?HOT[1]:'#c4c4c4');
+    if(lit){
+      put(g,'*+%#'[clock%4],at*CW,TOP+PLATE+15,HOT[6],15);
+      for(let i=0;i<3;i++)if(Math.random()<.6)put(g,'.\':'[i],(at+Math.random()*4-2)*CW,TOP+PLATE+8+Math.random()*14,HOT[4]);
+    }}}}},
+
+{name:'Burn through',own:true,what:'The button is the thing that burns. Embers creep in from its lower edge while you wait. When Solana confirms, the fire eats the button away and the result is what is left.',
+ cost:'The strongest end, and it cannot be mistaken for anything else. The words disappear for about a second while it burns.',
+ make:()=>burnThrough(false)},
+
+{name:'Kiln door',what:'A small kiln stands on the button. Its door is open while the wallet is open, is bricked up once the burn is sent, and opens again on an empty kiln when Solana confirms.',
+ cost:'Ties the button to the landing page. The most to draw, and the smallest detail on a phone.',
+ make(){const f=makeFire(18,5),l=follow();let c=0;return{
+  step(s){f.step(l(s));c+=clamp((s==='sent'?1:0)-c,-.05,.04)},
+  draw(g){
+    const L=92,R=236;f.draw(g,L,TOP-5*CH);
+    for(let r=0;r<5;r++)for(let i=-1;i<14;i++){
+      const x=i*26+(r&1?13:0),y=TOP-(r+1)*12.8;
+      const inset=r===4?26:r===3?13:0,inside=x+13>L+inset&&x+13<R-inset;
+      if(inside&&(r*7+((i*5)%7+7)%7)/36>=c-.001)continue;
+      const heat=inside?.5+.5*noise(i*.7+r,clock*.09):0;
+      const b=.78+.44*hash(i,r),mix=(a,z)=>Math.round((a+(z-a)*heat)*b);
+      g.fillStyle=`rgb(${mix(58,196)},${mix(42,64)},${mix(37,30)})`;g.fillRect(x,y,24,11);
+    }}}}},
+
+{name:'Address to ash',what:'The NFT\'s address stands above the button with the inscription under it. The address glows while you wait. When Solana confirms, it burns away letter by letter. The inscription stays.',
+ cost:'Says exactly what happened, in the user\'s own data. Needs an address that is easy to read again afterwards, so the end screen must repeat it.',
+ make(){const A='98HS6b3L…pi3ScQFg';return{step(){},draw(g,s,k){
+    [...A].forEach((ch,i)=>{
+      const x=i*14.4,n=noise(i*.5,clock*.08);
+      if(s==='burned'){
+        const j=Math.floor((k-hash(i,2)*.9)/.12);
+        if(j>=0){
+          if(j<8)put(g,'@%#*+;:.'[j],x+(hash(i,j)-.5)*6,26-j*2,HOT[clamp(6-j,0,6)],24);
+          put(g,'.',x,26,HOT[1],24);return}
+        put(g,ch,x,26,HOT[5],24);return}
+      put(g,ch,x,26,s==='wallet'?(n>.6?HOT[5]:'#fff'):s==='sent'?HOT[4+Math.floor(n*2.99)]:'#fff',24)});
+    put(g,'Inscription 7a414bae…86c2e9i0',0,52,'#c4c4c4',15);
+  }}}},
+];
+
+const LABEL={off:'Burn this NFT',armed:'Burn this NFT',wallet:'Approve it in your wallet',sent:'Sent. Waiting for Solana',burned:'Your NFT is burned.',refused:'Not burned'};
+const STEPS=[['off','Boxes open'],['armed','Ready'],['wallet','Wallet open'],['sent','Sent'],['burned','Confirmed'],['refused','Refused']];
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const bar=document.getElementById('bar'),box=document.getElementById('burns');
+const size=(...fns)=>`${(fns.map(String).join('').length/1024).toFixed(1)} KB`;
+
+bar.innerHTML='<button id="play">Play all</button>'+STEPS.map(([s,n])=>`<button data-to="${s}" id="to-${s}">${n}</button>`).join('');
+box.innerHTML=burns.map((b,i)=>`<article class="${b.own?'own':''}"><h3>${b.name}</h3><p>${b.what}</p>
+<div class="stage"><canvas aria-hidden="true"></canvas><button class="plate" data-i="${i}" id="plate-${i}"></button></div>
+<p class="quiet">${b.cost} ${size(b.own?burnThrough:b.make)}.</p></article>`).join('');
+
+const cards=[...box.children].map((el,i)=>{
+  const c=el.querySelector('canvas'),r=Math.min(devicePixelRatio||1,2),g=c.getContext('2d');
+  c.width=W*r;c.height=H*r;g.scale(r,r);
+  return{el,g,plate:el.querySelector('.plate'),art:burns[i].make(),state:'armed',at:performance.now(),timers:[],seen:true};
+});
+function paint(card,k){card.g.clearRect(0,0,W,H);card.art.draw(card.g,card.state,k);
+  card.plate.classList.toggle('wait',card.state==='burned'&&k<1.3)}
+function settle(card){for(let i=0;i<90;i++){clock++;card.art.step(card.state,9)}paint(card,9)}
+function go(card,s){
+  if(s==='armed'||s==='off'){card.art=burns[cards.indexOf(card)].make()}
+  card.state=s;card.at=performance.now();card.plate.dataset.s=s;card.plate.textContent=LABEL[s];
+  if(still.matches)settle(card);
+  const all=cards.every(c=>c.state===s);
+  bar.querySelectorAll('[data-to]').forEach(b=>b.setAttribute('aria-pressed',all&&b.dataset.to===s));
+}
+function stop(card){card.timers.forEach(clearTimeout);card.timers=[]}
+function play(card){stop(card);go(card,'wallet');
+  card.timers=[setTimeout(()=>go(card,'sent'),2600),setTimeout(()=>go(card,'burned'),7600)]}
+bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  cards.forEach(c=>{if(b.id==='play'){go(c,'armed');play(c)}else{stop(c);go(c,b.dataset.to)}})};
+box.onclick=e=>{const b=e.target.closest('.plate');if(!b)return;const c=cards[b.dataset.i];
+  if(c.state==='armed')play(c);else if(c.state==='burned'||c.state==='refused'){stop(c);go(c,'armed')}};
+const seen=new IntersectionObserver(es=>es.forEach(e=>{cards.find(c=>c.el===e.target).seen=e.isIntersecting}));
+cards.forEach(c=>{seen.observe(c.el);go(c,'armed')});
+
+const fireText=(cols,rows,t,power=1)=>Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>{
+  const edge=1-Math.abs(x-(cols-1)/2)/(cols/2)*.7,v=noise(x*.6,y*.7+t*.35)*edge*power*(rows>1?.45+.75*y/(rows-1):1);
+  return RAMP[clamp(Math.floor(v*11),0,9)]}).join('')).join('\n');
+const loads=[
+{name:'Ember row',what:'One line of fire beside the sentence.',html:'<pre></pre><span>Testing the burn…</span>',
+ run(el,t){el.querySelector('pre').textContent=fireText(9,1,t,1.3)}},
+{name:'Small kiln',what:'A little arch with fire inside, for a page that has nothing else to show yet.',html:'<div class="arch"><pre></pre></div><span>Reading your NFTs…</span>',
+ run(el,t){el.querySelector('pre').textContent=fireText(7,4,t,1.2)}},
+{name:'Spark',what:'One character. The smallest, for use inside a line.',html:'<pre></pre><span>Checking Bitcoin…</span>',
+ run(el,t){el.querySelector('pre').textContent='.:+*#%#*+:'[Math.floor(noise(t*.3,1)*9.99)]}},
+{name:'Two bricks',what:'Not a loop: a brick lights up when a check has really finished.',html:'<span><i class="brick"></i><i class="brick"></i></span><span></span>',
+ run(el,t){const k=t/11%5,[a,b]=el.querySelectorAll('.brick');a.classList.toggle('done',k>1.2);b.classList.toggle('done',k>2.4);
+  el.lastElementChild.textContent=k<1.2?'Testing the burn…':k<2.4?'Checking Bitcoin…':'Ready to review'}},
+];
+const shelf=document.getElementById('loads');
+shelf.innerHTML=loads.map(l=>`<article><h3>${l.name}</h3><p>${l.what}</p><div class="wait-box">${l.html}</div><p class="quiet">${size(l.run)}.</p></article>`).join('');
+const boxes=[...shelf.querySelectorAll('.wait-box')];
+const runLoads=()=>loads.forEach((l,i)=>l.run(boxes[i],clock/2));
+
+let last=0;
+function tick(now){
+  requestAnimationFrame(tick);
+  if(still.matches||now-last<45)return;
+  last=now;clock++;
+  for(const c of cards)if(c.seen){const k=(now-c.at)/1000;c.art.step(c.state,k);paint(c,k)}
+  if(clock%2===0)runLoads();
+}
+document.fonts.ready.then(()=>{clock=40;runLoads();if(still.matches)cards.forEach(settle);requestAnimationFrame(tick);if(!still.matches)cards.forEach(play)});
+}
+</script>
+</body>
+</html>

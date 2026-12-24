@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kiln fire mockups</title>
+<meta name="claude:search" content="Throwaway design mockups for Kiln, a tool that burns a Solana NFT and points it to a Bitcoin inscription. Shows a landing screen and a review screen with a live ASCII fire and four settings for it, three of them brick kilns, with a switcher to compare them.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:dark}
+body{margin:0;background:#000;color:#ece6dc;font:16px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;height:100vh;height:100svh;display:flex;flex-direction:column;overflow:hidden}
+button,input,summary{font:inherit;color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+#stage{flex:1;display:flex;min-height:0}
+.mock{flex:1;overflow:auto;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+.mock+.mock{border-left:1px solid #333}
+.A{--bg:#000;--ink:#ff5a45;--quiet:#e8392c;--line:#6a120b;--link:#ff5a45;--go:#ff2a1a;--goink:#000;--burn:#ff2a1a;--burnink:#000;--word:#ff3a22;--mark:#ff2a1a}
+.W{--bg:#000;--ink:#fff;--quiet:#c4c4c4;--line:#3c3c3c;--link:#ff4a38;--go:#ff2a1a;--goink:#000;--burn:#ff2a1a;--burnink:#000;--word:#ff2a1a;--mark:#ff2a1a}
+
+.mock header{display:flex;justify-content:space-between;align-items:center;padding:8px 32px;min-height:60px;flex:none}
+.mock a,.link{color:inherit;background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:6px}
+.mock a:hover,.link:hover{text-decoration-color:currentColor}
+.mock header a{text-decoration:none}
+.brand{font-weight:700;gap:10px}
+.brand span{font-size:24px;line-height:1;color:var(--mark)}
+
+.land{flex:1;display:flex;flex-direction:column;min-height:430px}
+.fire{flex:1;position:relative;min-height:200px;margin:0 32px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.say{padding:24px 32px 32px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 48px;align-items:end;max-width:1240px;width:100%;margin:0 auto}
+.say h1{font-size:32px;line-height:1.2;margin:0 0 8px;font-weight:700;letter-spacing:-.02em}
+.say span{display:inline-block}.say p{text-wrap:balance;margin:0;color:var(--quiet);max-width:62ch}
+.acts{display:flex;align-items:center;gap:28px}.acts .link{color:var(--link);text-decoration-color:currentColor}
+.btn{border:0;background:var(--go);color:var(--goink);font-weight:700;min-height:52px;padding:0 28px;cursor:pointer;transition:filter .15s}
+.btn:hover{filter:brightness(1.12)}
+.btn:disabled{background:none;color:var(--quiet);box-shadow:inset 0 0 0 1px var(--line);cursor:not-allowed;filter:none}
+
+.rev{width:100%;max-width:640px;margin:0 auto;padding:16px 32px 48px}
+.steps{display:flex;gap:24px;color:var(--quiet);margin:0 0 32px;padding:0;list-style:none}
+.steps [aria-current]{color:var(--ink);font-weight:700;box-shadow:0 2px 0 var(--burn)}
+.rev h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:0 0 24px}
+.thing{display:flex;gap:20px;align-items:center}
+.pic{width:88px;height:88px;flex:none;border:1px solid var(--line);display:grid;place-items:center;text-align:center;font-size:13px;line-height:1.3;color:var(--quiet)}
+.thing b{display:block}
+.thing span,.fee span{color:var(--quiet)}
+.to{padding:8px 0 8px 38px;color:var(--quiet)}
+.fee{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:24px;padding:16px 0}
+.warn{margin:0 0 8px}
+.ok{display:flex;gap:14px;align-items:center;min-height:52px;cursor:pointer}
+.ok input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--burn)}
+.strip{position:relative;height:44px;margin-top:4px}
+.rev .btn{width:100%;background:var(--burn);color:var(--burnink)}
+.rev .btn:disabled{background:none;color:var(--quiet)}
+.note{min-height:24px;margin:12px 0;color:var(--quiet)}
+details{border-top:1px solid var(--line)}
+summary{min-height:48px;display:flex;align-items:center;cursor:pointer;color:var(--quiet)}
+summary::before{content:"+";margin-right:12px}details[open] summary::before{content:"\2212"}
+details p{margin:0 0 12px;font-size:14px;overflow-wrap:anywhere}
+
+.narrow header{padding:4px 20px;min-height:52px}
+.narrow .fire{margin:0 8px}
+.narrow .say{display:block;padding:16px 20px 20px}
+.narrow .say h1{font-size:26px}.narrow .rev h1{font-size:24px}
+.narrow .say p{font-size:15px}.narrow .acts{flex-wrap:wrap;gap:4px 28px;margin-top:20px}
+.narrow .acts .btn{width:100%}
+.narrow .rev{padding:8px 20px 32px}
+.narrow .steps{margin-bottom:24px}
+
+#bar{flex:none;background:#1b1a19;color:#ece6dc;border-top:1px solid #3d3a37;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;font:14px/1.3 system-ui,sans-serif}
+#bar fieldset{border:0;margin:0;padding:0;display:flex;align-items:center;gap:2px}
+#bar legend{float:left;margin-right:8px;color:#aaa49b}
+#bar button{min-height:44px;padding:0 10px;border:0;background:none;cursor:pointer;border-radius:4px}
+#bar button:not([aria-pressed=true]):hover{background:#2c2a28}
+#bar [aria-pressed=true]{background:#ece6dc;color:#1b1a19}
+#hide{margin-left:auto}
+body.bare #bar{position:fixed;left:50%;transform:translateX(-50%);top:14px;padding:0;border:1px solid #3d3a37;opacity:.75}
+body.bare #bar fieldset{display:none}body.bare #bar button{min-height:0;padding:6px 10px;font-size:12px}
+@media(max-width:759px){#both{display:none}#bar{padding:4px 8px;gap:0 12px}#bar legend{margin-right:4px}#bar button{padding:0 10px}.n{display:none}#looks legend,#screens legend{display:none}}
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<nav id="bar" aria-label="Mockup options">
+  <fieldset id="fires"><legend>Fire</legend></fieldset>
+  <fieldset id="texts" style="display:none"><legend>Text</legend></fieldset>
+  <fieldset id="looks" style="display:none"><legend>Look</legend>
+    <button data-v="white">White</button><button data-v="red">All red</button><button data-v="both" id="both">Both</button></fieldset>
+  <fieldset id="screens"><legend>Screen</legend>
+    <button data-v="landing">Landing</button><button data-v="review">Review</button></fieldset>
+  <button id="hide">Hide</button>
+</nav>
+<script>
+{
+const FIRES=[
+  {name:'Brick arch',shape:'arch'},
+  {name:'Beehive kiln',shape:'dome'},
+  {name:'Brick wall',shape:'wall'},
+  {name:'Word only'}];
+const TEXTS=[
+  ['Solana \u2192 Bitcoin','Permissionless. Trustless. Permanent.'],
+  ['Teleburn your NFT.','Burned on Solana, linked to Bitcoin, forever.'],
+  ['Teleburn your NFT.','<span>Solana \u2192 Bitcoin.</span> <span>Permissionless. Permanent.</span>'],
+  ['Solana \u2192 Bitcoin','<span>Teleburn your NFT.</span> <span>Permissionless. Permanent.</span>']];
+const TEXT_NAMES=['Solana \u2192 Bitcoin','Teleburn','Mixed','Mixed, flipped'];
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const $=(s,r=document)=>r.querySelector(s);
+
+/* ---------- small maths ---------- */
+const hash=(x,y)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+const ease=t=>t*t*(3-2*t), clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const noise=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=ease(x-i),v=ease(y-j);
+  const a=hash(i,j),b=hash(i+1,j),c=hash(i,j+1),d=hash(i+1,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+const fbm=(x,y)=>noise(x,y)*.6+noise(x*2.1+7,y*2.1)*.28+noise(x*4.3,y*4.3+3)*.12;
+
+/* ---------- the word, as cells ---------- */
+const GLYPHS=[['##  ##','## ## ','####  ','## ## ','##  ##'],['##','##','##','##','##'],['##    ','##    ','##    ','##    ','######'],['##   ##','###  ##','## # ##','##  ###','##   ##']];
+const WORD=[0,1,2,3,4].map(r=>GLYPHS.map(g=>g[r]).join('  '));
+const WW=WORD[0].length, WH=5;
+
+/* ---------- drawing: a sheet of ready-made characters ---------- */
+const HEAT=['#4a0a04','#7a0f05','#ad1607','#dc200c','#ff3214','#ff5c2e','#ff8a55'];
+const CHARS=" .,:;'\"!+*=#%@()|/\\-_^";
+function sheet(cw,ch,colours){
+  const c=document.createElement('canvas');c.width=Math.ceil(cw)*CHARS.length;c.height=Math.ceil(ch)*colours.length;
+  const g=c.getContext('2d');g.font=`700 ${ch*.92}px "JetBrains Mono",Menlo,monospace`;g.textAlign='center';g.textBaseline='middle';
+  colours.forEach((col,r)=>{g.fillStyle=col;[...CHARS].forEach((s,i)=>g.fillText(s,(i+.5)*Math.ceil(cw),(r+.55)*Math.ceil(ch)))});
+  return c;
+}
+
+class Fire{
+  constructor(canvas,kind,word){this.c=canvas;this.kind=kind;this.word=word;this.lit=kind==='strip'?0:1;this.want=this.lit;this.n=0;
+    this.ro=new ResizeObserver(()=>this.size());this.ro.observe(canvas)}
+  stop(){this.ro.disconnect()}
+  size(){
+    const w=this.c.clientWidth,h=this.c.clientHeight;if(!w||!h)return;
+    const d=Math.min(devicePixelRatio||1,2);
+    this.cols=this.kind==='strip'?Math.round(w/8):w<560?72:Math.round(clamp(w/9,90,150));
+    if(this.kind.shape==='dome'){ // characters are sized from the opening, so the word always fills it
+      const W=w*d,H=h*d;let cw=W/this.cols;this.fit=2;
+      for(let i=0;i<8;i++){const ch=cw*1.85,floor=H-ch,r=Math.min(Math.min(W/2-2,floor*1.06)-ch*2.1*1.5,floor*.72);
+        const span=31+4.5*clamp((r/floor-.5)/.2); // a low, wide opening needs more room at the letters' top corners
+        this.fit=Math.max(2,Math.round(2*r/(9*d)/span));cw=2*r/(span*this.fit)}
+      this.cols=Math.round(W/cw);this.cols+=(this.cols-WW*this.fit)&1}
+    this.cw=w/this.cols*d;this.ch=this.cw*1.85;this.rows=Math.max(3,Math.floor(h*d/this.ch));
+    this.c.width=Math.round(w*d);this.c.height=Math.round(h*d);this.top=this.c.height-this.rows*this.ch;
+    this.g=this.c.getContext('2d');this.atlas=sheet(this.cw,this.ch,HEAT);
+    this.H=this.rows*2;this.heat=new Float32Array(this.cols*(this.H+1));
+    this.place();
+    for(let i=0;i<140;i++)this.step();
+    this.draw();
+  }
+  place(){
+    const {cols,rows,kind,cw,ch}=this,W=this.c.width,H=this.c.height;this.mask=new Uint8Array(cols*rows);this.kiln=null;
+    if(kind==='strip')return;
+    let s,y0;
+    if(kind.shape){
+      const T=ch*2.1,floor=H-ch,cx=W/2,edge=W/2-T-2;let r,open,dome;
+      if(kind.shape==='dome'){dome={half:Math.min(W/2-2,floor*1.06),top:floor*.13};
+        r=Math.min(dome.half-T*1.5,floor*.72);open=Math.min(floor*.8,r*2.3)}
+      else{open=(floor-T-2)*(kind.shape==='wall'?.88:1);r=Math.min(edge-(kind.shape==='wall'?T*.8:0),open*.86);open=Math.min(open,r*2.2)}
+      if(dome)dome.top=Math.min(dome.top,floor-open-T*1.3),dome.top=Math.max(dome.top,floor-open-T*3);
+      this.kiln={T,floor,cx,r,open,dome};
+      s=dome?this.fit:Math.max(1,Math.min(Math.floor((2*r/cw-2)/WW),Math.floor(open/ch*.56/WH)));y0=rows-1-WH*s;
+      this.build();
+    }else{s=Math.max(1,Math.min(Math.floor(cols*.84/WW),Math.floor(rows*.52/WH)));y0=rows-WH*s-1}
+    this.s=s;const x0=Math.round((cols-WW*s)/2);this.wy=y0;
+    for(let y=0;y<WH*s;y++)for(let x=0;x<WW*s;x++)if(WORD[y/s|0][x/s|0]==='#')this.mask[(y+y0)*cols+x+x0]=1;
+  }
+  door(g,out=0){const {cx,floor,r,open}=this.kiln,R=r+out,spring=floor-open+r;
+    g.moveTo(cx-R,floor);g.lineTo(cx-R,spring);g.arc(cx,spring,R,Math.PI,0);g.lineTo(cx+R,floor);g.closePath()}
+  outline(g){const {cx,floor,dome,T}=this.kiln,W=this.c.width;
+    if(!dome){g.rect(0,0,W,floor);return}
+    const {half,top}=dome,neck=half*.13,h=floor-top,lip=Math.max(2,top-T*1.7);
+    g.moveTo(cx-half,floor);
+    for(let i=0;i<=60;i++){const a=Math.PI*(1-i/60);const x=Math.cos(a)*half,y=floor-Math.sin(a)**.82*h;
+      if(Math.abs(x)<neck){if(!this.neckDone){g.lineTo(cx-neck,top);g.lineTo(cx-neck,lip);g.lineTo(cx+neck,lip);g.lineTo(cx+neck,top);this.neckDone=1}continue}
+      g.lineTo(cx+x,y)}
+    this.neckDone=0;g.lineTo(cx+half,floor);g.closePath()}
+  /* Brickwork is solid shapes, fire is characters. It is painted twice, cold and lit; the lit one shows near the fire. */
+  bricks(ring,body){
+    const {T,floor,cx,r,open,dome}=this.kiln,W=this.c.width,H=this.c.height;
+    const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    const gap=Math.max(1.5,this.ch*.13),shade=(col,i,j)=>{const k=.78+.44*hash(i,j);return `rgb(${col.map(v=>Math.min(255,v*k|0))})`};
+    if(body){
+      g.save();g.beginPath();this.outline(g);if(dome)this.door(g,T*1.6);g.clip();
+      g.beginPath();g.rect(0,0,W,H);this.door(g,T+gap*1.4);g.clip('evenodd');
+      const bh=T*.52,bw=bh*2.5;
+      for(let j=0,y=floor-bh;y>-bh;j++,y-=bh)for(let i=-1;i<W/bw+1;i++){g.fillStyle=shade(body,i,j+50);g.fillRect(i*bw+(j&1)*bw/2+(cx%bw),y,bw-gap,bh-gap)}
+      g.restore();
+    }
+    const spring=floor-open+r,len=Math.PI*(r+T/2),n=Math.max(9,Math.round(len/(T*.72)/2)*2+1),da=Math.PI/n;
+    for(let i=0;i<n;i++){const a=Math.PI+i*da,key=!dome&&i===(n-1)/2,o=r+T*(key?1.22:1),gi=gap/2/r,go=gap/2/o;
+      g.fillStyle=shade(ring,i,3);g.beginPath();g.arc(cx,spring,o,a+go,a+da-go);g.arc(cx,spring,r,a+da-gi,a+gi,true);g.closePath();g.fill()}
+    const legs=Math.max(1,Math.round((floor-spring)/(T*.72))),lh=(floor-spring)/legs;
+    for(let j=0;j<legs;j++)for(const side of [0,1]){g.fillStyle=shade(ring,j+20,side);g.fillRect(side?cx+r:cx-r-T,spring+j*lh+gap/2,T,lh-gap)}
+    const wide=dome?dome.half:r+T*1.5,tiles=Math.max(5,Math.round(wide*2/(T*1.35))),tw=wide*2/tiles;
+    for(let i=0;i<tiles;i++){g.fillStyle=shade(ring,i,40);g.fillRect(cx-wide+i*tw+gap/2,floor+gap,tw-gap,H-floor-gap)}
+    if(this.kind.shape==='wall'){
+      g.globalCompositeOperation='destination-in';const e=clamp((cx-r-T)/W,0,.45),fade=(x,y,st)=>{const q=g.createLinearGradient(0,0,x,y);st.forEach(([o,a])=>q.addColorStop(o,`rgba(0,0,0,${a})`));g.fillStyle=q;g.fillRect(0,0,W,H)};
+      fade(W,0,[[0,0],[e*.35,.08],[e,1],[1-e,1],[1-e*.35,.08],[1,0]]);fade(0,H,[[0,0],[.13,1],[1,1]])}
+    return c}
+  build(){
+    const {T}=this.kiln;const wall=this.kind.shape!=='arch';this.cold=this.bricks([58,42,37],wall&&[40,30,26]);
+    const hot=this.bricks([196,64,30],wall&&[150,44,20]),m=document.createElement('canvas');m.width=hot.width;m.height=hot.height;
+    const q=m.getContext('2d');q.strokeStyle='rgba(0,0,0,.034)';
+    for(let k=1;k<=48;k++){q.lineWidth=T*3.6*(k/48)**1.4;q.beginPath();this.door(q);q.stroke()}
+    const g=hot.getContext('2d');g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);this.hot=hot}
+  /* The classic spread: heat climbs a row, drifts sideways and cools. */
+  spread(){
+    const {cols:W,H,heat,kind,rows}=this,n=this.n;
+    if(kind==='strip')for(let x=0;x<W;x++)heat[H*W+x]=this.lit*(.55+.45*noise(x*.2,n*.07));
+    else{
+      for(let y=0;y<rows;y++)for(let x=0;x<W;x++)if(this.mask[y*W+x])heat[(y*2)*W+x]=heat[(y*2+1)*W+x]=1;
+      if(this.kiln)for(let x=0;x<W;x++)heat[(H-2)*W+x]=Math.max(heat[(H-2)*W+x],Math.abs(x+.5-W/2)<this.kiln.r/this.cw?.8:0);
+    }
+    const reach=kind==='strip'?H:this.kiln?(this.wy-(this.kiln.floor-this.kiln.open-this.top)/this.ch)*2+2:this.wy*2+4;
+    for(let y=1;y<=H;y++){
+      const flip=(y+n)&1;
+      for(let i=0;i<W;i++){
+        const x=flip?W-1-i:i,r=Math.random(),to=x+(r<.3?-1:r>.7?1:0);if(to<0||to>=W)continue;
+        const k=noise(x*.15+3,n*.03)*.75+noise(x*.4,n*.05+9)*.25;const tall=reach*(.12+2.1*k*k);
+        const v=heat[y*W+x]-Math.random()*2/tall;
+        heat[(y-1)*W+to]=v>0?v:0;
+      }
+    }
+  }
+  step(){this.n++;this.lit+=(this.want-this.lit)*.08;this.spread()}
+  put(x,y,ch,level){const i=CHARS.indexOf(ch);if(i<1)return;const w=Math.ceil(this.cw),h=Math.ceil(this.ch);
+    this.g.drawImage(this.atlas,i*w,level*h,w,h,x*this.cw,this.top+y*this.ch,w,h)}
+  draw(){
+    const {g,cols,rows,kind,heat,mask}=this,t=this.n/24;if(!g)return;
+    g.clearRect(0,0,this.c.width,this.c.height);
+    const RAMP=' .:;!+*#%@';
+    const strip=kind==='strip',kiln=this.kiln;
+    if(kiln){
+      g.drawImage(this.cold,0,0);g.globalAlpha=.5+.5*noise(this.n*.11,4);g.drawImage(this.hot,0,0);g.globalAlpha=1;
+      g.save();g.beginPath();this.door(g);g.clip()}
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+      if(!strip&&mask[y*cols+x])continue;
+      const v=(heat[y*2*cols+x]+heat[(y*2+1)*cols+x])/2;if(v<.1)continue;
+      this.put(x,y,RAMP[clamp(1+v*9|0,1,9)],!strip&&y>=this.wy?clamp(v*2.4|0,0,1):clamp(v*7|0,0,6))}
+    if(kiln)g.restore();
+    if(strip)return;
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(mask[y*cols+x]){
+      g.fillStyle=this.word;g.fillRect(Math.floor(x*this.cw),Math.floor(this.top+y*this.ch),Math.ceil(this.cw)+1,Math.ceil(this.ch)+1)}
+  }
+}
+
+/* ---------- the two screens ---------- */
+const landing=()=>`<div class="land"><div class="fire"><canvas role="img" aria-label="KILN, in fire"></canvas></div>
+<div class="say"><div><h1>${TEXTS[S.text-1][0]}</h1><p>${TEXTS[S.text-1][1]}</p></div>
+<div class="acts"><button class="btn" data-go="review">Start a teleburn</button><button class="link">Check an NFT</button><button class="link">My teleburns</button></div></div></div>`;
+const review=`<div class="rev"><ol class="steps"><li>Choose</li><li aria-current="step">Review</li><li>Burn</li></ol>
+<h1>Check this before you burn</h1>
+<div class="thing"><div class="pic">NFT<br>picture</div><div><b>Mad Lads #8825</b><span>98HS…cQFg on Solana</span></div></div>
+<div class="to" aria-label="is replaced by">↓</div>
+<div class="thing"><div class="pic">Bitcoin<br>picture</div><div><b>Inscription 7a41…e9i0</b><span>Confirmed on Bitcoin</span></div></div>
+<div class="fee"><span>Network fee</span>0.000006 SOL</div>
+<p class="warn">This destroys Mad Lads #8825 for good. Nobody can undo it.</p>
+<label class="ok"><input type="checkbox">I understand</label>
+<div class="strip"><canvas aria-hidden="true"></canvas></div>
+<button class="btn" disabled>Burn this NFT</button><p class="note" role="status">Your wallet asks you once more after this.</p>
+<details><summary>Technical details</summary><p>Test run passed. Nothing has been signed.</p><p>Burn NFT, Metaplex Token Metadata</p><p>Memo: teleburn:7a414bae133fc150086a78419ec3e7a8d808fc0628a36cb85126a44d5e86c2e9i0</p><p>76,783 compute units, limit 500,000</p></details></div>`;
+
+const S={fire:1,text:4,look:'white',screen:'landing'};let fires=[];
+const seen=new ResizeObserver(es=>es.forEach(e=>e.target.classList.toggle('narrow',e.contentRect.width<760)));
+function render(){
+  fires.forEach(f=>f.stop());fires=[];seen.disconnect();
+  const looks=S.look==='both'?['W','A']:[S.look==='red'?'A':'W'];
+  $('#stage').innerHTML=looks.map(l=>`<section class="mock ${l}" aria-label="${l==='A'?'All red':'White'}"><header><button class="link brand" data-go="landing" style="text-decoration:none"><span>ঌ</span>Kiln</button><button class="link" style="text-decoration:none">Docs</button></header>${S.screen==='landing'?landing():review}</section>`).join('');
+  document.querySelectorAll('.mock').forEach(m=>{
+    m.classList.toggle('narrow',m.clientWidth<760);seen.observe(m);
+    const f=new Fire($('canvas',m),S.screen==='landing'?FIRES[S.fire-1]:'strip',getComputedStyle(m).getPropertyValue('--word').trim());fires.push(f);
+    const box=$('input',m),b=$('.rev .btn',m);
+    if(box){box.onchange=()=>{b.disabled=!box.checked;f.want=box.checked?1:0;if(still.matches){f.lit=f.want;for(let i=0;i<60;i++)f.step();f.draw()}};
+      b.onclick=()=>$('.note',m).textContent='This is a mockup. Nothing was burned.'}
+  });
+  for(const [id,v] of [['fires',S.fire],['texts',S.text],['looks',S.look],['screens',S.screen]])
+    document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v));
+}
+$('#fires').insertAdjacentHTML('beforeend',FIRES.map(({name},i)=>`<button data-v="${i+1}" aria-label="Fire ${i+1}, ${name}">${i+1}<span class="n"> ${name}</span></button>`).join(''));
+$('#texts').insertAdjacentHTML('beforeend',TEXT_NAMES.map((n,i)=>`<button data-v="${i+1}">${n}</button>`).join(''));
+const go=()=>{const h=`#fire${S.fire}-text${S.text}-${S.look}-${S.screen}`;if(location.hash!==h)history.replaceState(null,'',h);render()};
+const read=()=>{const m=/^#fire([1-4])-text([1-4])-(white|red|both)-(landing|review)$/.exec(location.hash);if(m)Object.assign(S,{fire:+m[1],text:+m[2],look:m[3],screen:m[4]})};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go){S.screen=b.dataset.go;go()}
+  else if(b.id==='hide'){const bare=document.body.classList.toggle('bare');b.textContent=bare?'Options':'Hide'}
+  else if(b.dataset.v){const k={fires:'fire',texts:'text',looks:'look',screens:'screen'}[b.parentElement.id];S[k]=k==='fire'||k==='text'?+b.dataset.v:b.dataset.v;go()}
+});
+addEventListener('hashchange',()=>{read();render()});
+read();
+(document.fonts?.load?document.fonts.load('700 16px "JetBrains Mono"').catch(()=>{}):Promise.resolve()).then(()=>{fires.forEach(f=>f.size())});
+render();
+let last=0;
+const tick=now=>{if(now-last>1000/22&&!still.matches){last=now;fires.forEach(f=>{if(f.g){f.step();f.draw()}})}requestAnimationFrame(tick)};
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

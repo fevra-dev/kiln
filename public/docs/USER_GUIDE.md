@@ -1,28 +1,26 @@
-# 🔥 Kiln User Guide
+# Kiln User Guide
 
-**A simple step-by-step guide to teleburning your Solana NFT to Bitcoin**
+**How to burn a Solana NFT and record the Bitcoin inscription that replaces it**
 
 ---
 
 ## What is Teleburn?
 
-Teleburn permanently links your Solana NFT to a Bitcoin Ordinals inscription. After teleburning:
+A teleburn destroys your Solana NFT and records, in the same transaction, which Bitcoin inscription replaces it. The inscription must already exist: Kiln does not create it. After a teleburn:
 - Your Solana NFT is **permanently destroyed** (burned)
-- A cryptographic proof links it to your Bitcoin inscription
-- Anyone can verify this link forever
+- The transaction that burned it names your inscription
+- Anyone can check that, for good
 
-⚠️ **This is irreversible!** Make sure you want to do this before proceeding.
+**This is irreversible!** Make sure you want to do this before proceeding.
 
 ---
 
 ## Before You Start
 
 You'll need:
-1. ✅ A **Solana wallet** (like Phantom) with your NFT
-2. ✅ A small amount of **SOL** for transaction fees (~0.01 SOL)
-3. ✅ Your **Bitcoin Ordinals inscription ID** (looks like: `abc123...i0`)
-
-That's it! Kiln uses a simple memo format to link your burn to your inscription.
+1. A **Solana wallet** (like Phantom) with your NFT
+2. A small amount of **SOL** for transaction fees (about 0.00001 SOL)
+3. Your **Bitcoin Ordinals inscription ID** (looks like: `abc123...i0`)
 
 ### How to Find Your Inscription ID
 
@@ -41,14 +39,14 @@ If you haven't inscribed your art on Bitcoin Ordinals yet, we recommend using a 
 [**inscribe.dev**](https://inscribe.dev/) is a self-custodial inscription tool built by [The Wizards of Ord](https://wizards.art/) team. It's one of the most feature-rich and reliable tools available.
 
 **Key Features:**
-- 🔐 **Self-custodial** - Your keys, your inscriptions
-- 📦 **Batch inscriptions** - Inscribe multiple files at once
-- 🎨 **Metadata & traits** - Add on-chain attributes
-- 👪 **Parent/child inscriptions** - Collection provenance
-- 💎 **Rare sat support** - Inscribe on specific sats
-- 🔄 **Reinscriptions** - Update existing inscriptions
+- **Self-custodial** - Your keys, your inscriptions
+- **Batch inscriptions** - Inscribe multiple files at once
+- **Metadata & traits** - Add on-chain attributes
+- **Parent/child inscriptions** - Collection provenance
+- **Rare sat support** - Inscribe on specific sats
+- **Reinscriptions** - Update existing inscriptions
 
-### 💡 Pro Tip: Use KILN Inscription Metadata Format
+### Pro Tip: Use KILN Inscription Metadata Format
 
 When inscribing on Bitcoin, we **highly recommend** using the KILN metadata format. This creates a **two-way on-chain link** between both blockchains:
 
@@ -65,101 +63,74 @@ When inscribing on Bitcoin, we **highly recommend** using the KILN metadata form
 ```
 
 **Why this matters:**
-- ✅ Creates verifiable connection from **Bitcoin → Solana**
-- ✅ Combined with Kiln teleburn memo, creates connection from **Solana → Bitcoin**
-- ✅ **Two-way cryptographic proof** on both blockchains
-- ✅ Anyone can verify the relationship from either chain
-- ✅ Follows BRC-20 conventions for easy indexing
+- Creates verifiable connection from **Bitcoin → Solana**
+- Combined with Kiln teleburn memo, creates connection from **Solana → Bitcoin**
+- **Two-way cryptographic proof** on both blockchains
+- Anyone can verify the relationship from either chain
+- Follows BRC-20 conventions for easy indexing
 
 See the [Inscription Metadata Specification](/docs/INSCRIPTION_METADATA_SPEC.md) for complete details.
 
 ---
 
-## Step-by-Step Teleburn Process
+## The three steps
 
-### Step 1: Enter Your Details
+Go to [kiln.hot/teleburn](https://kiln.hot/teleburn). The browser's Back button takes you to the step before, and what you entered stays.
 
-1. Go to [kiln.hot/teleburn](https://kiln.hot/teleburn)
-2. Enter your **Solana NFT Mint Address**
-   - Find this in your wallet or on Solscan
-   - It's a long string like `A4go8JM9uuy6vzbRzPwg8F5ZkCkgqct1htscMpSECMhw`
-3. Enter your **Bitcoin Inscription ID**
-   - The full ID including the `i0` at the end
-4. Click **Continue**
+### 1. Choose
 
-### Step 2: Connect Your Wallet
+1. Connect your wallet. Kiln then lists the NFTs in it.
+2. Pick the NFT. You can search by name, or paste an address. For most NFTs that is the mint address. For a compressed NFT it is the asset ID.
+3. Enter the ID of the Bitcoin inscription that replaces it, including the `i0` at the end. Kiln looks it up on Bitcoin.
 
-1. Click **Connect Wallet**
-2. Select your wallet (Phantom, Solflare, etc.)
-3. Approve the connection in your wallet
+**Compare the address, not only the name and picture.** Anybody can send you an NFT with a copied name and picture. The list marks NFTs that share a name.
 
-### Step 3: Preview the Transaction
+The list can miss some NFTs, and it can show some that Kiln refuses. You can always paste an address.
 
-Kiln will automatically:
-- ✅ Build the burn transaction with memo
-- ✅ Simulate the transaction (dry run)
-- ✅ Show you exactly what will happen
+Pictures in the NFT list come from Helius, our data provider. It can see your IP address and which pictures you load.
 
-You'll see:
-- 💰 **Network fee** (usually about 0.00001 SOL)
-- 📝 **What will happen** (burn NFT + record proof)
-- ⚠️ **Any warnings** (if something looks wrong)
+### 2. Review
 
-Review everything carefully. Once you proceed, **this cannot be undone**.
+Kiln builds the burn and tests it on Solana. Nothing is signed. You see:
 
-### Step 4: Execute the Teleburn
+- the full address of the NFT and the full ID of the inscription
+- the network fee
+- anything the burn cannot undo or that looks unusual, each with a box of its own to tick
 
-1. Click **Execute Teleburn**
-2. Your wallet will pop up asking you to sign
-3. Review the transaction in your wallet
-4. Click **Approve** to sign and broadcast
+The Burn button works once every box is ticked. If your wallet or your choice changes, Kiln tests again and the boxes are empty again.
 
-### Step 5: Confirmation
+### 3. Burn
 
-Once confirmed, you'll see:
-- 🔥 **Success animation** with sound effects
-- 📜 **Transaction signature** (proof of burn)
-- 🔗 **Links** to view on blockchain explorers
+1. Press **Burn this NFT**.
+2. Your wallet opens and shows the transaction. Approve it there. **This is the last moment to stop.**
+3. Kiln sends it and waits for Solana to confirm.
 
-**Congratulations!** Your NFT has been teleburned. 🎉
+When Solana has confirmed it, Kiln says "Your NFT is burned." and links to the proof.
+
+If Solana does not answer in time, Kiln says so and lets you check again. It does not offer a new burn until it is certain that the first one can no longer go through.
 
 ---
 
-## How to Verify a Teleburn
+## How to check a teleburn
 
-Anyone can verify that an NFT was teleburned using the verification page.
+Anyone can check an NFT, without a wallet:
 
-### Using the Verify Page
+1. Go to [kiln.hot/verify](https://kiln.hot/verify).
+2. Enter the NFT's address and press **Check**.
 
-1. Go to [kiln.hot/verify](https://kiln.hot/verify)
-2. Enter the **Solana NFT Mint Address**
-3. Click **Verify Teleburn Status**
+You can share the address of the result page. It opens with the same check.
 
-### Understanding the Results
+| Answer | What it means |
+|---|---|
+| Teleburned to Bitcoin | One transaction burned the NFT and recorded the inscription |
+| Teleburned, but a copy exists | As above, but at least one other copy exists on Solana now |
+| Burned, but not teleburned | The NFT is gone, and no teleburn record was found |
+| Not burned | The NFT still exists. If you burned it in the last few minutes, check again shortly |
+| Could not tell | Kiln could not read the whole history. This is not a "no" |
 
-**TELEBURNED TO BITCOIN**
-- One transaction burned the NFT and recorded the Bitcoin inscription
+For a teleburned NFT you also see the inscription, the transaction, the wallet that burned it, the time and the memo.
 
-**BURNED, BUT NOT TELEBURNED**
-- The NFT is gone, and no teleburn record was found
-
-**NOT BURNED**
-- The NFT still exists and has not been teleburned
-
-**COULD NOT TELL**
-- Kiln could not read the full history. Try again later
-
-### What You'll See
-
-For a teleburned NFT:
-- **Status**: Burned/Teleburned
-- **Burn Tx**: Link to the burn transaction
-- **Inscription**: Link to the Bitcoin inscription
-- **Teleburn Memo**: The on-chain proof (format: `teleburn:<inscription_id>`)
-
-You can also:
-- 🔗 **View on Helius Orb** to see the full transaction details
-- 🔗 **View on Solscan** to see the burn transaction
+The answer is about that one address. Names and pictures can be copied, so compare the address.
 
 ---
 
@@ -175,7 +146,7 @@ The teleburn protocol doesn't verify ownership of the Bitcoin inscription. Howev
 Teleburn only costs Solana transaction fees, typically ~0.00001 SOL (less than $0.01).
 
 ### How long does it take?
-The burn transaction typically confirms in 5-30 seconds, depending on network congestion.
+Usually seconds. When Solana is busy it can take longer.
 
 ### What if my transaction fails?
 If the transaction fails, your NFT is NOT burned. You can try again. Common issues:
@@ -185,19 +156,21 @@ If the transaction fails, your NFT is NOT burned. You can try again. Common issu
 
 ### Can I teleburn any NFT?
 Kiln supports:
-- ✅ Regular Solana NFTs
-- ✅ Programmable NFTs (pNFTs)
-- ✅ Compressed NFTs (Bubblegum V1 and V2). Frozen, listed and delegated ones are refused
-- ✅ Numbered print editions. If your wallet also holds the original, a new print with the same number could be made later. Kiln shows this and asks you to confirm it
-- ✅ NFTs issued by FTX. FTX kept the right to make more copies, so it could make the NFT again after the burn. Kiln shows this and asks you to confirm it
-- ✅ Metaplex Core NFTs. Each one has a wallet of its own. If anything is in it, Kiln asks you to move it out first, because the burn would lock it away forever
-- ✅ NFTs with a Metaplex or LibrePlex Inscription, such as SMB Gen2. The burn destroys the NFT, but the inscription data stays on Solana. Kiln shows this and asks you to confirm it
+- Regular Solana NFTs
+- Programmable NFTs (pNFTs)
+- Compressed NFTs (Bubblegum V1 and V2). Frozen, listed and delegated ones are refused
+- Numbered print editions. If your wallet also holds the original, a new print with the same number could be made later. Kiln shows this and asks you to confirm it
+- Token-2022 NFTs made with the Wen New Standard
+- NFTs issued by FTX. FTX kept the right to make more copies, so it could make the NFT again after the burn. Kiln shows this and asks you to confirm it
+- Metaplex Core NFTs. Each one has a wallet of its own. If anything is in it, Kiln asks you to move it out first, because the burn would lock it away forever
+- NFTs with a Metaplex or LibrePlex Inscription, such as SMB Gen2. The burn destroys the NFT, but the inscription data stays on Solana. Kiln shows this and asks you to confirm it
 
 Kiln does NOT support:
-- ❌ Fungible tokens (like USDC, SOL)
-- ❌ Semi-fungible tokens (more than one copy). One inscription can't replace many copies
-- ❌ Metaplex Core collections, and Core NFTs that are frozen or may need another program's approval to burn
-- ❌ Programmable print editions (planned)
+- Fungible tokens (like USDC, SOL)
+- Other Token-2022 NFTs. Many stand for money in a liquidity pool, and burning one would lose it
+- Semi-fungible tokens (more than one copy). One inscription can't replace many copies
+- Metaplex Core collections, and Core NFTs that are frozen or may need another program's approval to burn
+- Programmable print editions (planned)
 
 Kiln tells you before you sign anything.
 
@@ -213,6 +186,6 @@ The teleburn proof (memo: `teleburn:<inscription_id>`) is stored **on the Solana
 
 ---
 
-*Last updated: December 23, 2026*  
+*Last updated: December 24, 2026*  
 *Protocol Version: 1.0*
 

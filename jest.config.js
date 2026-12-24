@@ -15,6 +15,8 @@ module.exports = {
   testMatch: ['**/__tests__/**/*.ts?(x)', '**/?(*.)+(spec|test).ts?(x)'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
+    // marked's package.json offers Jest its ES module only.
+    '^marked$': '<rootDir>/node_modules/marked/lib/marked.umd.js',
     // @solana/spl-account-compression package.json exports point to
     // ./dist/cjs/index.js but the actual built file is at ./dist/cjs/src/index.js
     '^@solana/spl-account-compression$':
@@ -39,6 +41,7 @@ module.exports = {
   globals: {
     'ts-jest': {
       tsconfig: {
+        jsx: 'react-jsx',
         esModuleInterop: true,
         allowSyntheticDefaultImports: true,
       },

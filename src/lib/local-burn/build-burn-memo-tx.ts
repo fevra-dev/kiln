@@ -12,6 +12,7 @@ import { Buffer } from 'buffer';
 import { mplBubblegum } from '@metaplex-foundation/mpl-bubblegum';
 import { checkBurnTransaction } from '../burn-tx-check';
 import { displayText } from '../display-text';
+import { pictureUrl } from '../nft-picture';
 import { rpcCall } from '../server-rpc';
 import { detectAssetKind } from './detect';
 import { buildPnftBurn } from './pnft-burn';
@@ -133,6 +134,7 @@ export async function buildBurnMemoTransaction(args: BuildBurnMemoArgs): Promise
     transaction: Buffer.from(tx.serialize()).toString('base64'),
     nftKind: kind.kind,
     nftName: displayText(asset.content?.metadata?.name),
+    nftPicture: pictureUrl(asset),
     solanaInscriptions: 'solanaInscriptions' in kind ? kind.solanaInscriptions : [],
     reprintableNumber,
     reissuableBy,

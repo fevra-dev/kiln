@@ -1,15 +1,16 @@
 import { NextRequest } from 'next/server';
 import { POST as history } from '@/app/api/history/route';
+import { POST as nfts } from '@/app/api/nfts/route';
 import { POST as rpc } from '@/app/api/rpc/route';
 import { POST as burnMemo } from '@/app/api/tx/burn-memo/route';
 import { POST as simulate } from '@/app/api/tx/simulate/route';
 import { POST as verify } from '@/app/api/verify/route';
 import { clearRateLimits } from '@/lib/rate-limiter';
-import { INSCRIPTION, RPC_URL, mainnet, mockRpc } from '../helpers';
+import { INSCRIPTION, mainnet, mockRpc, RPC_URL } from '../helpers';
 
 const MINT = 'JEGrd3hGwAj9tLUjTERphJcRWBYeEvX3Gz4nBzSExib4';
 const BURN = { mint: MINT, owner: MINT, inscriptionId: INSCRIPTION };
-const ROUTES = { history, rpc, 'tx/burn-memo': burnMemo, 'tx/simulate': simulate, verify };
+const ROUTES = { history, nfts, rpc, 'tx/burn-memo': burnMemo, 'tx/simulate': simulate, verify };
 type RouteName = keyof typeof ROUTES;
 
 function call(route: RouteName, body: unknown, headers: Record<string, string> = {}) {
@@ -78,12 +79,22 @@ describe('API routes', () => {
     expect(new Set(urls)).toEqual(new Set([RPC_URL]));
   });
 
-  it('forwards only the methods the wizard needs', async () => {
-    mockRpc({ getBalance: { value: 5 }, getProgramAccounts: [] });
-    const allowed = await call('rpc', rpcBody('getBalance', [MINT]));
-    expect(await allowed.json()).toEqual({ jsonrpc: '2.0', id: 7, result: { value: 5 } });
-    expect((await call('rpc', rpcBody('getProgramAccounts', [MINT]))).status).toBe(400);
-    expect((await call('rpc', [rpcBody('getBalance')])).status).toBe(400);
+  it('lists the NFTs of a valid wallet address, ten times a minute', async () => {
+    mockRpc({ searchAssets: { items: [] } });
+    expect((await call('nfts', { wallet: 'nonsense' })).status).toBe(400);
+    const answer = await call('nfts', { wallet: MINT });
+    expect(await answer.json()).toEqual({ nfts: [], complete: true });
+    for (let i = 0; i < 8; i++) expect((await call('nfts', { wallet: MINT })).status).toBe(200);
+    expect((await call('nfts', { wallet: MINT })).status).toBe(429);
+  });
+
+  it('forwards only the methods the burn page needs', async () => {
+    mockRpc({ getSignatureStatuses: { value: [null] }, getBalance: { value: 5 } });
+    const allowed = await call('rpc', rpcBody('getSignatureStatuses', [[]]));
+    expect(allowed.status).toBe(200);
+    expect(await allowed.json()).toEqual({ jsonrpc: '2.0', id: 7, result: { value: [null] } });
+    expect((await call('rpc', rpcBody('getBalance', [MINT]))).status).toBe(400);
+    expect((await call('rpc', [rpcBody('getSignatureStatuses')])).status).toBe(400);
     expect((await call('rpc', 'x'.repeat(9_000))).status).toBe(413);
   });
 

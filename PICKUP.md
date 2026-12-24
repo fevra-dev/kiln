@@ -1,12 +1,12 @@
 # PICKUP
 
-**Updated 2026-12-23.** Read this first, then `CLAUDE.md`.
+**Updated 2026-12-24.** Read this first, then `CLAUDE.md`.
 
 ## Exact next task
 
-The Solana key has worked on kiln.hot since 2026-12-23. The key clean-up is done. The operator does step 5
-below: the first real burns. No NFT type is waiting to be built. Claude's next task is a real example of a refused type, if
-one turns up, or one of the "Decisions for the operator" once it is answered.
+**The operator:** the new look is built and reviewed on the local branch `feat/ui-redesign`. It is pushed
+as PR 14. Before the merge, it needs the "By hand" list below. The Solana key has worked on kiln.hot since 2026-12-23, and step 5 below, the first real burns, does
+not have to wait for the new look.
 
 | Work | Where |
 |---|---|
@@ -20,7 +20,55 @@ one turns up, or one of the "Decisions for the operator" once it is answered.
 | Token-2022 NFTs (Wen New Standard) | on `main` since 2026-12-23 (PR 11, merge ada675a) |
 | FTX NFTs, and a clear refusal for tokens with several copies | on `main` since 2026-12-23 (PR 12, merge 8038652) |
 
-First file to read: `src/lib/local-burn/detect.ts`.
+## The new look, on `feat/ui-redesign`
+
+All 12 building tasks of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md` are done, and Steps 1 and 2 of Task 13. Commits on this branch are
+approved; ask before pushing. Decisions Claude took while building: `docs/superpowers/plans/2026-12-23-ui-redesign-rulings.md`.
+
+| Part | Commits |
+|---|---|
+| The kiln, the landing page | 386729d, f921861 |
+| Rules for Review, sending, remembering a burn, connecting a wallet | a748751, a0c1973, b561f35 |
+| Choose, Review, Burn | 76ec1c1, 5b2fcd7, 270bccc, 8579e12 |
+| The NFT list and its pictures (ADR-0020) | ee32d53 |
+| `/verify?nft=<address>`, `/history` | 62f4e87 |
+| Documents as pages, corrected words | ffe6cf3 |
+| Old look removed, `pnpm lint` exits 0 | 7f443d2 |
+| Fixes after the fresh review | 492ff44, 8554527, 141b68e |
+
+**PR 14 is open.** Its first preview build failed: `next/font/google` got an answer from Google that it could not read. The font is now in the repo
+and Node is pinned to 22. After the next push, check that the preview builds.
+
+**The typeface is Geist Mono**, for everything (the operator's choice on 2026-12-24, over JetBrains Mono and four others). To change it again, replace
+the file in `src/app/fonts` and its licence, edit `src/app/layout.tsx`, then remake `public/share.png` with `scripts/ui-audit/share-image.js`.
+
+**Open question: the Bitcoin preview in Review.** On 2026-12-24 ordinals.com answered an automated browser with a Cloudflare check (403), which cannot load
+in a frame, so a broken-page icon showed. Look at it in a normal browser before going live.
+
+**Checked on 2026-12-24** in Chrome against the production build, with a stand-in wallet and nothing sent: every script in `scripts/ui-audit/walk-*.js`,
+and `sweep-pages.js` (12 pages, 11 window sizes). Also 200% zoom, keyboard focus, reduced motion. `pnpm simulate:burns`: the 26 samples answer as
+they do on `main`. The full Jest suite, types, lint, build and `.githooks/lint-gate.sh` pass.
+
+**By hand, by the operator, before it goes live. None of this has been tested:**
+
+1. Safari on the Mac.
+2. A real iPhone, in Safari and in Phantom's own browser.
+3. A real wallet, up to the signing window. Then refuse: the page must say "Not burned".
+4. After it is live: one cheap real burn through the new screens.
+
+**Known, and left as it is:**
+- Some pictures never load: Helius's host answers 404 or 524 for them. The row then shows an empty square.
+- `walk-proofs.js` uses a made-up teleburn, because no real one is recorded. Record one after the first real burn.
+- Review may show an answer about the inscription that is up to 30 seconds old, because the server remembers it that long.
+- An unknown network fee shows as 0.000000 SOL (`dry-run.ts`). `main` does the same.
+- No test covers `once` inside `useBurn`, or the security policy's `connect-src`, `script-src` and `frame-ancestors`.
+- Two packages in `package.json` are never imported, on `main` too: `@metaplex-foundation/umi-signer-wallet-adapters` and `@noble/hashes`.
+
+**For browser scripts:** run them one at a time, a minute apart (Kiln allows 10 tests a minute), and not beside `simulate:burns`, because they share the Helius quota and answer 503 when it runs out. Hold
+an answer until the page has changed instead of waiting a fixed time. Scroll, wait 250 ms, then click: right after a scroll, Chromium can send
+the click to the ordinals.com frame's old place.
+
+First file to read for burn work: `src/lib/local-burn/detect.ts`.
 
 ## Go-live steps, in this order
 
@@ -177,7 +225,6 @@ On `feat/inscribed-nfts`:
 - ADR-0019's strict mode is not in this repo's gate. The gate template is newer than our copy and needs a hand merge.
 - `public/docs/INSCRIPTION_METADATA_IMPLEMENTATION_GUIDE.md` is a build plan for a feature that does not exist, and
   it is public. Consider moving it to `docs/internal/`.
-- `src/lib/event-logger.ts` writes to the browser's local storage and nothing reads it.
 - `pnpm test:e2e` has no tests behind it.
 
 ## After launch

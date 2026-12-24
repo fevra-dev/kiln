@@ -17,7 +17,8 @@ All endpoints are `POST` with a JSON body, except the inscription lookup. Failur
 | `/api/tx/burn-memo` | 10 | Builds the unsigned burn and memo transaction. |
 | `/api/verify` | 10 | Reports whether an NFT was teleburned, and the transaction that proves it. |
 | `/api/history` | 10 | Lists a wallet's teleburns. |
-| `/api/rpc` | 90 | Passes `getBalance`, `getSignatureStatuses` and `sendTransaction` to Solana. |
+| `/api/nfts` | 10 | Lists up to 1,000 NFTs a wallet holds: address, name and picture. |
+| `/api/rpc` | 90 | Passes `getSignatureStatuses` and `sendTransaction` to Solana. |
 | `GET /api/inscription/preflight?id=` | 30 | Looks up a Bitcoin inscription. |
 
 ### `/api/tx/simulate` and `/api/tx/burn-memo`
@@ -35,7 +36,7 @@ Both take the same body. `mint` is the mint address, or the asset ID of a compre
 `/api/tx/burn-memo` returns:
 
 ```json
-{ "transaction": "<base64 unsigned VersionedTransaction>", "nftKind": "pnft", "nftName": "Mad Lads #8825", "solanaInscriptions": [], "reprintableNumber": null }
+{ "transaction": "<base64 unsigned VersionedTransaction>", "nftKind": "pnft", "nftName": "Mad Lads #8825", "nftPicture": null, "solanaInscriptions": [], "reprintableNumber": null, "reissuableBy": null }
 ```
 
 `solanaInscriptions` lists data the burn leaves on Solana, as `{ "standard": "Metaplex" | "LibrePlex",
@@ -44,8 +45,10 @@ Both take the same body. `mint` is the mint address, or the asset ID of a compre
 `reprintableNumber` is a print's number, as a string, when the same wallet also holds the original. The burn then frees
 that number, so a new print could reuse it. If it is not `null`, tell the user before they sign.
 
+`reissuableBy` names who could mint this NFT again after the burn, which today is `FTX` or `null`. Tell the user this too.
+
 `/api/tx/simulate` returns `{ "report": … }` with the decoded `instructions`, `feeLamports`,
-`unitsConsumed`, `solanaInscriptions`, `reprintableNumber`, `logs`, and `error`. `error` is `null` when the simulated burn succeeded.
+`unitsConsumed`, `nftPicture`, `solanaInscriptions`, `reprintableNumber`, `reissuableBy`, `logs`, and `error`. `error` is `null` when the simulated burn succeeded.
 
 ### `/api/verify`
 
@@ -58,6 +61,7 @@ Returns `mint`, `compressed`, `teleburn` (the proof, or `null`) and `status`:
 | Status | Meaning |
 |---|---|
 | `teleburned` | A transaction burned this NFT and carried a teleburn memo. |
+| `reissued` | As above, but at least one copy exists on Solana now. |
 | `burned` | The NFT is gone, and no teleburn was found. |
 | `active` | The NFT still exists. |
 | `inconclusive` | The full history could not be read, so Kiln will not guess. |

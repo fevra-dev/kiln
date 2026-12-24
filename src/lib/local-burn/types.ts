@@ -59,7 +59,7 @@ export interface DasAsset {
   };
   content: {
     metadata: { name?: string; description?: string };
-    files?: Array<{ uri: string; mime?: string }>;
+    files?: Array<{ uri: string; mime?: string /** Helius's copy. */; cdn_uri?: string }>;
     json_uri?: string;
   };
   /** Absent for compressed and Core assets. */
@@ -90,6 +90,8 @@ export interface BuiltBurnTx {
   nftKind: NftKind['kind'];
   /** The NFT's on-chain name, cleaned for display. Anyone can choose a name: never trust it. */
   nftName: string | null;
+  /** Helius's copy of its picture. Anyone can choose a picture too. */
+  nftPicture: string | null;
   /** Data this burn leaves on Solana. The user must accept it before signing. */
   solanaInscriptions: SolanaInscription[];
   /** This print's number, if the burn lets the user print it again. The user must accept that too. */

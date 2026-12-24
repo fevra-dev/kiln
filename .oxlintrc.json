@@ -7,7 +7,18 @@
     "perf": "warn"
   },
   "rules": {
-    "no-eval": "error"
+    "no-eval": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "next/font/google",
+            "message": "It asks Google during every build, and a bad answer stops the release. Put the font in src/app/fonts and use next/font/local."
+          }
+        ]
+      }
+    ]
   },
   "ignorePatterns": [
     "dist/**",

@@ -100,12 +100,12 @@ function cursedFromCharms(charms: unknown): boolean {
 }
 
 /**
- * Extract burned flag from a charms array.
+ * Extract burned flag from a charms array, or null if there is none to read.
  * Ord sets "burned" as a charm for inscriptions on sats in OP_RETURN outputs.
  * Shared by both fetchFromOrdinals and fetchFromOrdinalsWallet.
  */
-function burnedFromCharms(charms: unknown): boolean {
-  if (!Array.isArray(charms)) return false;
+function burnedFromCharms(charms: unknown): boolean | null {
+  if (!Array.isArray(charms)) return null;
   return charms.includes('burned');
 }
 

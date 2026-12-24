@@ -9,8 +9,8 @@
  *  5. Normalize → cache with TTL → return
  */
 
-import { preflightCache, PreflightCache } from './cache';
-import { fetchFromOrdinals, fetchFromOrdinalsWallet, contentUrlFor } from './indexers';
+import { PreflightCache, preflightCache } from './cache';
+import { contentUrlFor, fetchFromOrdinals, fetchFromOrdinalsWallet } from './indexers';
 import type {
   IndexerCheck,
   IndexerError,
@@ -27,8 +27,8 @@ const INSCRIPTION_REGEX = /^[a-f0-9]{64}i[0-9]+$/;
 const TIP_HEIGHT_TIMEOUT_MS = 2_000;
 const BITCOIN_TIP_URL = 'https://mempool.space/api/blocks/tip/height';
 
-const TTL_CONFIRMED_DEEP = Infinity;
-const TTL_CONFIRMED_SHALLOW = 30_000;
+const TTL_BURNED = Infinity;
+const TTL_FOUND = 30_000;
 const TTL_NOT_FOUND = 30_000;
 const TTL_UNREACHABLE = 5_000;
 
@@ -41,9 +41,7 @@ export async function preflight(rawId: string): Promise<PreflightResponse> {
   const cached = preflightCache.get<PreflightResponse>(inscriptionId);
   if (cached) {
     const result: PreflightResponse = { ...cached, cached: true };
-    console.log(
-      `[preflight] id=${inscriptionId} result=${result.exists ? 'exists' : result.reason} indexer=${result.exists ? result.indexerUsed : 'none'} ms=0 cached=true`,
-    );
+    logAnswer(result, 0);
     return result;
   }
 
@@ -59,10 +57,7 @@ export async function preflight(rawId: string): Promise<PreflightResponse> {
       checkedAt: Date.now(),
     };
     preflightCache.set(inscriptionId, response, TTL_UNREACHABLE);
-    const ms = Date.now() - startTime;
-    console.log(
-      `[preflight] id=${inscriptionId} result=${response.reason} indexer=none ms=${ms} cached=false`,
-    );
+    logAnswer(response, Date.now() - startTime);
     return response;
   }
 
@@ -87,12 +82,10 @@ export async function preflight(rawId: string): Promise<PreflightResponse> {
 
   if (final) {
     const response = buildSuccess(final);
-    const ttl = response.confirmations >= 6 ? TTL_CONFIRMED_DEEP : TTL_CONFIRMED_SHALLOW;
+    const settled = response.confirmations >= 6 && response.burned === true;
+    const ttl = settled ? TTL_BURNED : TTL_FOUND;
     preflightCache.set(inscriptionId, response, ttl);
-    const ms = Date.now() - startTime;
-    console.log(
-      `[preflight] id=${inscriptionId} result=exists indexer=${response.indexerUsed} ms=${ms} cached=false`,
-    );
+    logAnswer(response, Date.now() - startTime);
     return response;
   }
 
@@ -116,11 +109,17 @@ export async function preflight(rawId: string): Promise<PreflightResponse> {
     response,
     reason === 'not_found' ? TTL_NOT_FOUND : TTL_UNREACHABLE,
   );
-  const ms = Date.now() - startTime;
-  console.log(
-    `[preflight] id=${inscriptionId} result=${response.reason} indexer=none ms=${ms} cached=false`,
-  );
+  logAnswer(response, Date.now() - startTime);
   return response;
+}
+
+function logAnswer(answer: PreflightResponse, ms: number) {
+  const result = answer.exists ? 'exists' : answer.reason;
+  const indexer = answer.exists ? answer.indexerUsed : 'none';
+  // eslint-disable-next-line no-console -- shows in the server's log which indexer answers
+  console.log(
+    `[preflight] id=${answer.inscriptionId} result=${result} indexer=${indexer} ms=${ms} cached=${answer.cached}`,
+  );
 }
 
 function buildSuccess(result: IndexerResult): PreflightSuccess {
@@ -170,5 +169,5 @@ export function __resetCacheForTests(): void {
   preflightCache.__resetCache();
 }
 
-export type { PreflightResponse, PreflightSuccess, PreflightNotFound };
-export { preflightCache, PreflightCache };
+export type { PreflightNotFound, PreflightResponse, PreflightSuccess };
+export { PreflightCache, preflightCache };

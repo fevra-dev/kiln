@@ -1,4 +1,4 @@
-import { preflight, __resetCacheForTests } from '@/lib/inscription-preflight';
+import { __resetCacheForTests, preflight } from '@/lib/inscription-preflight';
 
 const VALID_ID = '6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799i0';
 const TIP_HEIGHT = 875_440;
@@ -23,7 +23,12 @@ function setupTipHeightFetch(height: number = TIP_HEIGHT) {
 }
 
 function setupOrdinalsOk(
-  opts: { height?: number | null; bytes?: Uint8Array; contentLength?: number } = {},
+  opts: {
+    height?: number | null;
+    bytes?: Uint8Array;
+    contentLength?: number;
+    charms?: string[] | null;
+  } = {},
 ) {
   // ordinals.com path: TWO fetches (metadata + content)
   fetchMock.mockImplementationOnce(async (url: string) => {
@@ -39,7 +44,7 @@ function setupOrdinalsOk(
           timestamp: 1671049920,
           content_type: 'image/png',
           content_length: opts.contentLength ?? 3,
-          charms: ['uncommon'],
+          charms: opts.charms === undefined ? ['uncommon'] : opts.charms,
         }),
       };
     }
@@ -168,16 +173,29 @@ describe('preflight()', () => {
     if (!result.exists) expect(result.reason).toBe('all_unreachable');
   });
 
-  it('caches successful results indefinitely when confirmations >= 6', async () => {
+  it('notices within 30s that a confirmed inscription was burned', async () => {
+    jest.useFakeTimers();
     setupTipHeightFetch();
     setupOrdinalsOk();
-    await preflight(VALID_ID);
+    expect(await preflight(VALID_ID)).toMatchObject({ burned: false, cached: false });
+    jest.advanceTimersByTime(25_000);
+    expect(await preflight(VALID_ID)).toMatchObject({ burned: false, cached: true });
+    jest.advanceTimersByTime(10_000);
 
-    // Second call should hit cache; no new fetches.
-    const before = fetchMock.mock.calls.length;
-    const result2 = await preflight(VALID_ID);
-    expect(fetchMock.mock.calls.length).toBe(before);
-    if (result2.exists) expect(result2.cached).toBe(true);
+    setupTipHeightFetch();
+    setupOrdinalsOk({ charms: ['burned'] });
+    expect(await preflight(VALID_ID)).toMatchObject({ burned: true, cached: false });
+    jest.useRealTimers();
+  });
+
+  it('remembers a burned inscription, because that never changes', async () => {
+    jest.useFakeTimers();
+    setupTipHeightFetch();
+    setupOrdinalsOk({ charms: ['burned'] });
+    await preflight(VALID_ID);
+    jest.advanceTimersByTime(24 * 3_600_000);
+    expect(await preflight(VALID_ID)).toMatchObject({ burned: true, cached: true });
+    jest.useRealTimers();
   });
 
   it('caches successful results 30s when confirmations < 6', async () => {
@@ -194,6 +212,19 @@ describe('preflight()', () => {
     const callsBefore = fetchMock.mock.calls.length;
     await preflight(VALID_ID);
     expect(fetchMock.mock.calls.length).toBeGreaterThan(callsBefore);
+    jest.useRealTimers();
+  });
+
+  it('asks again after 30s when the indexer did not say whether it was burned', async () => {
+    jest.useFakeTimers();
+    setupTipHeightFetch();
+    setupOrdinalsOk({ charms: null });
+    expect(await preflight(VALID_ID)).toMatchObject({ burned: null });
+    jest.advanceTimersByTime(35_000);
+
+    setupTipHeightFetch();
+    setupOrdinalsOk();
+    expect(await preflight(VALID_ID)).toMatchObject({ burned: false });
     jest.useRealTimers();
   });
 

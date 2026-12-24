@@ -77,23 +77,23 @@ Future protocol versions MUST use a different prefix. The progression is: telebu
 
 To verify a teleburn, a verifier SHOULD:
 
-### Step 1: Validate Burn Transaction
+## Step 1: Validate Burn Transaction
 
 * Confirm transaction contains a Metaplex BurnV1 instruction  
 * Confirm token mint supply is now 0
 
-### Step 2: Parse Memo
+## Step 2: Parse Memo
 
 * Extract memo string from transaction  
 * Validate memo matches grammar (Section 3.1)  
 * Extract inscription ID
 
-### Step 3: Validate Inscription
+## Step 3: Validate Inscription
 
 * Query Bitcoin/Ordinals indexer for inscription ID  
 * Confirm inscription exists
 
-### Step 4: Optional Content Validation
+## Step 4: Optional Content Validation
 
 If content equivalence verification is required, fetch both the original Solana NFT metadata (pre-burn) and inscription content, compute SHA-256 hashes, and compare. This step is OPTIONAL and outside the core protocol.
 

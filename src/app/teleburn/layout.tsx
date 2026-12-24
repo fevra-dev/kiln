@@ -1,17 +1,10 @@
-/**
- * Teleburn Layout
- *
- * Wraps teleburn pages with wallet providers.
- * Sets page-specific metadata for teleburn pages.
- */
-
 import type { Metadata } from 'next';
 import { WalletProviders } from '@/components/wallet/WalletProviders';
 
 export const metadata: Metadata = {
-  title: 'Kiln | Teleburn',
+  title: 'Teleburn an NFT | Kiln',
   description:
-    'Permanently link Solana NFTs to Bitcoin Ordinals through cryptographic burning. Forging cryptographic burns with proof of burn. Irreversible. No custody.',
+    'Burn a Solana NFT and record which Bitcoin inscription replaces it, in one transaction that you sign. Nobody can undo it.',
 };
 
 export default function TeleburnLayout({ children }: { children: React.ReactNode }) {

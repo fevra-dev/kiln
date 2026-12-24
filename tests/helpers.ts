@@ -38,5 +38,23 @@ function refusesVersion(method: string, params: unknown, result: unknown) {
   return { error: { code: -32015, message } };
 }
 
+/** What fetch resolves to, for tests in jsdom, which has no Response. */
+export const httpAnswer = (body: string, status = 200) => ({
+  ok: status < 400,
+  json: async () => JSON.parse(body),
+});
+
+/** Gives the test an empty sessionStorage, which Node does not have. */
+export function stubSessionStorage(broken: Partial<Storage> = {}): void {
+  const kept = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => kept.get(key) ?? null,
+    setItem: (key: string, value: string) => void kept.set(key, value),
+    removeItem: (key: string) => void kept.delete(key),
+    ...broken,
+  };
+  Object.defineProperty(globalThis, 'sessionStorage', { value: storage, configurable: true });
+}
+
 export const RPC_URL = 'https://rpc.test/?api-key=SECRET';
 export const INSCRIPTION = '6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799i0';
