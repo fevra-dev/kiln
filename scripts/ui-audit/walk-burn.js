@@ -72,8 +72,8 @@ async (page) => {
     const log = [];
     const seen = { built: 0, sent: 0, asked: [], over: false };
     const say = (what, ok) => log.push(`${ok ? 'pass' : 'FAIL'} ${name}: ${what}`);
-    // ordinals.com refuses a headless browser, and Kiln answers 403 for a wallet that does not hold the NFT.
-    p.on('console', (m) => m.type() === 'error' && !/ordinals\.com|status of 403/.test(m.text()) && log.push(`${name} CONSOLE ${m.text().slice(0, 160)}`));
+    // The inscription's own scripts are blocked on purpose, and Kiln answers 403 for a wallet that does not hold the NFT.
+    p.on('console', (m) => m.type() === 'error' && !/Blocked script execution|status of 403/.test(m.text()) && log.push(`${name} CONSOLE ${m.text().slice(0, 160)}`));
     p.on('pageerror', (e) => log.push(`${name} ERROR ${String(e).slice(0, 160)}`));
     // An error in a handler would end the browser server, and a case may end while a request is open.
     const answer = (url, handler) => context.route(url, (route) => handler(route).catch((e) => seen.over || log.push(`${name} ROUTE ${String(e).slice(0, 160)}`)));
@@ -115,7 +115,7 @@ async (page) => {
       const box = p.locator('main input[type=checkbox]');
       await box.waitFor();
       await box.scrollIntoViewIfNeeded();
-      // Chromium can send a click made right after a scroll to the ordinals.com frame's old place.
+      // Chromium can send a click made right after a scroll to the inscription frame's old place.
       await p.waitForTimeout(250);
       await box.check();
       await button('Burn this NFT').scrollIntoViewIfNeeded();

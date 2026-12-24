@@ -19,7 +19,7 @@ describe('Content-Security-Policy', () => {
 
   it("loads pictures from Kiln, the inscription hosts and Helius's image server only", async () => {
     expect(await directive('img-src')).toBe(
-      "'self' data: https://ordinals.com https://turbo.ordinalswallet.com https://cdn.helius-rpc.com",
+      "'self' data: https://ord-lb.ordinalswallet.com https://cdn.helius-rpc.com",
     );
   });
 });

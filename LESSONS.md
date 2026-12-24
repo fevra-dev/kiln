@@ -4,6 +4,16 @@ Newest first. Words marked with * are in the glossary at the bottom.
 
 ## 2026-12-24 — The new look
 
+### 21. An error we call "expected" is an error we stop seeing
+
+**What happened.** Review shows the Bitcoin inscription inside Kiln. ordinals.com began to refuse that, so people saw a broken-page icon. Our browser
+scripts had seen it on every run. They skipped it, because a comment said that ordinals.com refuses automated browsers.
+
+**Why it was dangerous.** The picture is how people see that they chose the right inscription, and a burn is final. All 800 tests passed, and it went live.
+
+**What we do now.** The art comes from a host that answers, and the scripts skip only two errors by name: scripts we block ourselves, and Kiln's own 403.
+Before calling an error expected, look at the screen it happens on.
+
 ### 20. A build that asks the internet can fail without a change
 
 **What happened.** The first preview of the new look did not build. Next.js downloads the typeface from Google during every

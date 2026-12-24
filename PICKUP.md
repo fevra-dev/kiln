@@ -4,8 +4,8 @@
 
 ## Exact next task
 
-**The operator:** the new look has been live on kiln.hot since 2026-12-24. Do the "By hand" list below, starting with the Bitcoin preview in Review, then
-step 5: the first real burns. **Claude:** if the Bitcoin preview is broken in a normal browser, fix that first.
+**The operator:** the new look has been live on kiln.hot since 2026-12-24. Merge `feat/show-both-pictures`, do the "By hand" list below, then
+step 5: the first real burns.
 
 | Work | Where |
 |---|---|
@@ -42,8 +42,9 @@ the seven documents answer 200. The API lists a wallet's NFTs, simulates a regul
 **The typeface is Geist Mono**, for everything (the operator's choice on 2026-12-24, over JetBrains Mono and four others). To change it again, replace
 the file in `src/app/fonts` and its licence, edit `src/app/layout.tsx`, then remake `public/share.png` with `scripts/ui-audit/share-image.js`.
 
-**Open question: the Bitcoin preview in Review.** On 2026-12-24 ordinals.com answered an automated browser with a Cloudflare check (403), which cannot load
-in a frame, so a broken-page icon showed. The old look used the same frame. Look at it in a normal browser.
+**Pictures, on `feat/show-both-pictures`.** ordinals.com refuses to load inside another site, so inscriptions now come from `ord-lb.ordinalswallet.com`
+(`contentUrlFor`, and `INSCRIPTIONS` in `next.config.js`). Choose shows the art too. A pasted address that is not in the wallet's list gets its name and
+picture from `/api/nft`. Inscriptions that are web pages drawn by scripts stay blank, because Kiln blocks their scripts.
 
 **Checked on 2026-12-24** in Chrome against the production build, with a stand-in wallet and nothing sent: every script in `scripts/ui-audit/walk-*.js`,
 and `sweep-pages.js` (12 pages, 11 window sizes). Also 200% zoom, keyboard focus, reduced motion. `pnpm simulate:burns`: the 26 samples answer as

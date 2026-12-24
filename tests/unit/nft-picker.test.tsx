@@ -25,6 +25,8 @@ let container: HTMLElement;
 let root: Root;
 let chosen: string;
 let asked: Array<{
+  url: string;
+  mint?: string;
   wallet: string;
   signal: AbortSignal;
   answer(body: object, status?: number): Promise<void>;
@@ -81,10 +83,11 @@ beforeEach(() => {
   asked = [];
   watched = [];
   global.fetch = jest.fn(
-    (_url: string, init: RequestInit) =>
+    (url: string, init: RequestInit) =>
       new Promise((resolve) => {
         asked.push({
-          wallet: JSON.parse(String(init.body)).wallet,
+          url,
+          ...JSON.parse(String(init.body)),
           signal: init.signal as AbortSignal,
           answer: (body, status) =>
             act(async () => resolve(httpAnswer(JSON.stringify(body), status))),
@@ -229,6 +232,27 @@ describe('choosing', () => {
     expect(input()).toBeNull();
     expect(text()).toContain('98HS6b3L…pi3ScQFg');
     expect(text()).not.toContain('Unnamed NFT');
+  });
+
+  it('looks up a pasted address that the list does not have, and shows its name and picture', async () => {
+    await open([nft(COPY, 'Another')]);
+    await type(MINT);
+    expect(asked.at(-1)).toMatchObject({ url: '/api/nft', mint: MINT });
+    await asked.at(-1)?.answer({ nft: nft(MINT, 'Mad Lads #8825', `${PICTURE}1`) });
+    expect(text()).toContain('Mad Lads #8825');
+    await watched.at(-1)?.see();
+    expect(images().map(({ src }) => src)).toEqual([`${PICTURE}1`]);
+  });
+
+  it('looks nothing up for an address in the list, and still takes one that the look-up fails for', async () => {
+    await open([nft(COPY, 'Another')]);
+    await type(COPY);
+    expect(asked).toHaveLength(1);
+    await press(button('Change'));
+    await type(MINT);
+    await asked.at(-1)?.answer({ error: 'down' }, 503);
+    expect(chosen).toBe(MINT);
+    expect(images()).toHaveLength(0);
   });
 
   it('waits for the end of an address typed by hand, whose beginning may be an address too', async () => {

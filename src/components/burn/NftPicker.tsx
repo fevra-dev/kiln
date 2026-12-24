@@ -5,6 +5,7 @@ import { Working } from '@/components/kiln/Working';
 import { Field } from '@/components/ui/Field';
 import { ShortId, shorten } from '@/components/ui/ShortId';
 import { linkClass } from '@/components/ui/TextLink';
+import { useNft } from '@/lib/hooks/useNft';
 import { useNftList } from '@/lib/hooks/useNftList';
 import type { ListedNft } from '@/lib/nft-list';
 import { repeatedNames, searchNfts } from '@/lib/nft-search';
@@ -34,6 +35,9 @@ export function NftPicker({ wallet, value, onChoose }: NftPickerProps) {
   const [query, setQuery] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [rowCount, setRowCount] = useState(ROWS_AT_FIRST);
+  const isChosen = isValidPublicKey(value) && !isTyping;
+  const inList = nfts.find(({ id }) => id === value);
+  const lookedUp = useNft(isChosen && !inList && list !== 'loading' ? value : null);
   const picker = useRef<HTMLDivElement>(null);
   const focusNext = useRef<string | null>(null);
 
@@ -54,8 +58,8 @@ export function NftPicker({ wallet, value, onChoose }: NftPickerProps) {
     onChoose(address ?? '');
   };
 
-  if (isValidPublicKey(value) && !isTyping) {
-    const chosen = nfts.find(({ id }) => id === value);
+  if (isChosen) {
+    const chosen = inList ?? lookedUp;
     return (
       <div ref={picker} className="flex items-center gap-4">
         <NftPicture src={chosen?.picture ?? null} size={64} />

@@ -19,7 +19,7 @@ The user connects a wallet and signs; Kiln never touches private keys.
 
 ## Architecture — the burn path
 
-`BurnPage` (`src/components/burn/`) has three steps. **Choose:** `/api/nfts` lists the wallet's NFTs. **Review:** `/api/tx/simulate` tests the burn.
+`BurnPage` (`src/components/burn/`) has three steps. **Choose:** `/api/nfts` lists the wallet's NFTs, `/api/nft` names a pasted one. **Review:** `/api/tx/simulate` tests the burn.
 **Burn:** `/api/tx/burn-memo` → wallet signs → `/api/rpc` sends.
 
 `src/lib/review-gate.ts` alone decides whether Review may burn, and `src/lib/send-burn.ts` alone signs, sends and confirms. Put a new safeguard there, not in

@@ -8,6 +8,7 @@ import { WalletRow } from '@/components/wallet/WalletRow';
 import { bitcoinAnswer, type Choice, inscriptionIdFrom, whatIsMissing } from '@/lib/burn-input';
 import { useInscriptionPreflight } from '@/lib/hooks/useInscriptionPreflight';
 import { isValidInscriptionId } from '@/lib/teleburn';
+import { InscriptionArt } from './InscriptionArt';
 import { NftPicker } from './NftPicker';
 
 interface ChooseStepProps {
@@ -66,6 +67,9 @@ export function ChooseStep({ choice, onChange, onReview }: ChooseStepProps) {
         <p role="status" className="mt-2 min-h-[24px]">
           {bitcoinAnswer(inscriptionId, bitcoin)}
         </p>
+        <div className="mt-2">
+          <InscriptionArt inscriptionId={inscriptionId} bitcoin={bitcoin} />
+        </div>
       </div>
       <Button
         type="submit"

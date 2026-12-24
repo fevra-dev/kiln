@@ -10,7 +10,7 @@ export interface Choice {
   inscriptionId: string;
 }
 
-type Bitcoin = Pick<UsePreflightResult, 'state' | 'result'>;
+export type Bitcoin = Pick<UsePreflightResult, 'state' | 'result'>;
 
 const PASTED_ID =
   /^(?:https:\/\/ordinals\.com\/(?:inscription|content)\/)?([0-9a-f]{64}i\d+)(?:[/?#].*)?$/i;
