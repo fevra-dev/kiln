@@ -115,6 +115,10 @@ describe('postJson', () => {
 it('displayText removes invisible and direction-changing characters', () => {
   expect(displayText('Mad\u202E Lad\u0000\u200Bs ')).toBe('Mad Lads');
   expect(displayText('\u200B')).toBeNull();
+  for (const unseen of ['\u034F', '\uFE0F', '\u3164', '\u2800', '\u{E0100}']) {
+    expect(displayText(`Mad${unseen} Lads`)).toBe('Mad Lads');
+    expect(displayText(unseen)).toBeNull();
+  }
   expect(displayText(undefined)).toBeNull();
   expect(displayText('x'.repeat(500))).toHaveLength(80);
 });

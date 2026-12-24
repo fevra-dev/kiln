@@ -1,7 +1,7 @@
 'use client';
 
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BurnDisclosures } from '@/lib/burn-disclosures';
 import type { ExpectedBurn } from '@/lib/burn-tx-check';
 import { confirmSignature } from '@/lib/confirm-signature';
@@ -43,6 +43,14 @@ export function useBurn() {
   const [burn, setBurn] = useState<Burn | null>(null);
   const [send] = useState(() => once(sendBurn));
   const [ask] = useState(() => once(confirmSignature));
+  const isOpen = useRef(false);
+
+  useEffect(() => {
+    isOpen.current = true;
+    return () => {
+      isOpen.current = false;
+    };
+  }, []);
 
   const learn = useCallback((news: Partial<Burn>) => {
     setBurn((current) => current && { ...current, ...news });
@@ -60,6 +68,7 @@ export function useBurn() {
         if (!signTransaction) throw new Error('This wallet cannot sign transactions.');
         return signTransaction(tx);
       },
+      isOpen: () => isOpen.current,
       connection,
       onSent: (signature) => learn({ view: 'sending', signature, sentAt: Date.now() }),
     });
@@ -77,7 +86,7 @@ export function useBurn() {
     learn({ asking: true, mayStartOver: false });
     const last = await answer;
     if (last === 'confirmed' || last === 'failed') {
-      clearPendingBurn();
+      clearPendingBurn(signature);
       learn({ asking: false, view: last });
     } else {
       learn({ asking: false, mayStartOver: mayStartOver(sentAt, Date.now(), last) });
@@ -93,10 +102,11 @@ export function useBurn() {
     if (burn?.signature && burn.sentAt !== null) askSolana(burn.signature, burn.sentAt);
   };
 
+  const signature = burn?.signature ?? null;
   const forget = useCallback(() => {
-    clearPendingBurn();
+    clearPendingBurn(signature);
     setBurn(null);
-  }, []);
+  }, [signature]);
 
   const finish = useCallback(() => learn({ burnedAway: true }), [learn]);
 

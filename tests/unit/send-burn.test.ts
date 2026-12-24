@@ -2,7 +2,7 @@ import { SendTransactionError, VersionedTransaction } from '@solana/web3.js';
 import bs58 from 'bs58';
 import { buildBurnMemoTransaction } from '@/lib/local-burn/build-burn-memo-tx';
 import type { BuiltBurnTx, DasAsset } from '@/lib/local-burn/types';
-import { readPendingBurn } from '@/lib/pending-burn';
+import { readPendingBurn, savePendingBurn } from '@/lib/pending-burn';
 import { onBack, once, sendBurn } from '@/lib/send-burn';
 import { INSCRIPTION, mainnet, mockRpc, RPC_URL, stubSessionStorage } from '../helpers';
 
@@ -53,6 +53,7 @@ async function setUp({ status = LANDED as unknown } = {}) {
     name: 'Mad Lads #1',
     accepted: ACCEPTED,
     currentWallet: jest.fn((): string | null => burn.owner),
+    isOpen: jest.fn(() => true),
     signTransaction,
     connection: connection as unknown as Parameters<typeof sendBurn>[0]['connection'],
     onSent: jest.fn(),
@@ -122,6 +123,14 @@ describe('sendBurn', () => {
       expect(signTransaction).not.toHaveBeenCalled();
     });
 
+    it('when the page was left while the server builds', async () => {
+      const { args, signTransaction } = await setUp();
+      args.isOpen.mockReturnValue(false);
+      expect(await sendBurn(args)).toMatchObject({ status: 'not-sent' });
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+      expect(signTransaction).not.toHaveBeenCalled();
+    });
+
     it('when the server refuses, and gives its reason', async () => {
       const { args, signTransaction } = await setUp();
       serverAnswers({ error: 'This NFT is frozen.' }, 422);
@@ -140,6 +149,35 @@ describe('sendBurn', () => {
     expect(connection.sendRawTransaction).not.toHaveBeenCalled();
     expect(args.onSent).not.toHaveBeenCalled();
     expect(readPendingBurn()).toBeNull();
+  });
+
+  it('sends nothing when the user approves after leaving the page', async () => {
+    const { args, connection, signTransaction } = await setUp();
+    signTransaction.mockImplementation(async (tx) => {
+      args.isOpen.mockReturnValue(false);
+      tx.signatures[0] = SIGNATURE_BYTES;
+      return tx;
+    });
+    expect(await sendBurn(args)).toMatchObject({ status: 'not-sent' });
+    expect(connection.sendRawTransaction).not.toHaveBeenCalled();
+    expect(readPendingBurn()).toBeNull();
+  });
+
+  it('leaves the record of another burn alone', async () => {
+    const { args, connection } = await setUp();
+    const other = {
+      signature: bs58.encode(new Uint8Array(64).fill(8)),
+      mint: args.burn.mint,
+      inscriptionId: OTHER_INSCRIPTION,
+      name: null,
+      sentAt: 1,
+    };
+    connection.getSignatureStatuses.mockImplementation(async () => {
+      savePendingBurn(other);
+      return { context: { slot: 1 }, value: [LANDED] };
+    });
+    expect(await sendBurn(args)).toEqual({ status: 'confirmed', signature: SIGNATURE });
+    expect(readPendingBurn()).toEqual(other);
   });
 
   it('has already remembered the burn when it is sent', async () => {
@@ -161,15 +199,25 @@ describe('sendBurn', () => {
 
   it("reports a refusal by Solana as not sent, in Solana's words only", async () => {
     const { args, connection } = await setUp();
-    connection.sendRawTransaction.mockRejectedValue(refusal('Blockhash not found'));
-    expect(await sendBurn(args)).toEqual({ status: 'not-sent', reason: 'Blockhash not found' });
+    connection.sendRawTransaction.mockRejectedValue(
+      refusal('Transaction simulation failed: Blockhash not found'),
+    );
+    expect(await sendBurn(args)).toEqual({
+      status: 'not-sent',
+      reason: 'Transaction simulation failed: Blockhash not found',
+    });
     expect(connection.getSignatureStatuses).not.toHaveBeenCalled();
     expect(args.onSent).not.toHaveBeenCalled();
     expect(readPendingBurn()).toBeNull();
   });
 
   it.each([
-    ['already processed', refusal('This transaction has already been processed')],
+    [
+      'already processed',
+      refusal('Transaction simulation failed: This transaction has already been processed'),
+    ],
+    ['an unclear answer from the server', refusal('Internal error')],
+    ['a server that gave up waiting', refusal('Request timed out')],
     ['a lost connection', new TypeError('Failed to fetch')],
   ])('asks the chain after %s, because the burn may have landed', async (_label, error) => {
     const { args, connection } = await setUp();

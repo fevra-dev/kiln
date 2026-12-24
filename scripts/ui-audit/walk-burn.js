@@ -212,6 +212,23 @@ async (page) => {
       await picture('review');
       say(`back on ${await step()}, signed ${await signatures()}`, (await step()) === 'Review' && (await signatures()) === 0 && seen.sent === 0);
     }, { change: async (body, p) => { await p.evaluate((a) => window.changeAccount(a), OTHER_WALLET); return body; } }),
+    walk('left-early', async ({ p, say, seen, signatures, pressBurn }) => {
+      await pressBurn();
+      await p.getByRole('link', { name: 'Docs' }).click();
+      await p.waitForURL(`${ORIGIN}/docs`);
+      await p.waitForTimeout(3000);
+      say(`left while Kiln builds: wallet asked ${await signatures()}, sent ${seen.sent}`, (await signatures()) === 0 && seen.sent === 0);
+    }, { change: async (body) => { await new Promise((resolve) => setTimeout(resolve, 2000)); return body; } }),
+    walk('left-late', async ({ p, say, seen, step, signatures, pressBurn }) => {
+      await pressBurn();
+      await p.waitForFunction(() => window.signatures === 1);
+      await p.getByRole('link', { name: 'Docs' }).click();
+      await p.waitForURL(`${ORIGIN}/docs`);
+      await p.waitForTimeout(2500);
+      say(`left while the wallet asks: wallet asked ${await signatures()}, sent ${seen.sent}`, (await signatures()) === 1 && seen.sent === 0);
+      await p.goto(`${ORIGIN}/teleburn`);
+      say('nothing is remembered', (await step()) === 'Choose');
+    }),
     walk('no-sol', async ({ p, say, button, picture }) => {
       await p.getByRole('alert').filter({ hasText: /./ }).first().waitFor();
       await picture('review');

@@ -6,8 +6,9 @@ const SMALL = '/cdn-cgi/image/width=192/';
 
 /** The address of Helius's copy of an NFT's picture, or null. No other host is ever answered (ADR-0020). */
 export function pictureUrl(asset: Pick<DasAsset, 'content'>): string | null {
-  for (const { cdn_uri } of asset.content?.files ?? []) {
-    const allowed = onImageServer(cdn_uri);
+  const files: unknown = asset.content?.files;
+  for (const file of Array.isArray(files) ? files : []) {
+    const allowed = onImageServer(file?.cdn_uri);
     if (allowed !== null) return allowed.replace(FULL_SIZE, SMALL);
   }
   return null;

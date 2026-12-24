@@ -38,12 +38,17 @@ export function readPendingBurn(): PendingBurn | null {
     const stored = sessionStorage.getItem(KEY);
     if (stored !== null) return pendingBurnSchema.parse(JSON.parse(stored));
   } catch {
-    clearPendingBurn();
+    emptyStorage();
   }
   return null;
 }
 
-export function clearPendingBurn(): void {
+/** Another burn may have been stored since, and its record stays. */
+export function clearPendingBurn(signature: string | null): void {
+  if (readPendingBurn()?.signature === signature) emptyStorage();
+}
+
+function emptyStorage(): void {
   try {
     sessionStorage.removeItem(KEY);
   } catch {

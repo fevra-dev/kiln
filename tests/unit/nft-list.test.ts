@@ -42,6 +42,10 @@ describe('pictureUrl', () => {
   it('answers nothing for an NFT without files or content', () => {
     expect(pictureUrl(withFiles())).toBeNull();
     expect(pictureUrl({ content: { metadata: {} } })).toBeNull();
+    for (const files of [{}, 'x', [null], [7]]) {
+      const damaged = { content: { files } } as unknown as Parameters<typeof pictureUrl>[0];
+      expect(pictureUrl(damaged)).toBeNull();
+    }
     expect(pictureUrl({} as Parameters<typeof pictureUrl>[0])).toBeNull();
   });
 

@@ -22,6 +22,8 @@ export interface SendBurnArgs {
   name: string | null;
   accepted: BurnDisclosures;
   currentWallet: () => string | null;
+  /** Whether the page that shows this burn is still there. Nothing is signed or sent without it. */
+  isOpen: () => boolean;
   signTransaction: (tx: VersionedTransaction) => Promise<VersionedTransaction>;
   connection: Pick<Connection, 'sendRawTransaction' | 'getSignatureStatuses'>;
   /** Called once the burn is on its way, or may be. */
@@ -29,8 +31,11 @@ export interface SendBurnArgs {
 }
 
 export async function sendBurn(args: SendBurnArgs): Promise<BurnOutcome> {
-  const { burn, name, accepted, currentWallet, signTransaction, connection, onSent } = args;
+  const { burn, name, accepted, currentWallet, isOpen, signTransaction, connection, onSent } = args;
   const walletChanged = () => currentWallet() !== burn.owner;
+  const assertOpen = () => {
+    if (!isOpen()) throw new Error('You left the page, so nothing was sent.');
+  };
 
   let signature: string;
   let signedBytes: Uint8Array;
@@ -43,8 +48,10 @@ export async function sendBurn(args: SendBurnArgs): Promise<BurnOutcome> {
     checkBurnTransaction(unsigned, burn);
     assertAsAccepted(accepted, built);
     if (walletChanged()) return { status: 'wallet-changed' };
+    assertOpen();
 
     const signed = await signTransaction(unsigned);
+    assertOpen();
     signature = bs58.encode(signed.signatures[0] ?? new Uint8Array());
     signedBytes = signed.serialize();
   } catch (error) {
@@ -57,7 +64,7 @@ export async function sendBurn(args: SendBurnArgs): Promise<BurnOutcome> {
     await connection.sendRawTransaction(signedBytes, { preflightCommitment: 'confirmed' });
   } catch (error) {
     if (wasRefused(error)) {
-      clearPendingBurn();
+      clearPendingBurn(signature);
       return { status: 'not-sent', reason: reasonOf(error) };
     }
   }
@@ -65,7 +72,7 @@ export async function sendBurn(args: SendBurnArgs): Promise<BurnOutcome> {
 
   const answer = await confirmSignature(connection, signature);
   if (answer !== 'confirmed' && answer !== 'failed') return { status: 'unanswered', signature };
-  clearPendingBurn();
+  clearPendingBurn(signature);
   return { status: answer, signature };
 }
 
@@ -81,9 +88,13 @@ export function once<Args extends unknown[], Answer>(run: (...args: Args) => Pro
   };
 }
 
-/** Solana refusing it means nothing was sent. A lost connection does not mean that. */
-function wasRefused(error: unknown): boolean {
-  return error instanceof SendTransactionError && !/already been processed/i.test(error.message);
+/** Only a failed test before sending means that nothing was sent. After any other error the burn may have landed. */
+function wasRefused(error: unknown): error is SendTransactionError {
+  if (!(error instanceof SendTransactionError)) return false;
+  const { message } = error.transactionError;
+  return (
+    /^Transaction simulation failed/i.test(message) && !/already been processed/i.test(message)
+  );
 }
 
 function reasonOf(error: unknown): string {

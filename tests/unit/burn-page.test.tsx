@@ -297,6 +297,23 @@ it('keeps the very same button from Review to the end', async () => {
   expect(button?.textContent).toBe('Your NFT is burned.');
 });
 
+it('tells a burn that its page was left', async () => {
+  await goToBurn();
+  const { isOpen } = last(mockSent).args;
+  expect(isOpen()).toBe(true);
+  await closePage();
+  expect(isOpen()).toBe(false);
+  await openPage();
+  expect(isOpen()).toBe(false);
+});
+
+it('names both IDs above the last tick', async () => {
+  await goToReview();
+  expect(text()).toMatch(
+    /destroys NFT 98HS6b3L…pi3ScQFg for good and records inscription \w{8}…\w{8} in its place/,
+  );
+});
+
 describe('while there is no answer', () => {
   const states = {
     waiting: async () => undefined,
@@ -328,6 +345,8 @@ describe('while there is no answer', () => {
     expect(status()).toBe("Sent, but Solana hasn't confirmed it. It may still go through.");
     expect(names('main button')).toContain('Check again');
     expect(names('main button')).not.toContain('Review again');
+    expect(names('main button')).not.toContain('Not burned');
+    expect(names('main button')).not.toContain('Your NFT is burned.');
   });
 });
 

@@ -23,7 +23,10 @@ describe('the remembered burn', () => {
     expect(readPendingBurn()).toBeNull();
     savePendingBurn(BURN);
     expect(readPendingBurn()).toEqual(BURN);
-    clearPendingBurn();
+    clearPendingBurn(null);
+    clearPendingBurn('another');
+    expect(readPendingBurn()).toEqual(BURN);
+    clearPendingBurn(BURN.signature);
     expect(readPendingBurn()).toBeNull();
   });
 
@@ -53,7 +56,7 @@ it('a browser that blocks storage never stops a burn', () => {
   };
   stubSessionStorage({ getItem: blocked, setItem: blocked, removeItem: blocked });
   expect(() => savePendingBurn(BURN)).not.toThrow();
-  expect(() => clearPendingBurn()).not.toThrow();
+  expect(() => clearPendingBurn(BURN.signature)).not.toThrow();
   expect(readPendingBurn()).toBeNull();
 });
 
