@@ -5,12 +5,12 @@ import type { ReactNode } from 'react';
 import type { ButtonState } from '@/components/kiln/BurnButton';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { Details } from '@/components/ui/Details';
+import { Fact } from '@/components/ui/Fact';
 import { ShortId } from '@/components/ui/ShortId';
 import { linkClass, TextLink } from '@/components/ui/TextLink';
 import type { Burn } from '@/lib/hooks/useBurn';
 import type { BurnView } from '@/lib/send-burn';
 import { buildTeleburnMemo } from '@/lib/teleburn';
-import { Fact } from './TechnicalDetails';
 
 export const BUTTON_STATES: Record<BurnView, ButtonState> = {
   waiting: 'wallet',

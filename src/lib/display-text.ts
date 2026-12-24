@@ -9,3 +9,11 @@ export function displayText(value: unknown): string | null {
     .slice(0, MAX_LENGTH);
   return clean || null;
 }
+
+/** Solana gives its times in seconds. */
+export function displayTime(seconds: number): string {
+  return new Date(seconds * 1000).toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+}

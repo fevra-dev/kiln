@@ -1,8 +1,9 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import { Details } from '@/components/ui/Details';
+import { Fact } from '@/components/ui/Fact';
 import { linkClass } from '@/components/ui/TextLink';
+import { downloadJson } from '@/lib/download-json';
 import type { DryRunReport } from '@/lib/dry-run';
 
 export function TechnicalDetails({
@@ -39,21 +40,6 @@ export function TechnicalDetails({
   );
 }
 
-export function Fact({ name, children }: { name: string; children: ReactNode }) {
-  return (
-    <div>
-      <dt className="font-bold">{name}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
-
 function downloadReceipt(report: DryRunReport) {
-  const receipt = JSON.stringify({ mode: 'dry-run', ...report }, null, 2);
-  const url = URL.createObjectURL(new Blob([receipt], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `teleburn-rehearsal-${Date.now()}.json`;
-  link.click();
-  URL.revokeObjectURL(url);
+  downloadJson(`teleburn-rehearsal-${Date.now()}.json`, { mode: 'dry-run', ...report });
 }
