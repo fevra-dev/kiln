@@ -183,6 +183,16 @@ describe('/history', () => {
     expect(text()).not.toContain('older teleburns may be missing');
   });
 
+  it("never shows one wallet's list under another", async () => {
+    await show(<HistoryPage />);
+    await lastAsked().answer({ teleburns: [TELEBURN], complete: true });
+    expect(text()).toContain('1 teleburn');
+    mockWallet = OTHER_NFT;
+    await show(<HistoryPage />);
+    expect(text()).not.toContain('1 teleburn');
+    expect(text()).toContain('Reading its history on Solana…');
+  });
+
   it('says that a long history may hide some, and never says "none" about it', async () => {
     await show(<HistoryPage />);
     await lastAsked().answer({ teleburns: [], complete: false });

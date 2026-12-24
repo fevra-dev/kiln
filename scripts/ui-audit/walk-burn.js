@@ -31,6 +31,7 @@ async (page) => {
       async signTransaction(tx) {
         window.signatures += 1;
         await new Promise((resolve) => setTimeout(resolve, 1200));
+        while (window.walletWaits) await new Promise((resolve) => setTimeout(resolve, 50));
         if (refuses) throw Object.assign(new Error('User rejected the request.'), { code: 4001 });
         tx.signatures[0] = new Uint8Array(64).fill(7);
         return tx;
@@ -217,13 +218,16 @@ async (page) => {
       await p.getByRole('link', { name: 'Docs' }).click();
       await p.waitForURL(`${ORIGIN}/docs`);
       await p.waitForTimeout(3000);
+      say('Kiln had built the burn', seen.built === 1);
       say(`left while Kiln builds: wallet asked ${await signatures()}, sent ${seen.sent}`, (await signatures()) === 0 && seen.sent === 0);
-    }, { change: async (body) => { await new Promise((resolve) => setTimeout(resolve, 2000)); return body; } }),
+    }, { change: async (body, p) => { await p.waitForURL(`${ORIGIN}/docs`); await p.waitForTimeout(500); return body; } }),
     walk('left-late', async ({ p, say, seen, step, signatures, pressBurn }) => {
+      await p.evaluate(() => { window.walletWaits = true; });
       await pressBurn();
       await p.waitForFunction(() => window.signatures === 1);
       await p.getByRole('link', { name: 'Docs' }).click();
       await p.waitForURL(`${ORIGIN}/docs`);
+      await p.evaluate(() => { window.walletWaits = false; });
       await p.waitForTimeout(2500);
       say(`left while the wallet asks: wallet asked ${await signatures()}, sent ${seen.sent}`, (await signatures()) === 1 && seen.sent === 0);
       await p.goto(`${ORIGIN}/teleburn`);
