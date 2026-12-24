@@ -7,7 +7,7 @@ import { RpcResponseError, rpcCall, serverRpcUrl } from '@/lib/server-rpc';
 
 const MAX_BODY_BYTES = 8_192;
 
-/** Only what the wizard calls. Anything else would lend our quota to strangers. */
+/** Only what the burn page calls. Anything else would lend our quota to strangers. */
 const rpcRequestSchema = z.object({
   jsonrpc: z.literal('2.0'),
   id: z.union([z.string(), z.number()]),

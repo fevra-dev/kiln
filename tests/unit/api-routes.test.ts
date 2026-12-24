@@ -78,7 +78,7 @@ describe('API routes', () => {
     expect(new Set(urls)).toEqual(new Set([RPC_URL]));
   });
 
-  it('forwards only the methods the wizard needs', async () => {
+  it('forwards only the methods the burn page needs', async () => {
     mockRpc({ getSignatureStatuses: { value: [null] }, getBalance: { value: 5 } });
     const allowed = await call('rpc', rpcBody('getSignatureStatuses', [[]]));
     expect(allowed.status).toBe(200);

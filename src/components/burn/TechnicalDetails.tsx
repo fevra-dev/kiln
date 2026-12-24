@@ -39,7 +39,7 @@ export function TechnicalDetails({
   );
 }
 
-function Fact({ name, children }: { name: string; children: ReactNode }) {
+export function Fact({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div>
       <dt className="font-bold">{name}</dt>

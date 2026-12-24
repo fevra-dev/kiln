@@ -3,7 +3,7 @@ import bs58 from 'bs58';
 import { buildBurnMemoTransaction } from '@/lib/local-burn/build-burn-memo-tx';
 import type { BuiltBurnTx, DasAsset } from '@/lib/local-burn/types';
 import { readPendingBurn } from '@/lib/pending-burn';
-import { onBack, sendBurn } from '@/lib/send-burn';
+import { onBack, once, sendBurn } from '@/lib/send-burn';
 import { INSCRIPTION, mainnet, mockRpc, RPC_URL, stubSessionStorage } from '../helpers';
 
 const BLOCKHASH = 'EkSnNWid2cvwEVnVx9aBqawnmiCNiDgp3gUdkDPTKN1N';
@@ -195,6 +195,24 @@ describe('sendBurn', () => {
       jest.useRealTimers();
     }
     expect(readPendingBurn()).toMatchObject({ signature: SIGNATURE });
+  });
+});
+
+describe('once', () => {
+  it('asks the wallet once, however often Burn is pressed before the answer', async () => {
+    const { args, signTransaction } = await setUp();
+    const send = once(sendBurn);
+    const first = send(args);
+    expect(send(args)).toBeNull();
+    expect(await first).toEqual({ status: 'confirmed', signature: SIGNATURE });
+    expect(send(args)).not.toBeNull();
+    expect(signTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it('can be used again after a failure', async () => {
+    const fail = once(() => Promise.reject(new Error('no')));
+    await expect(fail()).rejects.toThrow('no');
+    await expect(fail()).rejects.toThrow('no');
   });
 });
 

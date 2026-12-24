@@ -2,7 +2,8 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { BurnPage } from '@/components/burn/BurnPage';
-import type { DryRunReport } from '@/lib/dry-run';
+import type { BurnDisclosures } from '@/lib/burn-disclosures';
+import type { SendBurnArgs } from '@/lib/send-burn';
 import { httpAnswer, INSCRIPTION } from '../helpers';
 
 const MINT = '98HS6b3LySdiyGmiq3LsJTsVndTd68wH7KGpi3ScQFg';
@@ -10,18 +11,22 @@ const WALLET = '9aK8B44zaXskqtYadaSBSqtrtp9yCiGndeDRmMzP7bBP';
 const OTHER_WALLET = '8vizj4VUCM44RJgkPgzm6oG852KgVN5iFfYyFq9HBAFR';
 
 let mockWallet: string | null;
+let mockAccepted: BurnDisclosures[];
 jest.mock('@solana/wallet-adapter-react', () => ({
   useWallet: () => ({ publicKey: mockWallet === null ? null : { toBase58: () => mockWallet } }),
+  useConnection: () => ({ connection: {} }),
 }));
 jest.mock('@/lib/burn-tx-check', () => ({}));
 jest.mock('@/components/wallet/WalletRow', () => ({ WalletRow: () => <p>wallet row</p> }));
 jest.mock('@/lib/hooks/useInscriptionPreflight', () => ({
   useInscriptionPreflight: () => ({ state: 'loading', result: null }),
 }));
-jest.mock('@/components/wizard/Step4Execute', () => ({
-  Step4Execute: ({ accepted }: { accepted: DryRunReport | null }) => (
-    <p id="burning">{accepted?.reissuableBy}</p>
-  ),
+jest.mock('@/lib/send-burn', () => ({
+  ...jest.requireActual('@/lib/send-burn'),
+  sendBurn: ({ accepted }: SendBurnArgs) => {
+    mockAccepted.push(accepted);
+    return new Promise(() => undefined);
+  },
 }));
 
 const goodReport = {
@@ -110,6 +115,7 @@ beforeEach(() => {
   sessionStorage.clear();
   window.history.replaceState({}, '', '/teleburn');
   mockWallet = WALLET;
+  mockAccepted = [];
   report = goodReport;
   bitcoin = found;
   tests = [];
@@ -157,7 +163,7 @@ it('offers no button before the test has answered, then burns only with every bo
   expect(text()).toContain('Your wallet asks you once more after this.');
   await press('Burn this NFT');
   expect(currentStep()).toBe('Burn');
-  expect(container.querySelector('#burning')?.textContent).toBe('FTX');
+  expect(mockAccepted).toEqual([report]);
 });
 
 it('shows both whole IDs, and the name on a line of its own', async () => {

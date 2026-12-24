@@ -69,6 +69,18 @@ export async function sendBurn(args: SendBurnArgs): Promise<BurnOutcome> {
   return { status: answer, signature };
 }
 
+/** Runs one call at a time. A call made before the last one settled does nothing and answers null. */
+export function once<Args extends unknown[], Answer>(run: (...args: Args) => Promise<Answer>) {
+  let running = false;
+  return (...args: Args): Promise<Answer> | null => {
+    if (running) return null;
+    running = true;
+    return run(...args).finally(() => {
+      running = false;
+    });
+  };
+}
+
 /** Solana refusing it means nothing was sent. A lost connection does not mean that. */
 function wasRefused(error: unknown): boolean {
   return error instanceof SendTransactionError && !/already been processed/i.test(error.message);
