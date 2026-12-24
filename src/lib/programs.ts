@@ -12,7 +12,7 @@ export const LIBREPLEX_INSCRIPTION_PROGRAM = new PublicKey(
   'inscokhJarcjaEs59QbQ7hYjrKz25LEPRfCbP8EmdUp',
 );
 
-/** Signed for every NFT that FTX issued, and can still mint them. */
+/** Signed as creator of the NFTs FTX issued, and kept the right to mint them. */
 export const FTX_ISSUER = new PublicKey('7WwfRCyBftGU5gcEfKnLzcnFQvq1CUEZafSDcqcC5PVk');
 
 const ASSOCIATED_TOKEN_PROGRAM = new PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL');

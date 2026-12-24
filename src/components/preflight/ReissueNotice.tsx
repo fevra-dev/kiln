@@ -19,7 +19,7 @@ export const ReissueNotice: FC<ReissueNoticeProps> = ({ issuer, onAcknowledgedCh
     <p className="mb-3">
       {issuer} issued this NFT and kept the right to make more copies. The burn destroys the only
       copy, but whoever controls {issuer}&apos;s key could make a new one at the same address. Your
-      teleburn would stay on record, and Kiln would show both facts.
+      teleburn would stay on record.
     </p>
   </BurnNotice>
 );

@@ -59,7 +59,7 @@ the leaf owner approved it.
 Wen New Standard's own authorities. Do not use that standard's burn instruction: it deletes the mint, which `/verify` needs.
 
 **FTX NFTs** have one copy but no edition account, so FTX could mint again. Never widen this to "one copy, no edition": old Orca
-and Raydium positions look the same, and the missing edition is all that stops Kiln from burning them. `readFtxMint` requires
+and Raydium positions look the same, and the missing edition is all that stops Kiln from burning them. `classifyFtx` requires
 FTX as mint authority **and** as verified creator, because anyone can name FTX as mint authority. Step 3 asks the user to
 accept `reissuableBy`, and `/verify` answers `reissued` when a copy exists after a teleburn. Tokens with several copies are
 refused.

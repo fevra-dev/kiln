@@ -198,6 +198,7 @@ describe('verifyTeleburn', () => {
     mockRpc({
       getAsset: mainnet('asset-pnft-burned'),
       getAccountInfo: { value: { data: { parsed: { type: 'mint', info: { supply } } } } },
+      getMultipleAccounts: { value: [null, null] },
       getSignaturesForAddress: Array.from({ length: count }, () => ({
         signature: 's',
         err: null,

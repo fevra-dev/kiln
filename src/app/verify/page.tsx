@@ -15,7 +15,7 @@ const STATUS_TEXT: Record<VerifyResult['status'], { title: string; detail: strin
   reissued: {
     title: 'TELEBURNED, BUT A COPY EXISTS',
     detail:
-      'One confirmed transaction burned this NFT and recorded the inscription below. Its issuer can make more copies, and at least one exists on Solana now.',
+      'One confirmed transaction burned a copy of this NFT and recorded the inscription below. Its issuer kept the right to make more, and at least one copy exists on Solana now.',
   },
   burned: {
     title: 'BURNED, BUT NOT TELEBURNED',

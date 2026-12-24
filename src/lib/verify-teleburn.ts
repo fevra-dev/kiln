@@ -6,7 +6,7 @@ import { fetchAsset } from './local-burn/detect';
 import { AssetNotFoundError, NotAnNftError } from './local-burn/errors';
 import { readFtxMint } from './local-burn/ftx-burn';
 import type { DasAsset } from './local-burn/types';
-import { FTX_ISSUER, MPL_CORE_PROGRAM } from './programs';
+import { MPL_CORE_PROGRAM } from './programs';
 import { rpcCall } from './server-rpc';
 
 export interface VerifyResult {
@@ -62,8 +62,8 @@ async function verifyMint(
 
   // A v1 teleburn destroys the token; only legacy retires left it in the incinerator. Teleburns of an
   // original's prints name the original too, so a living NFT can collect many v1 memos.
-  // The exception is an NFT whose issuer can mint it again: a living one may have been teleburned before.
-  const countsV1 = gone || (await canBeReissued(mint, account, rpcUrl));
+  // The exception is FTX, which could mint its NFTs again: a living one may have been teleburned before.
+  const countsV1 = gone || (await issuedByFtx(mint, account, rpcUrl));
   const { teleburns, complete } = countsV1
     ? await findTeleburns(rpcUrl, mint)
     : await findTeleburns(rpcUrl, mint, undefined, LEGACY_MEMO_HINT);
@@ -83,13 +83,12 @@ function statusOf(
   return gone ? 'burned' : 'active';
 }
 
-async function canBeReissued(
+async function issuedByFtx(
   mint: string,
   account: OnChainAccount | null,
   rpcUrl: string,
 ): Promise<boolean> {
   if (!account || Array.isArray(account.data)) return false;
-  if (account.data.parsed?.info?.mintAuthority !== FTX_ISSUER.toBase58()) return false;
   return (await readFtxMint(new PublicKey(mint), rpcUrl)) !== null;
 }
 
@@ -101,7 +100,6 @@ interface OnChainAccount {
 interface MintInfo {
   supply?: string;
   decimals?: number;
-  mintAuthority?: string | null;
 }
 
 const CORE_ASSET = 1;

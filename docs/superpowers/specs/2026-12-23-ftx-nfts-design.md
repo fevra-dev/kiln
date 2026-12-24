@@ -39,7 +39,9 @@ missing edition is the only thing that stops Kiln from burning them.
 | Somebody lists FTX as an unverified creator | Refused |
 | A classic Orca or Raydium position is offered | FTX is neither its mint authority nor its creator. Refused |
 | Whoever holds FTX's key mints a copy before the burn | The mint is read again when the burn is built. Supply 2 is refused |
-| They mint one after the burn | The user accepted it. `/verify` says `reissued` |
+| They mint one after the burn | The user accepted it. `/verify` says `reissued`, also if they then give up the mint authority: it asks only for FTX's verified signature as creator |
+| They mint one and withdraw FTX's signature as creator | `/verify` says "not burned". The proof stays on chain. Accepted |
+| They mint one between the signature and the burn landing | The burn still happens, and the user had accepted this |
 | They mint a copy, and a holder teleburns one of the two | `/verify` says `reissued`. That is why the text says a copy exists, and not that it was made later |
 | Somebody spams a living FTX NFT with over 40 teleburn memos | `/verify` says "could not tell" instead of "not burned". The same limit burned NFTs have today. Accepted |
 | The metadata account is damaged or hostile | Read only if Token Metadata owns it. If it cannot be decoded, Kiln refuses |

@@ -50,17 +50,17 @@ interface MetadataAccount {
   data: [string, string];
 }
 
-/** Null if FTX did not issue it. */
+/** Null if FTX did not issue it, or if somebody else can mint it. */
 export async function classifyFtx(mint: PublicKey, rpcUrl: string): Promise<NftKind | null> {
   const info = await readFtxMint(mint, rpcUrl);
-  if (!info) return null;
+  if (info?.mintAuthority !== FTX_ISSUER.toBase58()) return null;
   if (info.supply === '0') throw new AlreadyBurnedError();
   if (info.decimals !== 0) throw new NotAnNftError();
   if (info.supply !== '1') throw new ManyCopiesError();
   return { kind: 'ftx', mint };
 }
 
-/** Null if FTX did not issue it. Anyone can name FTX as mint authority; only FTX can verify itself as creator. */
+/** Null if FTX did not issue it. Only FTX can verify itself as creator; anyone can name it as mint authority. */
 export async function readFtxMint(mint: PublicKey, rpcUrl: string): Promise<MintInfo | null> {
   const { value } = await rpcCall<{ value: [MintAccount | null, MetadataAccount | null] }>(
     rpcUrl,
@@ -72,18 +72,20 @@ export async function readFtxMint(mint: PublicKey, rpcUrl: string): Promise<Mint
   );
   const [account, metadata] = value;
   const info = account?.data.parsed?.info;
-  if (account?.owner !== TOKEN_PROGRAM.toBase58()) return null;
-  if (info?.mintAuthority !== FTX_ISSUER.toBase58()) return null;
+  if (!info || account.owner !== TOKEN_PROGRAM.toBase58()) return null;
   if (metadata?.owner !== TOKEN_METADATA_PROGRAM.toBase58()) return null;
-  return verifiedCreators(mint, metadata).includes(FTX_ISSUER.toBase58()) ? info : null;
+  const data = Buffer.from(metadata.data[0], 'base64');
+  // Other people's metadata is never decoded, so a damaged account of theirs cannot cause an error here.
+  if (!data.includes(FTX_ISSUER.toBuffer())) return null;
+  return verifiedCreators(mint, data).includes(FTX_ISSUER.toBase58()) ? info : null;
 }
 
-function verifiedCreators(mint: PublicKey, account: MetadataAccount): string[] {
+function verifiedCreators(mint: PublicKey, data: Uint8Array): string[] {
   try {
     const { creators } = deserializeMetadata({
       publicKey: publicKey(metadataAddress(mint).toBase58()),
-      owner: publicKey(account.owner),
-      data: Buffer.from(account.data[0], 'base64'),
+      owner: publicKey(TOKEN_METADATA_PROGRAM.toBase58()),
+      data,
       lamports: sol(0),
       executable: false,
     });

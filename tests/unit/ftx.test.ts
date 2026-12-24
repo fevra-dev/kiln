@@ -4,13 +4,18 @@ import {
   type Creator,
 } from '@metaplex-foundation/mpl-token-metadata';
 import { publicKey, sol, some } from '@metaplex-foundation/umi';
-import { VersionedTransaction } from '@solana/web3.js';
+import { TransactionMessage, VersionedTransaction } from '@solana/web3.js';
 import bs58 from 'bs58';
 import { extractTeleburn, type RawTransaction } from '@/lib/burn-proof';
 import { checkBurnTransaction } from '@/lib/burn-tx-check';
 import { buildBurnMemoTransaction } from '@/lib/local-burn/build-burn-memo-tx';
 import type { DasAsset } from '@/lib/local-burn/types';
-import { FTX_ISSUER, MEMO_PROGRAM, TOKEN_2022_PROGRAM } from '@/lib/programs';
+import {
+  FTX_ISSUER,
+  MEMO_PROGRAM,
+  TOKEN_2022_PROGRAM,
+  TOKEN_METADATA_PROGRAM,
+} from '@/lib/programs';
 import { verifyTeleburn } from '@/lib/verify-teleburn';
 import { INSCRIPTION, RPC_URL, mainnet, mockRpc } from '../helpers';
 
@@ -22,7 +27,10 @@ const MEMO = `teleburn:${INSCRIPTION}`;
 interface MintAccount {
   owner: string;
   data: {
-    parsed: { type: string; info: { supply: string; decimals: number; mintAuthority: string } };
+    parsed: {
+      type: string;
+      info: { supply: string; decimals: number; mintAuthority: string | null };
+    };
   };
 }
 interface MetadataAccount {
@@ -80,6 +88,9 @@ const withCreators =
     });
     account.data = [Buffer.from(bytes).toString('base64'), 'base64'];
   };
+/** Long enough to name FTX as update authority, too short to decode. */
+const cutShort = ({ data }: MetadataAccount) =>
+  Buffer.from(data[0], 'base64').subarray(0, 40).toString('base64');
 const creator = (address: string, verified: boolean): Creator => ({
   address: publicKey(address),
   verified,
@@ -96,6 +107,16 @@ describe('FTX NFTs', () => {
       MEMO,
     ]);
     expect(built).toMatchObject({ nftKind: 'ftx', reissuableBy: 'FTX' });
+  });
+
+  it('names no edition, because Solana rejects the burn if it does', async () => {
+    const { tx } = await build('ftx');
+    const burn = TransactionMessage.decompile(tx.message).instructions.find((ix) =>
+      ix.programId.equals(TOKEN_METADATA_PROGRAM),
+    );
+    const EDITION = 3;
+    // Token Metadata reads its own address as "none".
+    expect(burn?.keys[EDITION]?.pubkey.toBase58()).toBe(TOKEN_METADATA_PROGRAM.toBase58());
   });
 
   it('refuses a real one-copy token from somebody else', async () => {
@@ -127,7 +148,7 @@ describe('FTX NFTs', () => {
     [
       'whose metadata cannot be read',
       'MALFORMED_DAS_RESPONSE',
-      (_mint, metadata) => (metadata.data = ['BA==', 'base64']),
+      (_mint, metadata) => (metadata.data = [cutShort(metadata), 'base64']),
     ],
     ['minted a second time', 'NOT_AN_NFT', withInfo({ supply: '2' })],
     ['that can be divided', 'NOT_AN_NFT', withInfo({ decimals: 6 })],
@@ -151,10 +172,13 @@ it('says why a real token with many copies is refused', async () => {
 });
 
 describe('verifyTeleburn for an NFT that FTX can mint again', () => {
-  const MINT = 'JEKNNk32A6Vg6wG4q9b3mN5J6W5d9QiXGRYcS1JLTQjN';
+  const { id: MINT } = mainnet<DasAsset>('asset-ftx');
+  const BURNED = mainnet<DasAsset>('asset-pnft-burned').id;
 
+  /** A real burn, with this NFT in place of the one it burned. */
   const burnWithMemo = () => {
-    const tx = mainnet<RawTransaction>('tx-pnft-burn');
+    const real = JSON.stringify(mainnet('tx-pnft-burn'));
+    const tx = JSON.parse(real.replaceAll(BURNED, MINT)) as RawTransaction;
     const { message } = tx.transaction;
     const loaded = tx.meta?.loadedAddresses;
     const extra = loaded ? loaded.writable.length + loaded.readonly.length : 0;
@@ -167,11 +191,13 @@ describe('verifyTeleburn for an NFT that FTX can mint again', () => {
     return tx;
   };
   const verify = async (tx: RawTransaction, change: Change = () => {}) => {
-    const [mint, metadata] = Object.values(accountsOf('ftx', change));
+    const accounts = accountsOf('ftx', change);
     mockRpc({
-      getAsset: mainnet('asset-pnft-burned'),
-      getAccountInfo: { value: mint },
-      getMultipleAccounts: { value: [mint, metadata] },
+      getAsset: mainnet('asset-ftx'),
+      getAccountInfo: ([address]: [string]) => ({ value: accounts[address] ?? null }),
+      getMultipleAccounts: ([addresses]: [string[]]) => ({
+        value: addresses.map((address) => accounts[address] ?? null),
+      }),
       getSignaturesForAddress: [{ signature: 's', err: null, memo: MEMO }],
       getTransaction: tx,
     });
@@ -183,6 +209,16 @@ describe('verifyTeleburn for an NFT that FTX can mint again', () => {
     const { status, teleburn } = await verify(burnWithMemo());
     expect(status).toBe('reissued');
     expect(teleburn?.signature).toBe('s');
+  });
+
+  it('still keeps it after FTX gives up the right to mint', async () => {
+    const { status } = await verify(burnWithMemo(), withInfo({ mintAuthority: null }));
+    expect(status).toBe('reissued');
+  });
+
+  it('still answers for an NFT of somebody else whose metadata cannot be read', async () => {
+    const unreadable: Change = (_mint, metadata) => (metadata.data = ['BA==', 'base64']);
+    expect((await verify(burnWithMemo(), unreadable)).status).toBe('active');
   });
 
   it('is an ordinary teleburn while no copy exists', async () => {

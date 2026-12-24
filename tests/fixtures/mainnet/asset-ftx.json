@@ -15,9 +15,7 @@
   "authorities": [
     {
       "address": "7WwfRCyBftGU5gcEfKnLzcnFQvq1CUEZafSDcqcC5PVk",
-      "scopes": [
-        "full"
-      ]
+      "scopes": ["full"]
     }
   ],
   "compression": {

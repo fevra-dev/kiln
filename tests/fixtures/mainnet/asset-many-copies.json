@@ -33,9 +33,7 @@
   "authorities": [
     {
       "address": "BVJESvrDeXZcSX5UVdK2Tt57Lur9gyakgCfdX45pVQ1V",
-      "scopes": [
-        "full"
-      ]
+      "scopes": ["full"]
     }
   ],
   "compression": {
