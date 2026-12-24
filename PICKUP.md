@@ -4,8 +4,9 @@
 
 ## Exact next task
 
-The Solana key has worked on kiln.hot since 2026-12-23. The operator finishes steps 2, 3 and 5 below. Claude's next task: `/scope`
-semi-fungible tokens (see "After launch", item 6), or a real example of one of the refused types if one turns up.
+The Solana key has worked on kiln.hot since 2026-12-23. The operator finishes steps 2, 3 and 5 below. FTX NFTs are
+built and committed on `feat/ftx-nfts`, not pushed. Next: push it, open the PR and merge once `lint-gate` passes. After that no NFT
+type is waiting to be built; take the next real example of a refused type if one turns up.
 
 | Work | Where |
 |---|---|
@@ -17,6 +18,7 @@ semi-fungible tokens (see "After launch", item 6), or a real example of one of t
 | `/verify` needs the owner's approval for a V1 burn | on `main` since 2026-12-23 (PR 9, merge 3804ab5) |
 | Kiln reads version 1 transactions | on `main` since 2026-12-23 (PR 10, merge 6b93469) |
 | Token-2022 NFTs (Wen New Standard) | on `main` since 2026-12-23 (PR 11, merge ada675a) |
+| FTX NFTs, and a clear refusal for tokens with several copies | on `feat/ftx-nfts`, not pushed |
 
 First file to read: `src/lib/local-burn/detect.ts`.
 
@@ -32,7 +34,7 @@ Still open: `.env.local` names `NEXT_PUBLIC_SOLANA_RPC`, the old keys must be re
    not only the one in use today.
 4. Redeploy. Check that `/verify` answers for a known NFT.
 5. Burn one cheap NFT of each supported type: regular, pNFT, compressed (V1 and V2), inscribed,
-   Metaplex Core, a numbered print and a Wen New Standard one. Look each up on `/verify`.
+   Metaplex Core, a numbered print, a Wen New Standard one and an FTX one. Look each up on `/verify`.
    No real burn has been signed with this code. Everything so far is simulation.
 
 If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. Every API route then answers 503.
@@ -48,6 +50,17 @@ If something goes wrong, set `EMERGENCY_SHUTDOWN=true` in Vercel and redeploy. E
 - One independent review of the safety code. It found one launch blocker: a stranger could make `/verify` call an NFT
   in the incinerator "teleburned". That and two smaller findings are fixed, each with a test. The rest are listed below.
 - **Not tested:** a real wallet extension, a phone, Safari, and a real burn.
+
+On `feat/ftx-nfts` (spec: `docs/superpowers/specs/2026-12-23-ftx-nfts-design.md`):
+
+- Jest: 235 of 235 passed. 14 deliberate breakages of the new rules: tests caught all 14. Gate and production build passed.
+- Simulated on mainnet: 2 of 2 FTX NFTs with the code that ships, and 6 of 6 with the bare burn instruction.
+- `/verify` gave the same answers as `main` for 15 of 15 real addresses.
+- Browser with a stand-in wallet at 390 and 1280 px: Proceed stays disabled until the FTX box is ticked, then the burn
+  reaches the wallet. Nothing was sent.
+- One independent review: no way found to burn the wrong thing. It found that `/verify` lost a teleburn if FTX minted a copy
+  and then gave up the right to mint. Fixed. The reviewer has not seen the fix.
+- **Not tested on a real asset:** an NFT that FTX minted again. The Step 3 checkbox has no automated test, like the others.
 
 On `feat/token-2022` (spec: `docs/superpowers/specs/2026-12-23-token-2022-wns-design.md`):
 
@@ -146,6 +159,8 @@ On `feat/inscribed-nfts`:
 
 - **A living NFT with 1,000 or more transactions reads as "inconclusive"**, not "active" (Mad Lads #8825 on kiln.hot,
   2026-12-23). `verifyMint` cannot rule out an old retire to the incinerator. Checking who holds the NFT would settle it.
+- **Spam can blur a living FTX NFT.** Over 40 teleburn memos that name one make `/verify` say "could not tell" instead of
+  "not burned". If FTX withdraws its signature as creator, a teleburned and reissued NFT reads as "not burned".
 - **Spam can hide a real teleburn.** For very little SOL, someone can send about 41 memo transactions that name an NFT.
   `/verify` then says "could not tell" instead of "teleburned". It never gives a wrong answer. A fix would be to let
   people paste the burn's transaction signature. The review rated this "should fix"; it does not put an NFT at risk.
@@ -190,7 +205,9 @@ Today it refuses the types below. Items 5 and 6 each need a spec before code, be
    - Token Metadata's `burnV1` also takes Token-2022, and any token account the owner holds [read in its source]. No real
      Metaplex NFT on Token-2022 turned up.
    - 0 of 600 SMB Gen2 and Mad Lads NFTs were wallet-held outside the usual account. No real example yet.
-6. **Semi-fungible tokens (supply above 1).** Decide whether these count as NFTs. One memo cannot stand for many copies.
+6. **Semi-fungible tokens: decided, FTX NFTs built** (`feat/ftx-nfts`). Decided by the operator on 2026-12-23: tokens with several
+   copies stay refused; NFTs that FTX issued are allowed by issuer key, with a checkbox because FTX can mint them again. Never
+   allow every one-copy token without an edition: old Orca and Raydium positions look the same.
 
 Only the shared foundation and compressed NFTs have a spec today
 (`docs/superpowers/specs/2026-05-19-cnft-burn-and-asset-foundation-design.md`).
