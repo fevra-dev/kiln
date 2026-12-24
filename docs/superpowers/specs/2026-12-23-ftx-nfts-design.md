@@ -43,6 +43,7 @@ missing edition is the only thing that stops Kiln from burning them.
 | They mint one and withdraw FTX's signature as creator | `/verify` says "not burned". The proof stays on chain. Accepted |
 | They mint one between the signature and the burn landing | The burn still happens, and the user had accepted this |
 | They mint a copy, and a holder teleburns one of the two | `/verify` says `reissued`. That is why the text says a copy exists, and not that it was made later |
+| FTX signed a token that had several copies from the start, and a holder teleburns one with another tool | `/verify` says `reissued`. The text claims only that a copy was burned and another exists. None turned up among 1,065 |
 | Somebody spams a living FTX NFT with over 40 teleburn memos | `/verify` says "could not tell" instead of "not burned". The same limit burned NFTs have today. Accepted |
 | The metadata account is damaged or hostile | Read only if Token Metadata owns it. If it cannot be decoded, Kiln refuses |
 | FTX's key is leaked and used to verify it as creator of something else | Not prevented. A pool program controls its own positions' metadata, so a position still could not qualify [assumed] |

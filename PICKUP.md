@@ -5,7 +5,7 @@
 ## Exact next task
 
 The Solana key has worked on kiln.hot since 2026-12-23. The operator finishes steps 2, 3 and 5 below. FTX NFTs are
-built and committed on `feat/ftx-nfts`, not pushed. Next: push it, open the PR and merge once `lint-gate` passes. After that no NFT
+built and in PR 12 (`feat/ftx-nfts`). Next: merge it once `lint-gate` passes, which deploys to kiln.hot. After that no NFT
 type is waiting to be built; take the next real example of a refused type if one turns up.
 
 | Work | Where |
@@ -18,7 +18,7 @@ type is waiting to be built; take the next real example of a refused type if one
 | `/verify` needs the owner's approval for a V1 burn | on `main` since 2026-12-23 (PR 9, merge 3804ab5) |
 | Kiln reads version 1 transactions | on `main` since 2026-12-23 (PR 10, merge 6b93469) |
 | Token-2022 NFTs (Wen New Standard) | on `main` since 2026-12-23 (PR 11, merge ada675a) |
-| FTX NFTs, and a clear refusal for tokens with several copies | on `feat/ftx-nfts`, not pushed |
+| FTX NFTs, and a clear refusal for tokens with several copies | PR 12, branch `feat/ftx-nfts` |
 
 First file to read: `src/lib/local-burn/detect.ts`.
 
@@ -59,7 +59,8 @@ On `feat/ftx-nfts` (spec: `docs/superpowers/specs/2026-12-23-ftx-nfts-design.md`
 - Browser with a stand-in wallet at 390 and 1280 px: Proceed stays disabled until the FTX box is ticked, then the burn
   reaches the wallet. Nothing was sent.
 - One independent review: no way found to burn the wrong thing. It found that `/verify` lost a teleburn if FTX minted a copy
-  and then gave up the right to mint. Fixed. The reviewer has not seen the fix.
+  and then gave up the right to mint. Fixed. A second
+  review of the fix found no looser path to a burn, and one untrue sentence on `/verify`. Fixed.
 - **Not tested on a real asset:** an NFT that FTX minted again. The Step 3 checkbox has no automated test, like the others.
 
 On `feat/token-2022` (spec: `docs/superpowers/specs/2026-12-23-token-2022-wns-design.md`):
