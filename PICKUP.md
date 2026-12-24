@@ -31,7 +31,7 @@ effort. Commits on that branch are approved; ask before pushing.
 - **Done:** Task 3, `src/lib/review-gate.ts` (a748751): `reviewGate` and `mayBurn` decide whether Review may burn. No page uses them yet. Jest: 495 of
   495 passed. 24 deliberate breakages: tests caught all 24.
 - **Done:** Task 4 (a0c1973): `sendBurn`, the remembered burn in `src/lib/pending-burn.ts`, `postJson`, and `confirmSignature` can answer `absent`.
-  No page uses them yet; `Step4Execute.tsx` keeps its own copy until Task 8 deletes it, so a fix before then goes in both. Jest: 537 of 537 passed.
+  Jest: 537 of 537 passed.
   24 deliberate breakages: tests caught all 24. Not tested in a browser; Task 8 does that.
 - **Done:** Task 5 (b561f35): one press connects a wallet, a reload opens none, and a refusal says so. `WalletRow` replaces the old button in the
   wizard and on `/history`. Three packages are gone, and Google's hosts left the security policy. Jest: 557 of 557 passed. 6 deliberate
@@ -50,21 +50,20 @@ effort. Commits on that branch are approved; ask before pushing.
   production build, with real simulations: a pNFT, the reprintable print, the FTX NFT, a refused Meteora position, an 80-character name at
   320 px, Retry and a changed wallet (`walk-review.js`, new); `walk-burn.js` and `sweep-pages.js` passed too. Not tested: a real wallet, a real
   phone, Safari. `walk-print.js` is gone; `walk-review.js` covers the print.
-- **Next:** Task 8, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: Burn, and the end. Read `src/lib/send-burn.ts` first, then
-  `src/components/burn/BurnPage.tsx`.
-- **For Task 8, from Review:** `BurnPage` calls `useReview` and draws the one `BurnButton`, today only in Review; draw it in Burn at the same place in
-  the tree, so it is not rebuilt. Pressing it still opens the old `Step4Execute`, which asks a second time and does not compare the wallet with the
-  tested one. `sendBurn` does. The tested wallet and the name are in `review.facts`, but leaving Review clears them, so store them on the press.
+- **Done:** Task 8 (8579e12): Burn, and the end. `useBurn` holds the burn, `BurnPage` draws the one button, `BurnStep` is what stands under it. The
+  old wizard, its particles, sounds and event log are gone. Jest: 679 of 679 passed. 26 deliberate breakages: tests caught 25; the last one changes
+  nothing a user could see. In Chrome against the production build, sending intercepted: confirmed at 320, 390 and 1280 px, refused, tampered, failed on
+  chain, a changed wallet, a wallet without SOL, and no answer with Back, reload and a simulated three minutes (`walk-burn.js`, rewritten);
+  `walk-review.js` and `sweep-pages.js` passed too. Not tested: a real wallet, a real phone, Safari.
+- **Next:** Task 9, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: the NFT list and its pictures. Read
+  `adr/0020-nft-pictures-from-one-host.md` first, then `src/components/burn/ChooseStep.tsx`.
+- **For Task 10:** the end links to `/verify?nft=<address>`. The `/verify` page does not read that yet.
+- **The Playwright MCP server went down** when `walk-burn.js` first ran, probably because a request handler in the script failed. The handlers now catch
+  their errors. The walks were then run with the same Playwright version outside the MCP server; `walk-burn.js` has not been run inside it since.
 - **For browser scripts:** scroll, wait 250 ms, then click. Right after a scroll, Chromium can send the click to the ordinals.com frame's old place:
   6 of 40 clicks were lost in one window and 0 of 40 in another, none after the wait.
 - **Blocks the push:** the pre-push gate fails on `scripts/ui-audit/*.js`, as it did before Task 7: Oxlint wants no bare function there, which is what
   the Playwright tool needs, and Biome wants other formatting. Nothing in `src/` or `tests/` fails. Settle it in Task 12.
-- **For Task 8, the button:** it needs free space above it, about 120 px while it burns; it reserves none. It shows only the `missing` sentence; the
-  others under it are the screen's, in a `role="status"`. Keep it on the page after `onBurnedAway`: ash still falls for about a second. Then show `<SmallKiln size={112} level="full" />` above it; it lights up by itself.
-- **For Task 8:** the new screen brings its own `h1` with `tabIndex={-1}`; `BurnPage` moves focus to it. Then delete the `h1` that `BurnPage`
-  shows for the old Burn screen. Page Back calls `history.back()`. Burn reports its state through `onView`, and nothing saves a pending burn
-  until Task 8 uses `sendBurn`.
-- **For Task 8:** `sendBurn` calls `onSent` only once the burn is on its way, so "Approve the burn in your wallet" stays up while it is being sent.
 - **Done:** the server forgets "not burned on Bitcoin" after 30 seconds (ac5fe8c); only a burned answer is kept. The new test fails on the old code.
 - **Chosen on 2026-12-24:** "Stoke, then burn through" for the Burn button and "Small kiln" for loading. Round 2, with dials for the details:
   `docs/superpowers/specs/2026-12-24-burn-motion-round-2.html` (throwaway; round 1 is `2026-12-24-burn-motion-mockup.html`).
@@ -234,7 +233,6 @@ On `feat/inscribed-nfts`:
 - ADR-0019's strict mode is not in this repo's gate. The gate template is newer than our copy and needs a hand merge.
 - `public/docs/INSCRIPTION_METADATA_IMPLEMENTATION_GUIDE.md` is a build plan for a feature that does not exist, and
   it is public. Consider moving it to `docs/internal/`.
-- `src/lib/event-logger.ts` writes to the browser's local storage and nothing reads it.
 - `pnpm test:e2e` has no tests behind it.
 
 ## After launch
