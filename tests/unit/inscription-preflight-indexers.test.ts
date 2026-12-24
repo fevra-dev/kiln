@@ -248,3 +248,25 @@ describe('fetchFromOrdinalsWallet', () => {
     if (result.ok) expect(result.data.burned).toBe(true);
   });
 });
+
+describe('whether the inscription was burned on Bitcoin', () => {
+  it.each<[string, unknown, boolean | null]>([
+    ['no charms sent', undefined, null],
+    ['charms that are not a list', 'burned', null],
+    ['an empty list', [], false],
+    ['other charms only', ['uncommon'], false],
+    ['the burned charm', ['uncommon', 'burned'], true],
+  ])('%s', async (_label, charms, burned) => {
+    mockFetchSequence(
+      { status: 200, body: { ...ORDINALS_OK_BODY, charms } },
+      { status: 200, body: null, bytes: new Uint8Array([1, 2, 3]) },
+    );
+    expect(await fetchFromOrdinals(VALID_ID, 875440)).toMatchObject({ ok: true, data: { burned } });
+
+    mockFetchSequence({ status: 200, body: { ...ORDINALSWALLET_OK_BODY, charms } });
+    expect(await fetchFromOrdinalsWallet(VALID_ID, 875440)).toMatchObject({
+      ok: true,
+      data: { burned },
+    });
+  });
+});

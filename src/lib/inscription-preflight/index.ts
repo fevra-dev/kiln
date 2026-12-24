@@ -87,7 +87,8 @@ export async function preflight(rawId: string): Promise<PreflightResponse> {
 
   if (final) {
     const response = buildSuccess(final);
-    const ttl = response.confirmations >= 6 ? TTL_CONFIRMED_DEEP : TTL_CONFIRMED_SHALLOW;
+    const settled = response.confirmations >= 6 && response.burned !== null;
+    const ttl = settled ? TTL_CONFIRMED_DEEP : TTL_CONFIRMED_SHALLOW;
     preflightCache.set(inscriptionId, response, ttl);
     const ms = Date.now() - startTime;
     console.log(

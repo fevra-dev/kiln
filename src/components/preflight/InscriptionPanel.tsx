@@ -158,7 +158,16 @@ export const InscriptionPanel: FC<InscriptionPanelProps> = ({
             }
           />
           {result.cursed && <Field label="Note" value="Cursed inscription (pre-jubilee)" />}
-          {result.burned && <Field label="Note" value="Bitcoin inscription has been burned" />}
+          {result.burned !== false && (
+            <Field
+              label="Note"
+              value={
+                result.burned
+                  ? 'Bitcoin inscription has been burned'
+                  : 'We could not tell whether this inscription was burned on Bitcoin'
+              }
+            />
+          )}
         </div>
       </div>
 
