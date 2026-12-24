@@ -33,8 +33,14 @@ effort. Commits on that branch are approved; ask before pushing.
 - **Done:** Task 4 (a0c1973): `sendBurn`, the remembered burn in `src/lib/pending-burn.ts`, `postJson`, and `confirmSignature` can answer `absent`.
   No page uses them yet; `Step4Execute.tsx` keeps its own copy until Task 8 deletes it, so a fix before then goes in both. Jest: 537 of 537 passed.
   24 deliberate breakages: tests caught all 24. Not tested in a browser; Task 8 does that.
-- **Next:** Task 5, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: connecting a wallet. Read the plan's Task 5 first, then
-  `src/components/wallet/WalletProviders.tsx`. It removes three packages, so its commit needs a `SECURITY-REVIEW:` trailer.
+- **Done:** Task 5 (b561f35): one press connects a wallet, a reload opens none, and a refusal says so. `WalletRow` replaces the old button in the
+  wizard and on `/history`. Three packages are gone, and Google's hosts left the security policy. Jest: 557 of 557 passed. 6 deliberate
+  breakages: tests caught all 6. `scripts/ui-audit/walk-wallet.js` and `walk-burn.js` passed in Chromium against the production build, with a
+  stand-in wallet. `walk-print.js` got the same edit and was not run. Not tested: a real wallet, a real phone, Safari.
+- **Next:** Task 6, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: the burn page and Choose. Read the plan's Task 6 first, then
+  `src/components/wallet/WalletRow.tsx`.
+- **For Task 6:** on Android the library names its button "Mobile Wallet Adapter", which tells a user nothing. Recommended: show
+  "Wallet app on this phone" for that one name.
 - **For Task 8:** `sendBurn` calls `onSent` only once the burn is on its way, so "Approve the burn in your wallet" stays up while it is being sent.
 - **Decide before Task 7:** the server keeps "not burned on Bitcoin" for ever once an inscription has 6 confirmations
   (`TTL_CONFIRMED_DEEP` in `src/lib/inscription-preflight/index.ts`). If it is burned later, Review shows no warning until that server process
