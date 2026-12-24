@@ -41,8 +41,15 @@ effort. Commits on that branch are approved; ask before pushing.
   keeps both fields and stays on Burn while a burn has no answer. Forward never moves the page on. Jest: 595 of 595 passed. 10 deliberate
   breakages: tests caught all 10. In Chromium against the production build, `sweep-pages.js`, `walk-burn.js`, `walk-print.js` and `walk-wallet.js`
   passed, and so did a remembered burn with Back and reload. Not tested: a real wallet, a real phone, Safari.
-- **Next:** Task 6b, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: the button that burns and the small kiln. Read "Motion" in the
-  spec first, then `src/components/kiln/canvas.ts`. Task 7, Review, comes after it.
+- **Done:** Task 6b (5b2fcd7): `BurnButton`, `SmallKiln` and `Working` in `src/components/kiln/`. No page uses them yet. Jest: 635 of 635 passed.
+  20 deliberate breakages: tests caught all 20. Checked in Chromium through a temporary page, since deleted: every state at 390 px, before and during
+  the burn at 320, 390 and 1210 px, reduced motion, keyboard, and a tab hidden while it burns (simulated). `sweep-pages.js` passed against the
+  production build. Not tested: Safari, a real phone.
+- **Next:** Task 7, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: Review. Read `src/lib/review-gate.ts` first, then
+  `src/components/burn/BurnPage.tsx` and `src/components/kiln/BurnButton.tsx`.
+- **For Tasks 7 and 8, the button:** it needs free space above it, about 32 px for embers in Review and 120 px while it burns; it reserves none. It shows
+  only the `missing` sentence; the others under it are the screen's, in a `role="status"`. Keep it on the page after `onBurnedAway`: ash
+  still falls for about a second. Then show `<SmallKiln size={112} level="full" />` above it; it lights up by itself.
 - **For Tasks 7 and 8:** each new screen brings its own `h1` with `tabIndex={-1}`; `BurnPage` moves focus to it. Then delete the `h1` that `BurnPage`
   shows for the old screens. Page Back calls `history.back()`. Burn reports its state through `onView`, and nothing saves a pending burn
   until Task 8 uses `sendBurn`.

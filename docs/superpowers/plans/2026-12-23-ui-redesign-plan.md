@@ -324,12 +324,12 @@ export function SmallKiln(props: { size: 72 | 112; level: 'full' | 'low' }): JSX
 export function Working(props: { children: string }): JSX.Element; // role="status"; kiln after 400 ms, "Still working." after 5 s
 ```
 
-- [ ] **Step 1: Failing tests.** `cellAt`: every cell is `whole` at 0 and `gone` at `BURN_MS`; no cell goes backwards; the outer columns are gone before
+- [x] **Step 1: Failing tests.** `cellAt`: every cell is `whole` at 0 and `gone` at `BURN_MS`; no cell goes backwards; the outer columns are gone before
   the middle ones. `BurnButton` with a canvas that cannot draw: only `ready` without `missing` calls `onPress`; the DOM button carries the words of each state;
   `onBurnedAway` is called once, only for `burned`, by a timer. `Working`: the sentence is there at once, the kiln after 400 ms and not after 399.
-- [ ] **Step 2: Implement.** Reuse `animateCanvas` and `createFlamePainter`. The button is a real `button` under the canvas.
-- [ ] **Step 3: Browser,** through a temporary page: every state at 320, 390 and 1210 px, reduced motion, keyboard, a tab hidden while it burns.
-- [ ] **Step 4:** Commit `feat(kiln): a button that burns and a small kiln`.
+- [x] **Step 2: Implement.** Reuse `animateCanvas` and `createFlamePainter`. The button is a real `button` under the canvas.
+- [x] **Step 3: Browser,** through a temporary page: every state at 320, 390 and 1210 px, reduced motion, keyboard, a tab hidden while it burns.
+- [x] **Step 4:** Commit `feat(kiln): a button that burns and a small kiln`.
 
 ### Task 7: Review
 
