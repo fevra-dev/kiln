@@ -20,10 +20,15 @@ one turns up, or one of the "Decisions for the operator" once it is answered.
 | Token-2022 NFTs (Wen New Standard) | on `main` since 2026-12-23 (PR 11, merge ada675a) |
 | FTX NFTs, and a clear refusal for tokens with several copies | on `main` since 2026-12-23 (PR 12, merge 8038652) |
 
-**New look, planned but not built:** the operator approved the design, the NFT list, ADR-0020 and the plan on 2026-12-23. Everything is committed on
-the local branch `feat/ui-redesign`, which is not pushed. **Next:** Task 1, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`. Work inline, one
-task at a time, with `superpowers:executing-plans`, on Opus at high effort. Commits on that branch are approved; ask before pushing.
-Read the plan first, then the design it names.
+**New look, being built:** the operator approved the design, the NFT list, ADR-0020 and the plan on 2026-12-23. Everything is committed on
+the local branch `feat/ui-redesign`, which is not pushed. Work inline, one task at a time, with `superpowers:executing-plans`, on Opus at high
+effort. Commits on that branch are approved; ask before pushing.
+
+- **Done:** Task 1, the kiln as code (386729d). `KilnCanvas` and `FireStrip` exist, and no page uses them yet. Jest: 451 of 451 passed. Checked in
+  Chrome through a temporary page at 390, 1210 and 1920 px. Safari is not tested.
+- **Next:** Task 2, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`. Read the plan first, then the design it names, then
+  `src/components/kiln/KilnCanvas.tsx`. The parent must give `KilnCanvas` its height through `className`.
+- **Known before Task 12:** `pnpm lint` fails with 8 older errors, none in the kiln files. Task 12, Step 3 needs it to pass.
 
 First file to read for burn work: `src/lib/local-burn/detect.ts`.
 

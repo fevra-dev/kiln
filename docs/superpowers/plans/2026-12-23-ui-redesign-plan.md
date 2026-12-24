@@ -71,7 +71,7 @@ export function FireStrip(props: { lit: boolean }): JSX.Element;          // ari
 
 - [x] **Step 0: Branch.** `git switch -c feat/ui-redesign`, then commit the UI specs, ADR-0020, this plan, `scripts/ui-audit/` and `PICKUP.md`
   as `docs: design, threat review and plan for the new look`.
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 const WIDTHS = [280, 320, 360, 390, 430, 560, 700, 768, 900, 1024, 1210, 1280, 1440, 1920, 2560];
@@ -97,19 +97,19 @@ it('is hot at the word and cold above the opening after 140 steps', () => {/* se
 it('a strip with strength 0 has no heat after 140 steps', () => {});
 ```
   `ratio` is word width over `2 * radius`.
-- [ ] **Step 2:** `pnpm test tests/unit/kiln.test.ts` fails: modules not found.
-- [ ] **Step 3: Port `layoutKiln`** from the mockup's `size()` and `place()` for `shape: 'dome'` only, with these rules: `T = 2.1 * ch`,
+- [x] **Step 2:** `pnpm test tests/unit/kiln.test.ts` fails: modules not found.
+- [x] **Step 3: Port `layoutKiln`** from the mockup's `size()` and `place()` for `shape: 'dome'` only, with these rules: `T = 2.1 * ch`,
   `ch = 1.85 * cw`, `floor = H - ch`, dome half `min(W/2 - 2, 1.06 * floor)`, radius `min(half - 1.5T, .72 * floor)`, height `min(.8 * floor, 2.3 * radius)`,
   `span = 31 + 4.5 * clamp((r/floor - .5)/.2)`, `scale = max(2, round(2r / (9d) / span))`, `cw = 2r / (span * scale)`, eight rounds, then the parity fix.
   If a size in the sweep fails, change the rule, not the sweep.
-- [ ] **Step 4: Port `createFire`** from `spread()`; `random` defaults to `Math.random`. Tests pass.
-- [ ] **Step 5: Write `KilnCanvas`** from `bricks()`, `build()`, `door()`, `outline()`, `draw()`. Decisions: `ResizeObserver` for size; pixel ratio capped
+- [x] **Step 4: Port `createFire`** from `spread()`; `random` defaults to `Math.random`. Tests pass.
+- [x] **Step 5: Write `KilnCanvas`** from `bricks()`, `build()`, `door()`, `outline()`, `draw()`. Decisions: `ResizeObserver` for size; pixel ratio capped
   at 2; 22 frames a second through `requestAnimationFrame`; stops on `visibilitychange` and when an `IntersectionObserver` says it is off
   screen; under `prefers-reduced-motion: reduce` it draws once after 140 steps; the font family is read with
   `getComputedStyle(document.documentElement).getPropertyValue('--font-jetbrains-mono')` and drawing starts after `document.fonts.load(...)`
   settles, whether or not it succeeded; if `getContext('2d')` is null it renders nothing. `FireStrip` shares the character sheet and the
   reduced-motion rule, 24 px high.
-- [ ] **Step 6:** `pnpm type-check && pnpm test`. Commit `feat(ui): the kiln, drawn in code`.
+- [x] **Step 6:** `pnpm type-check && pnpm test`. Commit `feat(ui): the kiln, drawn in code`.
 
 ### Task 2: The system and the landing page
 
