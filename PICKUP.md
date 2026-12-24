@@ -4,8 +4,8 @@
 
 ## Exact next task
 
-The Solana key has worked on kiln.hot since 2026-12-23. The operator finishes steps 2, 3 and 5 below: the key
-clean-up, then the first real burns. No NFT type is waiting to be built. Claude's next task is a real example of a refused type, if
+The Solana key has worked on kiln.hot since 2026-12-23. The key clean-up is done. The operator does step 5
+below: the first real burns. No NFT type is waiting to be built. Claude's next task is a real example of a refused type, if
 one turns up, or one of the "Decisions for the operator" once it is answered.
 
 | Work | Where |
@@ -28,11 +28,11 @@ Checked on kiln.hot on 2026-12-23 after the new key: `/verify` answers, and a pN
 compressed NFT simulate without error. An Orca position is refused. No Helius address or key is in the browser code.
 Checked again after PR 12: an FTX NFT simulates and names FTX as able to reissue it, an Orca position and a token with many
 copies are refused, and `/verify` is right for two living NFTs and a burned one.
-Still open: `.env.local` names `NEXT_PUBLIC_SOLANA_RPC`, the old keys must be revoked, and no real burn has been signed.
+After the key clean-up, `/verify` on kiln.hot and the key in `.env.local` both work. Still open: no real burn has been signed.
 
 1. Done on 2026-12-23: both branches merged and deployed.
-2. Create a new Helius key. In Vercel, set it as `SOLANA_RPC_URL`. Put the same value in `.env.local`.
-3. Delete `NEXT_PUBLIC_SOLANA_RPC` from Vercel and `.env.local`. **Revoke every older Helius key**,
+2. Done on 2026-12-23. Create a new Helius key. In Vercel, set it as `SOLANA_RPC_URL`. Put the same value in `.env.local`.
+3. Done on 2026-12-23, by the operator. Delete `NEXT_PUBLIC_SOLANA_RPC` from Vercel and `.env.local`. **Revoke every older Helius key**,
    not only the one in use today.
 4. Redeploy. Check that `/verify` answers for a known NFT.
 5. Burn one cheap NFT of each supported type: regular, pNFT, compressed (V1 and V2), inscribed,
