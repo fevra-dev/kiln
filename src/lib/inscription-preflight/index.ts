@@ -41,9 +41,7 @@ export async function preflight(rawId: string): Promise<PreflightResponse> {
   const cached = preflightCache.get<PreflightResponse>(inscriptionId);
   if (cached) {
     const result: PreflightResponse = { ...cached, cached: true };
-    console.log(
-      `[preflight] id=${inscriptionId} result=${result.exists ? 'exists' : result.reason} indexer=${result.exists ? result.indexerUsed : 'none'} ms=0 cached=true`,
-    );
+    logAnswer(result, 0);
     return result;
   }
 
@@ -59,10 +57,7 @@ export async function preflight(rawId: string): Promise<PreflightResponse> {
       checkedAt: Date.now(),
     };
     preflightCache.set(inscriptionId, response, TTL_UNREACHABLE);
-    const ms = Date.now() - startTime;
-    console.log(
-      `[preflight] id=${inscriptionId} result=${response.reason} indexer=none ms=${ms} cached=false`,
-    );
+    logAnswer(response, Date.now() - startTime);
     return response;
   }
 
@@ -90,10 +85,7 @@ export async function preflight(rawId: string): Promise<PreflightResponse> {
     const settled = response.confirmations >= 6 && response.burned === true;
     const ttl = settled ? TTL_BURNED : TTL_FOUND;
     preflightCache.set(inscriptionId, response, ttl);
-    const ms = Date.now() - startTime;
-    console.log(
-      `[preflight] id=${inscriptionId} result=exists indexer=${response.indexerUsed} ms=${ms} cached=false`,
-    );
+    logAnswer(response, Date.now() - startTime);
     return response;
   }
 
@@ -117,11 +109,17 @@ export async function preflight(rawId: string): Promise<PreflightResponse> {
     response,
     reason === 'not_found' ? TTL_NOT_FOUND : TTL_UNREACHABLE,
   );
-  const ms = Date.now() - startTime;
-  console.log(
-    `[preflight] id=${inscriptionId} result=${response.reason} indexer=none ms=${ms} cached=false`,
-  );
+  logAnswer(response, Date.now() - startTime);
   return response;
+}
+
+function logAnswer(answer: PreflightResponse, ms: number) {
+  const result = answer.exists ? 'exists' : answer.reason;
+  const indexer = answer.exists ? answer.indexerUsed : 'none';
+  // eslint-disable-next-line no-console -- shows in the server's log which indexer answers
+  console.log(
+    `[preflight] id=${answer.inscriptionId} result=${result} indexer=${indexer} ms=${ms} cached=${answer.cached}`,
+  );
 }
 
 function buildSuccess(result: IndexerResult): PreflightSuccess {

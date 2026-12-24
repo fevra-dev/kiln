@@ -1,6 +1,7 @@
 // Run with Playwright MCP's browser_run_code against `pnpm build && pnpm start -p 3111`.
 // Real NFTs and real simulations with a stand-in wallet. Nothing is sent: this script answers /api/rpc itself.
 // The three-minute rules are tested with a simulated clock. Uses 4 of the 10 tests a minute the server allows.
+// oxlint-disable-next-line no-unused-expressions -- the Playwright tool takes one bare function
 async (page) => {
   const ORIGIN = 'http://localhost:3111';
   const INSCRIPTION = '7a414bae133fc150086a78419ec3e7a8d808fc0628a36cb85126a44d5e86c2e9i0';

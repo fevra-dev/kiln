@@ -28,6 +28,7 @@ export const ContentRenderer: FC<ContentRendererProps> = ({
 
   if (contentType.startsWith('image/')) {
     return (
+      // eslint-disable-next-line @next/next/no-img-element -- the image optimizer stays off, see next.config.js
       <img
         src={contentUrl}
         alt={`Inscription ${inscriptionId}`}

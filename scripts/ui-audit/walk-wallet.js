@@ -1,3 +1,4 @@
+// oxlint-disable-next-line no-unused-expressions -- the Playwright tool takes one bare function
 async (page) => {
   const OWNER = '9aK8B44zaXskqtYadaSBSqtrtp9yCiGndeDRmMzP7bBP';
   const URL = 'http://localhost:3111/history';

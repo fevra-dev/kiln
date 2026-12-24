@@ -1,5 +1,6 @@
 // Run with Playwright MCP's browser_run_code against `pnpm build && pnpm start -p 3111`.
 // A real wallet's NFT list and pictures, with a stand-in wallet. Uses 5 of the 10 lists a minute the server allows.
+// oxlint-disable-next-line no-unused-expressions -- the Playwright tool takes one bare function
 async (page) => {
   const ORIGIN = 'http://localhost:3111';
   const INSCRIPTION = '7a414bae133fc150086a78419ec3e7a8d808fc0628a36cb85126a44d5e86c2e9i0';
