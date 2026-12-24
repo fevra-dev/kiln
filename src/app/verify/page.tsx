@@ -12,6 +12,11 @@ const STATUS_TEXT: Record<VerifyResult['status'], { title: string; detail: strin
     title: 'TELEBURNED TO BITCOIN',
     detail: 'One confirmed transaction burned this NFT and recorded the inscription below.',
   },
+  reissued: {
+    title: 'TELEBURNED, BUT A COPY EXISTS',
+    detail:
+      'One confirmed transaction burned this NFT and recorded the inscription below. Its issuer can make more copies, and at least one exists on Solana now.',
+  },
   burned: {
     title: 'BURNED, BUT NOT TELEBURNED',
     detail: 'This NFT no longer exists, and no teleburn record was found for it.',

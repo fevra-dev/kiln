@@ -102,6 +102,7 @@ All standards produce the **same** `teleburn:` memo and are verified identically
 | Numbered print edition | ✅ Supported | Token Metadata `burnV1`. If you also hold the original, the print's number could be used again, and you confirm that first |
 | Metaplex Core | ✅ Supported | Core `BurnV1` (owner-only, see below) |
 | Token-2022 NFT made with the Wen New Standard | ✅ Supported | Token-2022 `BurnChecked`, then `CloseAccount` (the rent goes back to you) |
+| NFT issued by FTX | ✅ Supported | Token Metadata `burnV1`. FTX kept the right to mint, so it could make the NFT again, and you confirm that first |
 | Any other Token-2022 NFT | ⛔ Refused | Many stand for money in a liquidity pool, and burning one would lose it |
 | Programmable print editions | 🔜 Planned | — |
 

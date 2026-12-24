@@ -1,0 +1,84 @@
+{
+  "last_indexed_slot": 485220084,
+  "interface": "FungibleAsset",
+  "id": "tiorehR1rLfeATZ96YoByUkvNFsBfUUSQWgSH2mizXL",
+  "content": {
+    "$schema": "https://schema.metaplex.com/nft1.0.json",
+    "json_uri": "https://galaxy.staratlas.com/items/tiorehR1rLfeATZ96YoByUkvNFsBfUUSQWgSH2mizXL",
+    "files": [
+      {
+        "uri": "https://storage.googleapis.com/nft-assets/items/TIORE-FfxSY4VfH0UoZswz.png",
+        "cdn_uri": "https://cdn.helius-rpc.com/cdn-cgi/image//https://storage.googleapis.com/nft-assets/items/TIORE-FfxSY4VfH0UoZswz.png",
+        "mime": "image/png"
+      }
+    ],
+    "metadata": {
+      "attributes": {
+        "class": "raw material",
+        "rarity": "common",
+        "category": "resource",
+        "itemType": "resource",
+        "assetType": "unknown"
+      },
+      "description": "Titanium is an outstanding metal that reunites various important properties for crafting, such as being very resistant, having low density, being resistant to heat deformation, and biocompatible.",
+      "json_name": "Titanium Ore",
+      "name": "Titanium Ore",
+      "symbol": "TIORE",
+      "token_standard": "FungibleAsset"
+    },
+    "links": {
+      "image": "https://storage.googleapis.com/nft-assets/items/TIORE-FfxSY4VfH0UoZswz.png"
+    }
+  },
+  "authorities": [
+    {
+      "address": "BVJESvrDeXZcSX5UVdK2Tt57Lur9gyakgCfdX45pVQ1V",
+      "scopes": [
+        "full"
+      ]
+    }
+  ],
+  "compression": {
+    "eligible": false,
+    "compressed": false,
+    "data_hash": "",
+    "creator_hash": "",
+    "asset_hash": "",
+    "tree": "",
+    "seq": 0,
+    "leaf_id": 0
+  },
+  "grouping": [],
+  "royalty": {
+    "royalty_model": "creators",
+    "target": null,
+    "percent": 0,
+    "basis_points": 0,
+    "primary_sale_happened": false,
+    "locked": false
+  },
+  "creators": [
+    {
+      "address": "M1NTq6mJnYhyhRe1ZRum1v54AqHmvo4mYYGk7tcFcHn",
+      "share": 100,
+      "verified": true
+    }
+  ],
+  "ownership": {
+    "frozen": false,
+    "delegated": false,
+    "delegate": null,
+    "ownership_model": "token",
+    "owner": ""
+  },
+  "supply": null,
+  "mutable": true,
+  "burnt": false,
+  "token_info": {
+    "supply": 51610291040,
+    "decimals": 0,
+    "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "mint_authority": "BVJESvrDeXZcSX5UVdK2Tt57Lur9gyakgCfdX45pVQ1V",
+    "freeze_authority": "BVJESvrDeXZcSX5UVdK2Tt57Lur9gyakgCfdX45pVQ1V"
+  }
+}

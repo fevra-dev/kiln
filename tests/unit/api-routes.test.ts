@@ -103,7 +103,10 @@ describe('API routes', () => {
 
   it('explains a refusal in plain words', async () => {
     const asset = mainnet<{ id: string; ownership: { owner: string } }>('asset-regular');
-    mockRpc({ getAsset: { ...asset, interface: 'SomethingNew' } });
+    mockRpc({
+      getAsset: { ...asset, interface: 'SomethingNew' },
+      getMultipleAccounts: { value: [null, null] },
+    });
     const response = await call('tx/burn-memo', {
       ...BURN,
       mint: asset.id,

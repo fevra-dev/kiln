@@ -28,6 +28,7 @@ export type NftKind =
     }
   | { kind: 'core'; assetId: PublicKey; collection: PublicKey | null }
   | { kind: 'token-2022'; mint: PublicKey }
+  | { kind: 'ftx'; mint: PublicKey }
   | { kind: 'unknown'; daInterface: string; identifier: string };
 
 /** A Core plugin that lives outside the Core program. */
@@ -93,4 +94,6 @@ export interface BuiltBurnTx {
   solanaInscriptions: SolanaInscription[];
   /** This print's number, if the burn lets the user print it again. The user must accept that too. */
   reprintableNumber: string | null;
+  /** Who could mint this NFT again after the burn. The user must accept that too. */
+  reissuableBy: string | null;
 }

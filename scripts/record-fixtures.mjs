@@ -30,6 +30,9 @@ const ASSETS = {
   'wns-unindexed': 'BsBhXtJX29QDPypENqkAeY5H9TnWq9XqeKDY2Hu56ogn',
   'position-orca': 'EzqdQyZL2Vys6A12WYW5m3ZHfGPvTbUjuC1Huhoczkn1',
   'position-meteora': 'mkxYSRbRabsZGwpiocQ7E6Zgh6RSetwLinU71shcj6g',
+  ftx: 'JEEjxagMHGQ8dpt9Yo9HAuSbBZ4682Ssh7yvCYJRcHD3',
+  'one-copy-unknown': 'EvmkmdpW9J2uqJcrx8TdWr6kfS2fQamAhuWh56CDva75',
+  'many-copies': 'tiorehR1rLfeATZ96YoByUkvNFsBfUUSQWgSH2mizXL',
   'pnft-burned': 'JEKNNk32A6Vg6wG4q9b3mN5J6W5d9QiXGRYcS1JLTQjN',
 };
 
@@ -113,6 +116,13 @@ for (const name of ['print-edition', 'print-reprintable']) {
   ).toBase58();
   const { value } = await rpc('getAccountInfo', [address, { encoding: 'base64' }]);
   save(`accounts-${name}`, { [address]: value });
+}
+for (const name of ['ftx', 'one-copy-unknown']) {
+  if (!wanted(`accounts-${name}`)) continue;
+  const mint = new PublicKey(ASSETS[name]);
+  const addresses = [mint, pda(TOKEN_METADATA, 'metadata', TOKEN_METADATA, mint)].map(String);
+  const { value } = await rpc('getMultipleAccounts', [addresses, { encoding: 'jsonParsed' }]);
+  save(`accounts-${name}`, Object.fromEntries(addresses.map((a, i) => [a, value[i]])));
 }
 const TOKEN_2022 = new PublicKey('TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb');
 const ASSOCIATED_TOKEN = new PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL');

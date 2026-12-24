@@ -1,16 +1,18 @@
 /** Looks up whether an NFT was teleburned, using only what the chain records. */
 
-import { SystemProgram } from '@solana/web3.js';
+import { PublicKey, SystemProgram } from '@solana/web3.js';
 import { LEGACY_MEMO_HINT, findTeleburns, readTeleburns, type FoundTeleburn } from './burn-proof';
 import { fetchAsset } from './local-burn/detect';
 import { AssetNotFoundError, NotAnNftError } from './local-burn/errors';
+import { readFtxMint } from './local-burn/ftx-burn';
 import type { DasAsset } from './local-burn/types';
-import { MPL_CORE_PROGRAM } from './programs';
+import { FTX_ISSUER, MPL_CORE_PROGRAM } from './programs';
 import { rpcCall } from './server-rpc';
 
 export interface VerifyResult {
   mint: string;
-  status: 'teleburned' | 'burned' | 'active' | 'inconclusive';
+  /** `reissued`: teleburned, but a copy exists on Solana now. */
+  status: 'teleburned' | 'reissued' | 'burned' | 'active' | 'inconclusive';
   compressed: boolean;
   teleburn: FoundTeleburn | null;
 }
@@ -60,13 +62,35 @@ async function verifyMint(
 
   // A v1 teleburn destroys the token; only legacy retires left it in the incinerator. Teleburns of an
   // original's prints name the original too, so a living NFT can collect many v1 memos.
-  const { teleburns, complete } = gone
+  // The exception is an NFT whose issuer can mint it again: a living one may have been teleburned before.
+  const countsV1 = gone || (await canBeReissued(mint, account, rpcUrl));
+  const { teleburns, complete } = countsV1
     ? await findTeleburns(rpcUrl, mint)
     : await findTeleburns(rpcUrl, mint, undefined, LEGACY_MEMO_HINT);
-  const teleburn = teleburns.find((t) => t.asset === mint && (gone || t.format !== 'v1')) ?? null;
+  const teleburn =
+    teleburns.find((t) => t.asset === mint && (countsV1 || t.format !== 'v1')) ?? null;
 
-  const status = teleburn ? 'teleburned' : !complete ? 'inconclusive' : gone ? 'burned' : 'active';
-  return { mint, compressed: false, teleburn, status };
+  return { mint, compressed: false, teleburn, status: statusOf(teleburn, gone, complete) };
+}
+
+function statusOf(
+  teleburn: FoundTeleburn | null,
+  gone: boolean,
+  complete: boolean,
+): VerifyResult['status'] {
+  if (teleburn) return gone || teleburn.format !== 'v1' ? 'teleburned' : 'reissued';
+  if (!complete) return 'inconclusive';
+  return gone ? 'burned' : 'active';
+}
+
+async function canBeReissued(
+  mint: string,
+  account: OnChainAccount | null,
+  rpcUrl: string,
+): Promise<boolean> {
+  if (!account || Array.isArray(account.data)) return false;
+  if (account.data.parsed?.info?.mintAuthority !== FTX_ISSUER.toBase58()) return false;
+  return (await readFtxMint(new PublicKey(mint), rpcUrl)) !== null;
 }
 
 interface OnChainAccount {
@@ -77,6 +101,7 @@ interface OnChainAccount {
 interface MintInfo {
   supply?: string;
   decimals?: number;
+  mintAuthority?: string | null;
 }
 
 const CORE_ASSET = 1;
