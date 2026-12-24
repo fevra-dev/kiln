@@ -200,7 +200,8 @@ Names come from the NFT, so anybody can choose them. **A name never stands insid
 through `displayText` as now, and wraps without pushing the address off screen. Review shows both IDs in full. Everywhere else, IDs show
 eight characters at each end, as today: four can be faked.
 
-When every tick is set, a low line of fire lights up along the Burn button. It says "armed". It does not hide or move anything.
+When every tick is set, a low line of fire lights up along the Burn button. It says "armed". It does not hide or move anything. What the button does
+after that is under "Motion".
 
 ### 3. Burn
 
@@ -223,16 +224,43 @@ anyway, the new test refuses, because the NFT is gone.
 **A reload does not forget a burn.** Just before sending, Kiln keeps the signature, NFT and inscription in the tab's `sessionStorage`, and removes
 them after a definite answer. While they are there, `/teleburn` opens on this step. What it reads back is validated like any other input.
 
-**The end.** The kiln from the landing page burns above this:
+**The end.** The small kiln burns above this, centred:
 
 > **Your NFT is burned.**
-> Mad Lads #8825, 98HSxxxx…xxxxcQFg
-> Its record on Solana names inscription 7a41xxxx…xxxxxxi0.
+> (phrase, being chosen) 7a41xxxx…xxxxxxi0
 >
 > [ See the proof ]   Burn another
 
 "See the proof" opens `/verify` for this NFT. The memo and the signature sit under "Technical details". The particles, the 40 px text and
 the two sound files go.
+
+## Motion
+
+Decided by the operator on 2026-12-24 with the mockup `2026-12-24-burn-motion-round-2.html` (throwaway: take its rules, not its structure).
+
+**The button that burns.** The same button stays in place when Review turns into Burn.
+
+| State | The button | The sentence under it |
+|---|---|---|
+| ticks missing | outline | what is missing |
+| ready | red, "Burn this NFT", low embers on top | Your wallet asks you once more after this. |
+| wallet open | red, the NFT's address (`8…8`); a flare where it was pressed, then medium flames | Approve the burn in your wallet. |
+| sent | the same, full flames | Sent. Waiting for Solana to confirm. |
+| no answer yet | the same, low flames | as in the table above |
+| confirmed | burns away from both ends in 2.0 seconds, the address breaks into ash, and "Your NFT is burned." is uncovered; then the kiln lights up | the phrase and the inscription |
+| not burned | the fire goes out with a little grey smoke; outline, "Not burned" | the reason |
+
+- **It burns only on `confirmed`.** Until then the button is whole, however long Solana takes. Motion never says more than Kiln knows.
+- The motion never holds back the truth: the sentence for screen readers changes at once, and the end's buttons appear by a timer, so a hidden
+  tab or a canvas that cannot draw still gets them.
+- With reduced motion each state is one still picture.
+
+**Loading.** The small kiln, the beehive with bricks at 72 px, stands beside the sentence that says what is happening: the test in Review, Check an
+NFT, and the NFT list. The Bitcoin check in Choose keeps its sentence only.
+
+- It appears after 0.4 seconds. On 2026-12-24 every wait measured on a Mac against the production build took 0.06 to 0.85 seconds, so
+  most answers come without it. Its space is kept from the start, so nothing jumps.
+- After 5 seconds the fire burns lower and the sentence starts with "Still working." When it fails, the kiln goes and a sentence says what to do.
 
 ## The other pages
 

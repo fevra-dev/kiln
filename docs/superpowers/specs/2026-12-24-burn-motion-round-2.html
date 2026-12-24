@@ -136,14 +136,14 @@ function makeFire(cols,rows){
 const MINT='98HS6b3L…pi3ScQFg',INS='7a414bae…86c2e9i0';
 const DIALS={
   from:['Fire eats the button',[['press','From where you press'],['ends','From both ends'],['both','Both at once']],'ends'],
-  address:['The NFT\'s address',[['above','Above the fire'],['button','On the button'],['none','Not shown']],'above'],
-  text:['Under "Your NFT is burned."',[['replaced','Replaced by …'],['place','… takes its place.'],['label','Inscription …'],['none','Nothing'],['long','The long one']],'replaced'],
+  address:['The NFT\'s address',[['above','Above the fire'],['button','On the button'],['none','Not shown']],'button'],
+  text:['Under "Your NFT is burned."',[['ashes','From the ashes: …'],['lives','Lives on as …'],['succ','Succeeded by …'],['resur','Resurrected as …'],['reborn','Reborn as …'],['btc','On Bitcoin: …'],['points','Now points to …'],['replaced','Replaced by …'],['label','Inscription …']],'ashes'],
   high:['Flames while waiting',[['5','Low'],['9','Medium'],['15','High']],'9'],
   left:['What is left',[['kiln','A kiln lights up'],['ash','Ash falls'],['words','Only the words']],'kiln'],
   wait:['Solana takes',[['3','3 s'],['15','15 s']],'3'],
 };
-const TEXT={replaced:`Replaced by ${INS}`,place:`${INS} takes its place.`,label:`Inscription ${INS}`,none:'',long:`Its record on Solana names inscription ${INS}.`};
-const dial={...Object.fromEntries(Object.entries(DIALS).map(([k,[,,d]])=>[k,d])),time:2.6};
+const TEXT={ashes:`From the ashes: ${INS}`,lives:`Lives on as ${INS}`,succ:`Succeeded by ${INS}`,resur:`Resurrected as ${INS}`,reborn:`Reborn as ${INS}`,btc:`On Bitcoin: ${INS}`,points:`Now points to ${INS}`,replaced:`Replaced by ${INS}`,label:`Inscription ${INS}`};
+const dial={...Object.fromEntries(Object.entries(DIALS).map(([k,[,,d]])=>[k,d])),time:2};
 try{const kept=JSON.parse(localStorage.getItem('kiln-burn-dials')||'{}');
   for(const k in DIALS)if(DIALS[k][1].some(([v])=>v===kept[k]))dial[k]=kept[k];
   if(kept.time>=.5&&kept.time<=5)dial.time=+kept.time}catch{}
@@ -188,8 +188,8 @@ function drawAddress(k){
     if(t<0){if(above){const heat=state==='burned'&&t>-.25;g.font=`700 ${size}px ${FONT}`;g.fillStyle=heat?HOT[6]:'#fff';g.fillText(ch,x,y0)}return}
     const life=.75+hash(i,3)*.5,q=t/life;if(q>=1)return;
     const flake=q<.12?ch:'@%#*+;:.'[Math.min(7,Math.floor(q*8))];
-    g.globalAlpha=1-q*q;g.font=`700 ${size*(1-q*.35)}px ${FONT}`;g.fillStyle=q<.6?HOT[clamp(6-Math.floor(q*7),1,6)]:'#8a7a74';
-    g.fillText(flake,x+Math.sin(t*5+i*2)*5*q+(hash(i,5)-.5)*18*q,y0-q*(34+hash(i,4)*22));g.globalAlpha=1;
+    g.globalAlpha=1-q*q;g.font=`700 ${size*(above?1-q*.35:1.5-q*.6)}px ${FONT}`;g.fillStyle=q<.6?HOT[clamp(6-Math.floor(q*7),1,6)]:'#8a7a74';
+    g.fillText(flake,x+Math.sin(t*5+i*2)*5*q+(hash(i,5)-.5)*18*q,y0-q*(above?34+hash(i,4)*22:56+hash(i,4)*40));g.globalAlpha=1;
   });
 }
 const eatenAt=(x,y)=>{

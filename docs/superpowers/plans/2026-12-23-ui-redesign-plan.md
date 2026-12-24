@@ -301,6 +301,36 @@ test calls the `headers()` function that `next.config.js` already exports.
   both fields empty.
 - [ ] **Step 5:** Commit `feat(burn): Choose, and Back that keeps what you typed`.
 
+### Task 6b: The button that burns, and the small kiln
+
+Added on 2026-12-24. Read "Motion" in the spec, then `docs/superpowers/specs/2026-12-24-burn-motion-round-2.html` for the drawing rules.
+
+**Files:**
+- Create: `src/lib/kiln/burn-through.ts`, `src/components/kiln/{BurnButton,SmallKiln,Working}.tsx`
+- Modify: `src/lib/kiln/fire.ts` (a source for the button and one for the small kiln)
+- Delete: `src/components/kiln/FireStrip.tsx` and its `strip` source; no page uses them
+- Test: `tests/unit/kiln.test.ts`, `tests/unit/burn-button.test.tsx`
+
+**Interfaces — Produces:**
+```ts
+// burn-through.ts — pure
+export const BURN_MS = 2_000;
+export type CellState = 'whole' | 'burning' | 'gone';
+export function cellAt(x: number, y: number, size: { cols: number; rows: number }, elapsedMs: number): CellState; // from both ends
+// BurnButton.tsx
+export type ButtonState = 'ready' | 'wallet' | 'sent' | 'unanswered' | 'burned' | 'not-burned';
+export function BurnButton(props: { state: ButtonState; address: string; missing?: string; onPress(): void; onBurnedAway(): void }): JSX.Element;
+export function SmallKiln(props: { size: 72 | 112; level: 'full' | 'low' }): JSX.Element; // aria-hidden
+export function Working(props: { children: string }): JSX.Element; // role="status"; kiln after 400 ms, "Still working." after 5 s
+```
+
+- [ ] **Step 1: Failing tests.** `cellAt`: every cell is `whole` at 0 and `gone` at `BURN_MS`; no cell goes backwards; the outer columns are gone before
+  the middle ones. `BurnButton` with a canvas that cannot draw: only `ready` without `missing` calls `onPress`; the DOM button carries the words of each state;
+  `onBurnedAway` is called once, only for `burned`, by a timer. `Working`: the sentence is there at once, the kiln after 400 ms and not after 399.
+- [ ] **Step 2: Implement.** Reuse `animateCanvas` and `createFlamePainter`. The button is a real `button` under the canvas.
+- [ ] **Step 3: Browser,** through a temporary page: every state at 320, 390 and 1210 px, reduced motion, keyboard, a tab hidden while it burns.
+- [ ] **Step 4:** Commit `feat(kiln): a button that burns and a small kiln`.
+
 ### Task 7: Review
 
 **Files:**
@@ -311,7 +341,8 @@ test calls the `headers()` function that `next.config.js` already exports.
 - Test: `tests/unit/review-text.test.ts`
 
 **Interfaces:**
-- Consumes: `reviewGate`, `mayBurn`, `postJson`, `FireStrip`, `ContentRenderer`.
+- Consumes: `reviewGate`, `mayBurn`, `postJson`, `BurnButton`, `Working`, `ContentRenderer`. `BurnPage` renders the one `BurnButton`, so that it stays
+  in place when Review turns into Burn.
 - Produces: `useReview(choice: Choice, wallet: string): { facts: Omit<ReviewFacts, 'wallet'>; run: number; runAgain(): void }`;
   `ReviewStep(props: { choice: Choice; onBurn(accepted: BurnDisclosures, name: string | null, testedWallet: string): void; onBack(): void })`;
   `tickText(tick: Tick, facts: ReviewFacts): { title: string; body: string[]; confirm: string }` in `src/lib/review-text.ts`.
@@ -338,13 +369,13 @@ test calls the `headers()` function that `next.config.js` already exports.
 - Delete: `src/components/wizard/`, `src/components/ui/BurnCelebration.tsx`, `src/lib/event-logger.ts`, `public/sfx/`
 - Test: `tests/unit/send-burn.test.ts`
 
-**Interfaces — Consumes:** `sendBurn`, `confirmSignature`, `mayStartOver`, `clearPendingBurn`, `KilnCanvas`.
+**Interfaces — Consumes:** `sendBurn`, `confirmSignature`, `mayStartOver`, `clearPendingBurn`, `BurnButton`, `SmallKiln`.
 `BurnStep(props: { start: { burn; name; accepted } | { pending: PendingBurn }; onView(view: BurnView): void; onReviewAgain(): void; onRestart(): void })`.
 
 - [ ] **Step 1: Failing test:** two calls of the exported `once(sendBurn)` wrapper before the first settles call `signTransaction` once.
 - [ ] **Step 2: Implement** the six states with the exact sentences and actions of the spec's table. `Check again` polls with `searchHistory: true`;
   `Review again` appears only when `mayStartOver` is true. `wallet-changed` goes to Review with `The wallet changed, so nothing was signed.`
-- [ ] **Step 3: The end:** kiln, `Your NFT is burned.`, name and `ShortId`, `Its record on Solana names inscription …`, `See the proof` →
+- [ ] **Step 3: The end:** small kiln, `Your NFT is burned.`, the chosen phrase with the inscription as `ShortId`, `See the proof` →
   `/verify?nft=<mint>`, `Burn another`. Memo and signature under `Technical details`.
 - [ ] **Step 4: Browser,** sending intercepted: confirmed; refused signature; tampered transaction (the script changes the memo in the answer of
   `/api/tx/burn-memo`: the wallet is never asked); failed on chain; no answer, then Back, then reload: still the Burn step; clock moved
@@ -383,7 +414,7 @@ export function createQueue(limit: number): (job: () => Promise<void>) => Promis
   - Policy: `img-src` is exactly `'self' data: https://ordinals.com https://turbo.ordinalswallet.com https://cdn.helius-rpc.com`.
   - `/api/nfts` joins the shared route tests (shutdown, origin, limit of 10 a minute, malformed body).
 - [ ] **Step 2:** Run, see them fail. **Step 3:** Implement. **Step 4:** Run, see them pass. `nftPicture` is not a disclosure and stays out of `assertAsAccepted`.
-- [ ] **Step 5: `NftPicker`** replaces the address field. Label `Search by name, or paste an address`. Six rows, then `Show more` adds 24. A row is a `button`: picture 64 px,
+- [ ] **Step 5: `NftPicker`** replaces the address field. While the list loads: `Working` with `Reading the NFTs in your wallet…`. Label `Search by name, or paste an address`. Six rows, then `Show more` adds 24. A row is a `button`: picture 64 px,
   name, `8…8`, and `Same name as another NFT here`. A choice folds the list to one NFT with `Change`. Texts: `This wallet holds no NFTs that we can
   list. You can paste an address.`, `The list did not load. You can paste an address.`, `Showing the first 1,000. Paste an address for the others.`
   A list for another wallet is dropped. `NftPicture`: `<img>` with fixed size, `alt=""`, `referrerPolicy="no-referrer"`, `loading="lazy"`, the queue of 4, empty square on error,
@@ -401,7 +432,7 @@ Test: `tests/unit/verify-text.test.ts`.
 
 - [ ] **Step 1: Failing test:** the five titles are `Teleburned to Bitcoin`, `Teleburned, but a copy exists`, `Burned, but not teleburned`, `Not burned`, `Could not tell`; details
   are today's; `active` adds `If you burned it in the last few minutes, check again shortly.`
-- [ ] **Step 2: `/verify`.** `?nft=` is checked with `isValidPublicKey`, fills the field and checks once; an invalid one shows `That is not a valid Solana
+- [ ] **Step 2: `/verify`.** While it checks: `Working` with `Reading its history on Solana…`. `?nft=` is checked with `isValidPublicKey`, fills the field and checks once; an invalid one shows `That is not a valid Solana
   address.` and sends nothing. A check by hand puts the address in the URL with `replaceState`. The result shows the whole address first, then `This is
   about this address. Names and pictures can be copied.`
 - [ ] **Step 3: `/history`.** `WalletRow`, then a list: NFT, inscription, date, `Proof` → `/verify?nft=`. Keep the long-history notice and the download.

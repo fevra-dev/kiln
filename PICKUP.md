@@ -41,8 +41,8 @@ effort. Commits on that branch are approved; ask before pushing.
   keeps both fields and stays on Burn while a burn has no answer. Forward never moves the page on. Jest: 595 of 595 passed. 10 deliberate
   breakages: tests caught all 10. In Chromium against the production build, `sweep-pages.js`, `walk-burn.js`, `walk-print.js` and `walk-wallet.js`
   passed, and so did a remembered burn with Back and reload. Not tested: a real wallet, a real phone, Safari.
-- **Next:** Task 7, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: Review. Answer the decision below first. Read the plan's Task 7,
-  then `src/components/burn/BurnPage.tsx` and `src/lib/review-gate.ts`.
+- **Next:** Task 6b, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: the button that burns and the small kiln. Read "Motion" in the
+  spec first, then `src/components/kiln/canvas.ts`. Task 7, Review, comes after it.
 - **For Tasks 7 and 8:** each new screen brings its own `h1` with `tabIndex={-1}`; `BurnPage` moves focus to it. Then delete the `h1` that `BurnPage`
   shows for the old screens. Page Back calls `history.back()`. Burn reports its state through `onView`, and nothing saves a pending burn
   until Task 8 uses `sendBurn`.
@@ -50,12 +50,9 @@ effort. Commits on that branch are approved; ask before pushing.
 - **Done:** the server forgets "not burned on Bitcoin" after 30 seconds (ac5fe8c); only a burned answer is kept. The new test fails on the old code.
 - **Chosen on 2026-12-24:** "Stoke, then burn through" for the Burn button and "Small kiln" for loading. Round 2, with dials for the details:
   `docs/superpowers/specs/2026-12-24-burn-motion-round-2.html` (throwaway; round 1 is `2026-12-24-burn-motion-mockup.html`).
-- **Settled by the operator on 2026-12-24:** medium flames, a kiln lights up at the end, "Your NFT is burned.", and the NFT's address burns away with
-  the button. The long sentence about the record on Solana goes.
-- **Decide before Task 7:** where the fire starts (from both ends, recommended, or where you press), the exact time (2.6 s so far; the mockup has a
-  0.1 s slider), and the short text under the headline (recommended: "Replaced by 7a414bae…86c2e9i0"). Then update the spec and Tasks 7 to 10: the
-  button stays on screen when Review turns into Burn, it burns only on `confirmed`, and it goes out with smoke when refused or failed. The loading
-  kiln is the beehive with bricks at 72 px, shown after 0.4 s.
+- **Settled by the operator on 2026-12-24:** the motion, now in the spec under "Motion" and in the plan as Task 6b: from both ends, 2.0 s, the
+  address on the button, medium flames, a kiln at the end.
+- **Open:** the phrase before the inscription at the end. Recommended: "From the ashes:". It is needed in Task 8 only, so Task 6b can start.
 - **For the later screens:** import the parts, do not restyle them. `Button` has no `disabled`; pass `missing` with the sentence that says what to
   do. The headline and buttons sit side by side from 960 px, not 900, because they did not fit. The old pages keep their old look on this
   branch until Tasks 6 to 11 replace them. Add each new page to `PAGES` in `sweep-pages.js`.
