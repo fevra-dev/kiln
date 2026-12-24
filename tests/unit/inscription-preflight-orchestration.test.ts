@@ -147,6 +147,9 @@ describe('preflight()', () => {
     expect(result.exists).toBe(true);
     if (result.exists) {
       expect(result.indexerUsed).toBe('ordinalswallet');
+      expect(result.contentUrl).toMatch(
+        /^https:\/\/ord-lb\.ordinalswallet\.com\/content\/[0-9a-f]{64}i\d+$/,
+      );
       // ordinalswallet skips content fetch → no SHA-256
       expect(result.contentSha256).toBeNull();
     }

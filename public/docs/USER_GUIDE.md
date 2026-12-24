@@ -88,6 +88,7 @@ Go to [kiln.hot/teleburn](https://kiln.hot/teleburn). The browser's Back button 
 The list can miss some NFTs, and it can show some that Kiln refuses. You can always paste an address.
 
 Pictures in the NFT list come from Helius, our data provider. It can see your IP address and which pictures you load.
+The art of a Bitcoin inscription comes from Ordinals Wallet, which can see the same.
 
 ### 2. Review
 

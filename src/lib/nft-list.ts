@@ -26,12 +26,19 @@ export async function listNfts(rpcUrl: string, wallet: string): Promise<NftList>
     page: 1,
     limit: PAGE_SIZE,
   });
-  const nfts = items
-    .filter(({ burnt }) => !burnt)
-    .map((asset) => ({
-      id: asset.id,
-      name: displayText(asset.content?.metadata?.name),
-      picture: pictureUrl(asset),
-    }));
+  const nfts = items.filter(({ burnt }) => !burnt).map(listed);
   return { nfts, complete: items.length < PAGE_SIZE };
+}
+
+export async function lookUpNft(rpcUrl: string, mint: string): Promise<ListedNft | null> {
+  const asset = await rpcCall<DasAsset | null>(rpcUrl, 'getAsset', { id: mint });
+  return asset && listed(asset);
+}
+
+function listed(asset: DasAsset): ListedNft {
+  return {
+    id: asset.id,
+    name: displayText(asset.content?.metadata?.name),
+    picture: pictureUrl(asset),
+  };
 }

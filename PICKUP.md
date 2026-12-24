@@ -4,9 +4,8 @@
 
 ## Exact next task
 
-**The operator:** the new look is built and reviewed on the local branch `feat/ui-redesign`. It is pushed
-as PR 14. Before the merge, it needs the "By hand" list below. The Solana key has worked on kiln.hot since 2026-12-23, and step 5 below, the first real burns, does
-not have to wait for the new look.
+**The operator:** the new look has been live on kiln.hot since 2026-12-24. Merge `feat/show-both-pictures`, do the "By hand" list below, then
+step 5: the first real burns.
 
 | Work | Where |
 |---|---|
@@ -19,11 +18,12 @@ not have to wait for the new look.
 | Kiln reads version 1 transactions | on `main` since 2026-12-23 (PR 10, merge 6b93469) |
 | Token-2022 NFTs (Wen New Standard) | on `main` since 2026-12-23 (PR 11, merge ada675a) |
 | FTX NFTs, and a clear refusal for tokens with several copies | on `main` since 2026-12-23 (PR 12, merge 8038652) |
+| The new look | on `main` since 2026-12-24 (PR 14, merge 7631974) |
 
-## The new look, on `feat/ui-redesign`
+## The new look, live since 2026-12-24
 
-All 12 building tasks of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md` are done, and Steps 1 and 2 of Task 13. Commits on this branch are
-approved; ask before pushing. Decisions Claude took while building: `docs/superpowers/plans/2026-12-23-ui-redesign-rulings.md`.
+Merged as PR 14 (merge 7631974) at the operator's word. Plan: `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`. Decisions Claude took while
+building: `docs/superpowers/plans/2026-12-23-ui-redesign-rulings.md`.
 
 | Part | Commits |
 |---|---|
@@ -36,25 +36,26 @@ approved; ask before pushing. Decisions Claude took while building: `docs/superp
 | Old look removed, `pnpm lint` exits 0 | 7f443d2 |
 | Fixes after the fresh review | 492ff44, 8554527, 141b68e |
 
-**PR 14 is open.** Its first preview build failed: `next/font/google` got an answer from Google that it could not read. The font is now in the repo
-and Node is pinned to 22. After the next push, check that the preview builds.
+**Checked on kiln.hot after the merge**, in Chrome at 390 and 1280 px, no wallet: the five main pages load in the new font without console errors, and
+the seven documents answer 200. The API lists a wallet's NFTs, simulates a regular NFT, and `/verify` calls it active. Vercel builds with Node 22.
 
 **The typeface is Geist Mono**, for everything (the operator's choice on 2026-12-24, over JetBrains Mono and four others). To change it again, replace
 the file in `src/app/fonts` and its licence, edit `src/app/layout.tsx`, then remake `public/share.png` with `scripts/ui-audit/share-image.js`.
 
-**Open question: the Bitcoin preview in Review.** On 2026-12-24 ordinals.com answered an automated browser with a Cloudflare check (403), which cannot load
-in a frame, so a broken-page icon showed. Look at it in a normal browser before going live.
+**Pictures, on `feat/show-both-pictures`.** ordinals.com refuses to load inside another site, so inscriptions now come from `ord-lb.ordinalswallet.com`
+(`contentUrlFor`, and `INSCRIPTIONS` in `next.config.js`). Choose shows the art too. A pasted address that is not in the wallet's list gets its name and
+picture from `/api/nft`. Inscriptions that are web pages drawn by scripts stay blank, because Kiln blocks their scripts.
 
 **Checked on 2026-12-24** in Chrome against the production build, with a stand-in wallet and nothing sent: every script in `scripts/ui-audit/walk-*.js`,
 and `sweep-pages.js` (12 pages, 11 window sizes). Also 200% zoom, keyboard focus, reduced motion. `pnpm simulate:burns`: the 26 samples answer as
 they do on `main`. The full Jest suite, types, lint, build and `.githooks/lint-gate.sh` pass.
 
-**By hand, by the operator, before it goes live. None of this has been tested:**
+**By hand, by the operator. The merge came first, and no result is recorded yet:**
 
 1. Safari on the Mac.
 2. A real iPhone, in Safari and in Phantom's own browser.
 3. A real wallet, up to the signing window. Then refuse: the page must say "Not burned".
-4. After it is live: one cheap real burn through the new screens.
+4. One cheap real burn through the new screens.
 
 **Known, and left as it is:**
 - Some pictures never load: Helius's host answers 404 or 524 for them. The row then shows an empty square.

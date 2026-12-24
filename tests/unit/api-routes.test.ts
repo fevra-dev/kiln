@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { POST as history } from '@/app/api/history/route';
+import { POST as nft } from '@/app/api/nft/route';
 import { POST as nfts } from '@/app/api/nfts/route';
 import { POST as rpc } from '@/app/api/rpc/route';
 import { POST as burnMemo } from '@/app/api/tx/burn-memo/route';
@@ -10,7 +11,15 @@ import { INSCRIPTION, mainnet, mockRpc, RPC_URL } from '../helpers';
 
 const MINT = 'JEGrd3hGwAj9tLUjTERphJcRWBYeEvX3Gz4nBzSExib4';
 const BURN = { mint: MINT, owner: MINT, inscriptionId: INSCRIPTION };
-const ROUTES = { history, nfts, rpc, 'tx/burn-memo': burnMemo, 'tx/simulate': simulate, verify };
+const ROUTES = {
+  history,
+  nft,
+  nfts,
+  rpc,
+  'tx/burn-memo': burnMemo,
+  'tx/simulate': simulate,
+  verify,
+};
 type RouteName = keyof typeof ROUTES;
 
 function call(route: RouteName, body: unknown, headers: Record<string, string> = {}) {
@@ -86,6 +95,16 @@ describe('API routes', () => {
     expect(await answer.json()).toEqual({ nfts: [], complete: true });
     for (let i = 0; i < 8; i++) expect((await call('nfts', { wallet: MINT })).status).toBe(200);
     expect((await call('nfts', { wallet: MINT })).status).toBe(429);
+  });
+
+  it('names one NFT by its address', async () => {
+    mockRpc({ getAsset: mainnet('asset-regular') });
+    expect((await call('nft', { mint: 'nonsense' })).status).toBe(400);
+    const { nft } = await (await call('nft', { mint: MINT })).json();
+    expect(Object.keys(nft)).toEqual(['id', 'name', 'picture']);
+    expect(nft.name).toBe(
+      mainnet<{ content: { metadata: { name: string } } }>('asset-regular').content.metadata.name,
+    );
   });
 
   it('forwards only the methods the burn page needs', async () => {

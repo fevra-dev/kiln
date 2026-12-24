@@ -71,7 +71,7 @@ async (page) => {
     const tickAll = async () => {
       for (const box of await p.locator('main input[type=checkbox]').all()) {
         await box.scrollIntoViewIfNeeded();
-        // Chromium can send a click made right after a scroll to the ordinals.com frame's old place.
+        // Chromium can send a click made right after a scroll to the inscription frame's old place.
         await p.waitForTimeout(250);
         await box.check();
       }

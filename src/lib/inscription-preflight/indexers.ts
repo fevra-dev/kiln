@@ -33,6 +33,8 @@ export const MAX_HASHABLE_BYTES = 5 * 1024 * 1024;
 
 const ORDINALS_BASE = 'https://ordinals.com';
 const ORDINALSWALLET_BASE = 'https://turbo.ordinalswallet.com';
+/** ordinals.com refuses to load inside another site: `curl -I https://ordinals.com/content/<id>` answers 403. */
+const CONTENT_BASE = 'https://ord-lb.ordinalswallet.com';
 
 function asError(
   source: IndexerName,
@@ -198,7 +200,7 @@ export async function fetchFromOrdinals(
 /**
  * turbo.ordinalswallet.com/inscription/<id> response shape (verified live).
  * Notable: `created` is unix-seconds, `sat` may be null, `charms` same format as ordinals.com.
- * No public content endpoint exists; contentSha256 is skipped for this indexer.
+ * contentSha256 is skipped for this indexer.
  */
 interface OrdinalsWalletMetadata {
   id?: string;
@@ -236,7 +238,6 @@ export async function fetchFromOrdinalsWallet(
   const confirmations =
     genesisBlockHeight === null ? 0 : Math.max(0, bitcoinTipHeight - genesisBlockHeight + 1);
 
-  // ordinalswallet has no public content endpoint — skip content fetch entirely
   const contentSha256: string | null = null;
 
   const data: IndexerResponse = {
@@ -257,8 +258,6 @@ export async function fetchFromOrdinalsWallet(
   return { ok: true, data, source };
 }
 
-export function contentUrlFor(_source: IndexerName, inscriptionId: string): string {
-  // Content is always served from ordinals.com regardless of which indexer
-  // served the metadata. ordinalswallet has no public content endpoint.
-  return `${ORDINALS_BASE}/content/${inscriptionId}`;
+export function contentUrlFor(inscriptionId: string): string {
+  return `${CONTENT_BASE}/content/${inscriptionId}`;
 }

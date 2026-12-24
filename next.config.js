@@ -1,4 +1,5 @@
-const ORDINALS = 'https://ordinals.com https://turbo.ordinalswallet.com';
+/** The only host for inscription content. `contentUrlFor` answers no other. */
+const INSCRIPTIONS = 'https://ord-lb.ordinalswallet.com';
 /** The only host for NFT pictures (ADR-0020). `src/lib/nft-picture.ts` answers no other. */
 const NFT_PICTURES = 'https://cdn.helius-rpc.com';
 
@@ -11,9 +12,9 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
-  `img-src 'self' data: ${ORDINALS} ${NFT_PICTURES}`,
-  `media-src 'self' ${ORDINALS}`,
-  `frame-src ${ORDINALS}`,
+  `img-src 'self' data: ${INSCRIPTIONS} ${NFT_PICTURES}`,
+  `media-src 'self' ${INSCRIPTIONS}`,
+  `frame-src ${INSCRIPTIONS}`,
   "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

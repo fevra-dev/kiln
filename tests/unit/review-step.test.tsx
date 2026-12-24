@@ -125,6 +125,7 @@ beforeEach(() => {
   global.fetch = jest.fn(async (url: string, init: RequestInit) => {
     if (url.startsWith('/api/inscription/preflight')) return json(bitcoin);
     if (url === '/api/nfts') return json({ nfts: [], complete: true });
+    if (url === '/api/nft') return json({ nft: null });
     return new Promise((resolve) => {
       tests.push({
         owner: JSON.parse(String(init.body)).owner,

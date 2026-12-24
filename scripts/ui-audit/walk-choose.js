@@ -51,7 +51,7 @@ async (page) => {
     const seen = { over: false, hosts: new Set(), referrers: 0 };
     const say = (what, ok) => log.push(`${ok ? 'pass' : 'FAIL'} ${name}: ${what}`);
     // Helius has no copy of some pictures and refuses others; the row then stays without one. Kiln answers 403 for an NFT the wallet does not hold.
-    const expected = (m) => /cdn\.helius-rpc\.com|ordinals\.com/.test(m.location().url + m.text()) || (list?.status && /status of 503/.test(m.text())) || /status of 403/.test(m.text());
+    const expected = (m) => /cdn\.helius-rpc\.com|Blocked script execution/.test(m.location().url + m.text()) || (list?.status && /status of 503/.test(m.text())) || /status of 403/.test(m.text());
     p.on('console', (m) => m.type() === 'error' && !expected(m) && log.push(`${name} CONSOLE ${m.text().slice(0, 200)}`));
     p.on('pageerror', (e) => log.push(`${name} ERROR ${String(e).slice(0, 160)}`));
     p.on('request', (request) => {
@@ -122,7 +122,7 @@ async (page) => {
     await p.goBack();
     await button('Change').waitFor();
     say('Back keeps the choice', (await p.locator('main').innerText()).includes(short(LISTED.mint)));
-    const hosts = [...seen.hosts].filter((host) => !/localhost|ordinals\.com$/.test(host));
+    const hosts = [...seen.hosts].filter((host) => !/localhost|^ord-lb\.ordinalswallet\.com$/.test(host));
     say(`pictures came from ${hosts.join()}`, hosts.length === 1 && hosts[0] === 'cdn.helius-rpc.com');
     say('no request told Helius where it came from', seen.referrers === 0);
   };

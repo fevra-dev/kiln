@@ -133,7 +133,7 @@ function buildSuccess(result: IndexerResult): PreflightSuccess {
     contentType: data.contentType,
     contentLength: data.contentLength,
     contentSha256: data.contentSha256,
-    contentUrl: contentUrlFor(source, data.inscriptionId),
+    contentUrl: contentUrlFor(data.inscriptionId),
     sat: data.sat,
     satRarity: data.satRarity,
     cursed: data.cursed,
