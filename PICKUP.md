@@ -4,9 +4,9 @@
 
 ## Exact next task
 
-The Solana key has worked on kiln.hot since 2026-12-23. The key clean-up is done. The operator does step 5
-below: the first real burns. No NFT type is waiting to be built. Claude's next task is a real example of a refused type, if
-one turns up, or one of the "Decisions for the operator" once it is answered.
+**The operator:** the new look is built and reviewed on the local branch `feat/ui-redesign`. It is **not pushed**. Before it goes live, it needs
+the "By hand" list below and a yes to push. The Solana key has worked on kiln.hot since 2026-12-23, and step 5 below, the first real burns, does
+not have to wait for the new look.
 
 | Work | Where |
 |---|---|
@@ -20,61 +20,44 @@ one turns up, or one of the "Decisions for the operator" once it is answered.
 | Token-2022 NFTs (Wen New Standard) | on `main` since 2026-12-23 (PR 11, merge ada675a) |
 | FTX NFTs, and a clear refusal for tokens with several copies | on `main` since 2026-12-23 (PR 12, merge 8038652) |
 
-**New look, being built:** the operator approved the design, the NFT list, ADR-0020 and the plan on 2026-12-23. Everything is committed on
-the local branch `feat/ui-redesign`, which is not pushed. Work inline, one task at a time, with `superpowers:executing-plans`, on Opus at high
-effort. Commits on that branch are approved; ask before pushing.
+## The new look, on `feat/ui-redesign`
 
-- **Done:** Task 1, the kiln as code (386729d). `KilnCanvas` and `FireStrip` exist, and no page uses them yet. Jest: 451 of 451 passed. Checked in
-  Chrome through a temporary page at 390, 1210 and 1920 px. Safari is not tested.
-- **Done:** Task 2, the landing page and the shared parts in `src/components/ui/` (f921861). Jest: 461 of 461 passed. The production build passed
-  `scripts/ui-audit/sweep-pages.js` in Chromium: 11 window sizes, 3 short ones, reduced motion. Safari and a real phone are not tested.
-- **Done:** Task 3, `src/lib/review-gate.ts` (a748751): `reviewGate` and `mayBurn` decide whether Review may burn. No page uses them yet. Jest: 495 of
-  495 passed. 24 deliberate breakages: tests caught all 24.
-- **Done:** Task 4 (a0c1973): `sendBurn`, the remembered burn in `src/lib/pending-burn.ts`, `postJson`, and `confirmSignature` can answer `absent`.
-  Jest: 537 of 537 passed.
-  24 deliberate breakages: tests caught all 24. Not tested in a browser; Task 8 does that.
-- **Done:** Task 5 (b561f35): one press connects a wallet, a reload opens none, and a refusal says so. `WalletRow` replaces the old button in the
-  wizard and on `/history`. Three packages are gone, and Google's hosts left the security policy. Jest: 557 of 557 passed. 6 deliberate
-  breakages: tests caught all 6. `scripts/ui-audit/walk-wallet.js` and `walk-burn.js` passed in Chromium against the production build, with a
-  stand-in wallet. `walk-print.js` got the same edit and was not run. Not tested: a real wallet, a real phone, Safari.
-- **Done:** Task 6 (76ec1c1): `/teleburn` is `BurnPage` with Choose, Review and Burn; Choose is new, the other two still show the old screens. Back
-  keeps both fields and stays on Burn while a burn has no answer. Forward never moves the page on. Jest: 595 of 595 passed. 10 deliberate
-  breakages: tests caught all 10. In Chromium against the production build, `sweep-pages.js`, `walk-burn.js`, `walk-print.js` and `walk-wallet.js`
-  passed, and so did a remembered burn with Back and reload. Not tested: a real wallet, a real phone, Safari.
-- **Done:** Task 6b (5b2fcd7): `BurnButton`, `SmallKiln` and `Working` in `src/components/kiln/`. No page uses them yet. Jest: 635 of 635 passed.
-  20 deliberate breakages: tests caught all 20. Checked in Chromium through a temporary page, since deleted: every state at 390 px, before and during
-  the burn at 320, 390 and 1210 px, reduced motion, keyboard, and a tab hidden while it burns (simulated). `sweep-pages.js` passed against the
-  production build. Not tested: Safari, a real phone.
-- **Done:** Task 7 (270bccc): Review is one screen, with the new Burn button. A new test, another wallet or another ID empties every box. Jest: 664 of
-  664 passed. 21 deliberate breakages: tests caught 20; the last one removes a second lock on the same rule. In Chromium against the
-  production build, with real simulations: a pNFT, the reprintable print, the FTX NFT, a refused Meteora position, an 80-character name at
-  320 px, Retry and a changed wallet (`walk-review.js`, new); `walk-burn.js` and `sweep-pages.js` passed too. Not tested: a real wallet, a real
-  phone, Safari. `walk-print.js` is gone; `walk-review.js` covers the print.
-- **Done:** Task 8 (8579e12): Burn, and the end. `useBurn` holds the burn, `BurnPage` draws the one button, `BurnStep` is what stands under it. The
-  old wizard, its particles, sounds and event log are gone. Jest: 679 of 679 passed. 26 deliberate breakages: tests caught 25; the last one changes
-  nothing a user could see. In Chrome against the production build, sending intercepted: confirmed at 320, 390 and 1280 px, refused, tampered, failed on
-  chain, a changed wallet, a wallet without SOL, and no answer with Back, reload and a simulated three minutes (`walk-burn.js`, rewritten);
-  `walk-review.js` and `sweep-pages.js` passed too. Not tested: a real wallet, a real phone, Safari.
-- **Next:** Task 9, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: the NFT list and its pictures. Read
-  `adr/0020-nft-pictures-from-one-host.md` first, then `src/components/burn/ChooseStep.tsx`.
-- **For Task 10:** the end links to `/verify?nft=<address>`. The `/verify` page does not read that yet.
-- **The Playwright MCP server went down** when `walk-burn.js` first ran, probably because a request handler in the script failed. The handlers now catch
-  their errors. The walks were then run with the same Playwright version outside the MCP server; `walk-burn.js` has not been run inside it since.
-- **For browser scripts:** scroll, wait 250 ms, then click. Right after a scroll, Chromium can send the click to the ordinals.com frame's old place:
-  6 of 40 clicks were lost in one window and 0 of 40 in another, none after the wait.
-- **Blocks the push:** the pre-push gate fails on `scripts/ui-audit/*.js`, as it did before Task 7: Oxlint wants no bare function there, which is what
-  the Playwright tool needs, and Biome wants other formatting. Nothing in `src/` or `tests/` fails. Settle it in Task 12.
-- **Done:** the server forgets "not burned on Bitcoin" after 30 seconds (ac5fe8c); only a burned answer is kept. The new test fails on the old code.
-- **Chosen on 2026-12-24:** "Stoke, then burn through" for the Burn button and "Small kiln" for loading. Round 2, with dials for the details:
-  `docs/superpowers/specs/2026-12-24-burn-motion-round-2.html` (throwaway; round 1 is `2026-12-24-burn-motion-mockup.html`).
-- **Settled by the operator on 2026-12-24:** the motion, now in the spec under "Motion" and in the plan as Task 6b: from both ends, 2.0 s, the
-  address on the button, medium flames, a kiln at the end.
-- **Settled on 2026-12-24:** the line under "Your NFT is burned." is "From the ashes: 7a414bae…86c2e9i0".
-- **Settled on 2026-12-24:** the end's two actions are "See the proof" and "Burn another NFT". Nothing about the motion or the end is open.
-- **For the later screens:** import the parts, do not restyle them. `Button` has no `disabled`; pass `missing` with the sentence that says what to
-  do. The headline and buttons sit side by side from 960 px, not 900, because they did not fit. The old pages keep their old look on this
-  branch until Tasks 6 to 11 replace them. Add each new page to `PAGES` in `sweep-pages.js`.
-- **Known before Task 12:** `pnpm lint` fails with 8 older errors, none in the kiln files. Task 12, Step 3 needs it to pass.
+All 12 building tasks of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md` are done, and Steps 1 and 2 of Task 13. Commits on this branch are
+approved; ask before pushing. Decisions Claude took while building: `docs/superpowers/plans/2026-12-23-ui-redesign-rulings.md`.
+
+| Part | Commits |
+|---|---|
+| The kiln, the landing page | 386729d, f921861 |
+| Rules for Review, sending, remembering a burn, connecting a wallet | a748751, a0c1973, b561f35 |
+| Choose, Review, Burn | 76ec1c1, 5b2fcd7, 270bccc, 8579e12 |
+| The NFT list and its pictures (ADR-0020) | ee32d53 |
+| `/verify?nft=<address>`, `/history` | 62f4e87 |
+| Documents as pages, corrected words | ffe6cf3 |
+| Old look removed, `pnpm lint` exits 0 | 7f443d2 |
+| Fixes after the fresh review | 492ff44, 8554527, 141b68e |
+
+**Checked on 2026-12-24** in Chrome against the production build, with a stand-in wallet and nothing sent: every script in `scripts/ui-audit/walk-*.js`,
+and `sweep-pages.js` (12 pages, 11 window sizes). Also 200% zoom, keyboard focus, reduced motion. `pnpm simulate:burns`: the 26 samples answer as
+they do on `main`. The full Jest suite, types, lint, build and `.githooks/lint-gate.sh` pass.
+
+**By hand, by the operator, before it goes live. None of this has been tested:**
+
+1. Safari on the Mac.
+2. A real iPhone, in Safari and in Phantom's own browser.
+3. A real wallet, up to the signing window. Then refuse: the page must say "Not burned".
+4. After it is live: one cheap real burn through the new screens.
+
+**Known, and left as it is:**
+- Some pictures never load: Helius's host answers 404 or 524 for them. The row then shows an empty square.
+- `walk-proofs.js` uses a made-up teleburn, because no real one is recorded. Record one after the first real burn.
+- Review may show an answer about the inscription that is up to 30 seconds old, because the server remembers it that long.
+- An unknown network fee shows as 0.000000 SOL (`dry-run.ts`). `main` does the same.
+- No test covers `once` inside `useBurn`, or the security policy's `connect-src`, `script-src` and `frame-ancestors`.
+- Two packages in `package.json` are never imported, on `main` too: `@metaplex-foundation/umi-signer-wallet-adapters` and `@noble/hashes`.
+
+**For browser scripts:** run them one at a time and not beside `simulate:burns`, because they share the Helius quota and answer 503 when it runs out. Hold
+an answer until the page has changed instead of waiting a fixed time. Scroll, wait 250 ms, then click: right after a scroll, Chromium can send
+the click to the ordinals.com frame's old place.
 
 First file to read for burn work: `src/lib/local-burn/detect.ts`.
 
