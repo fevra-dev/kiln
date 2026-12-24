@@ -1,6 +1,6 @@
 # PICKUP
 
-**Updated 2026-12-23.** Read this first, then `CLAUDE.md`.
+**Updated 2026-12-24.** Read this first, then `CLAUDE.md`.
 
 ## Exact next task
 
@@ -26,8 +26,14 @@ effort. Commits on that branch are approved; ask before pushing.
 
 - **Done:** Task 1, the kiln as code (386729d). `KilnCanvas` and `FireStrip` exist, and no page uses them yet. Jest: 451 of 451 passed. Checked in
   Chrome through a temporary page at 390, 1210 and 1920 px. Safari is not tested.
-- **Next:** Task 2, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`. Read the plan first, then the design it names, then
-  `src/components/kiln/KilnCanvas.tsx`. The parent must give `KilnCanvas` its height through `className`.
+- **Done:** Task 2, the landing page and the shared parts in `src/components/ui/` (f921861). Jest: 461 of 461 passed. The production build passed
+  `scripts/ui-audit/sweep-pages.js` in Chromium: 11 window sizes, 3 short ones, reduced motion. Safari and a real phone are not tested.
+- **Next:** Task 3, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: one function that decides whether Review may burn. It is
+  safety code. Read the plan's Task 3 first, then the safeguard table under "2. Review" in the design it names, then
+  `src/lib/burn-disclosures.ts`.
+- **For the later screens:** import the parts, do not restyle them. `Button` has no `disabled`; pass `missing` with the sentence that says what to
+  do. The headline and buttons sit side by side from 960 px, not 900, because they did not fit. The old pages keep their old look on this
+  branch until Tasks 6 to 11 replace them. Add each new page to `PAGES` in `sweep-pages.js`.
 - **Known before Task 12:** `pnpm lint` fails with 8 older errors, none in the kiln files. Task 12, Step 3 needs it to pass.
 
 First file to read for burn work: `src/lib/local-burn/detect.ts`.
