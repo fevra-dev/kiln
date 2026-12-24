@@ -1,10 +1,11 @@
 import { type ButtonHTMLAttributes, type MouseEvent, useId } from 'react';
 
-const shapeClass = 'inline-flex min-h-[48px] items-center justify-center px-8 text-base font-bold';
+export const shapeClass =
+  'inline-flex min-h-[48px] items-center justify-center px-8 text-base font-bold';
 
 export const buttonClass = `${shapeClass} bg-fire text-ground hover:bg-link`;
 
-const waitingClass = `${shapeClass} cursor-not-allowed border border-field text-quiet`;
+export const waitingClass = `${shapeClass} cursor-not-allowed border border-field text-quiet`;
 
 type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'disabled' | 'aria-disabled'> & {
   /** What the user still has to do. While it is set, pressing the button does nothing. */

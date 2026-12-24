@@ -17,17 +17,24 @@ export const CELL_ASPECT = 1.85;
 const BRICK = 2.1;
 const PREFERRED_CELL = 9;
 
-export interface KilnLayout {
+/** What the bricks need to know. */
+export interface KilnShape {
+  cellHeight: number;
+  brickHeight: number;
+  /** How far the fire lights the bricks around the opening. */
+  glow: number;
+  opening: { cx: number; floor: number; radius: number; height: number; brick: number };
+  dome: { half: number; top: number };
+}
+
+export interface KilnLayout extends KilnShape {
   cols: number;
   rows: number;
   cellWidth: number;
-  cellHeight: number;
   top: number;
   scale: number;
   wordX: number;
   wordY: number;
-  opening: { cx: number; floor: number; radius: number; height: number; brick: number };
-  dome: { half: number; top: number };
 }
 
 function openingFor(width: number, height: number, cellHeight: number) {
@@ -69,11 +76,36 @@ export function layoutKiln(width: number, height: number, pixelRatio: number): K
     cellWidth,
     cellHeight,
     top: height - rows * cellHeight,
+    brickHeight: brick * 0.52,
+    glow: brick * 1.8,
     scale,
     wordX: (cols - WORD_WIDTH * scale) / 2,
     wordY: rows - 1 - WORD_HEIGHT * scale,
     opening: { cx: width / 2, floor, radius, height: openingHeight, brick },
     dome: { half, top: domeTop },
+  };
+}
+
+export const smallKilnWidth = (size: number) => Math.round(size * 1.24);
+
+/** The same kiln without the word, at a height of `size`. The grid covers the opening only. */
+export function layoutSmallKiln(width: number, size: number) {
+  const radius = size * 0.25;
+  const floor = size * 0.93;
+  const height = size * 0.5;
+  const cell = size / 15;
+  const cols = Math.round((2 * radius) / cell);
+  const rows = Math.round(height / (cell * 1.5));
+  return {
+    cols,
+    rows,
+    cellWidth: (2 * radius) / cols,
+    cellHeight: height / rows,
+    top: floor - height,
+    brickHeight: size * 0.075,
+    glow: size * 0.8,
+    opening: { cx: width / 2, floor, radius, height, brick: size * 0.1 },
+    dome: { half: width / 2 - 1, top: size * 0.13 },
   };
 }
 

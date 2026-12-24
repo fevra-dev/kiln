@@ -8,7 +8,7 @@ const ANSWER_MS = 2000;
 
 const COPY_LABEL = { idle: 'Copy', copied: 'Copied', refused: 'Could not copy' } as const;
 
-function shorten(value: string): string {
+export function shorten(value: string): string {
   if (value.length <= 2 * SHOWN_AT_EACH_END + 1) return value;
   return `${value.slice(0, SHOWN_AT_EACH_END)}…${value.slice(-SHOWN_AT_EACH_END)}`;
 }

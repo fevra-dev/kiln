@@ -4,7 +4,7 @@ const MAX_PIXEL_RATIO = 2;
 const FRAME_MS = 1000 / 22;
 const WARM_UP_STEPS = 140;
 
-const FLAME_COLOURS = [
+export const FLAME_COLOURS = [
   '#4a0a04',
   '#7a0f05',
   '#ad1607',
@@ -27,6 +27,8 @@ export interface Scene {
   step(): void;
   /** Skips any fading, so that a still picture shows the final state. */
   settle?(): void;
+  /** Burns from the first frame. Without it the fire catches while people watch. */
+  startsBurning?: true;
   draw(): void;
 }
 
@@ -91,12 +93,20 @@ export function createFlamePainter(
   };
 }
 
+const STILLNESS = '(prefers-reduced-motion: reduce)';
+
+export const prefersStillness = () => window.matchMedia(STILLNESS).matches;
+
 /** Runs a scene on a canvas for as long as somebody can see it. */
 export function animateCanvas(
   canvas: HTMLCanvasElement,
   createScene: (size: CanvasSize) => Scene,
-): { refresh(): void; stop(): void } {
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+): {
+  /** Paints at once, so that a canvas never lags behind the page around it. */
+  refresh(): void;
+  stop(): void;
+} {
+  const reducedMotion = window.matchMedia(STILLNESS);
   const nextFont = getComputedStyle(document.documentElement)
     .getPropertyValue('--font-jetbrains-mono')
     .trim();
@@ -129,6 +139,11 @@ export function animateCanvas(
     scene.draw();
   };
 
+  const refresh = () => {
+    if (reducedMotion.matches) settle();
+    else scene?.draw();
+  };
+
   const resize = new ResizeObserver(() => {
     const { clientWidth, clientHeight } = canvas;
     if (!clientWidth || !clientHeight) return;
@@ -136,7 +151,8 @@ export function animateCanvas(
     canvas.width = Math.round(clientWidth * pixelRatio);
     canvas.height = Math.round(clientHeight * pixelRatio);
     scene = createScene({ width: canvas.width, height: canvas.height, pixelRatio, fontFamily });
-    settle();
+    if (scene.startsBurning) settle();
+    else refresh();
   });
   const visibility = new IntersectionObserver((entries) => {
     onScreen = entries[entries.length - 1]?.isIntersecting ?? true;
@@ -153,9 +169,7 @@ export function animateCanvas(
   document.fonts.load(`700 16px ${fontFamily}`).then(start, start);
 
   return {
-    refresh: () => {
-      if (reducedMotion.matches) settle();
-    },
+    refresh,
     stop: () => {
       stopped = true;
       cancelAnimationFrame(frame);

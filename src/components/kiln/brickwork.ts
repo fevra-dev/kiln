@@ -1,4 +1,4 @@
-import type { KilnLayout } from '@/lib/kiln/geometry';
+import type { KilnShape } from '@/lib/kiln/geometry';
 import { hash } from '@/lib/kiln/noise';
 import { createSurface } from './canvas';
 
@@ -14,7 +14,7 @@ function shade(colour: Colour, x: number, y: number): string {
   return `rgb(${colour.map((c) => Math.min(255, Math.floor(c * brightness))).join(',')})`;
 }
 
-export function traceOpening(g: Surface, { opening }: KilnLayout, margin = 0): void {
+export function traceOpening(g: Surface, { opening }: KilnShape, margin = 0): void {
   const { cx, floor, height } = opening;
   const radius = opening.radius + margin;
   const spring = floor - height + opening.radius;
@@ -25,7 +25,7 @@ export function traceOpening(g: Surface, { opening }: KilnLayout, margin = 0): v
   g.closePath();
 }
 
-function traceDome(g: Surface, { opening, dome }: KilnLayout): void {
+function traceDome(g: Surface, { opening, dome }: KilnShape): void {
   const { cx, floor, brick } = opening;
   const { half, top } = dome;
   const neck = half * 0.13;
@@ -49,19 +49,19 @@ function traceDome(g: Surface, { opening, dome }: KilnLayout): void {
   g.closePath();
 }
 
-function drawBody(g: Surface, layout: KilnLayout, colour: Colour, gap: number): void {
+function drawBody(g: Surface, shape: KilnShape, colour: Colour, gap: number): void {
   const { width, height } = g.canvas;
-  const { cx, floor, brick } = layout.opening;
+  const { cx, floor, brick } = shape.opening;
   g.save();
   g.beginPath();
-  traceDome(g, layout);
-  traceOpening(g, layout, brick * 1.6);
+  traceDome(g, shape);
+  traceOpening(g, shape, brick * 1.6);
   g.clip();
   g.beginPath();
   g.rect(0, 0, width, height);
-  traceOpening(g, layout, brick + gap * 1.4);
+  traceOpening(g, shape, brick + gap * 1.4);
   g.clip('evenodd');
-  const brickHeight = brick * 0.52;
+  const { brickHeight } = shape;
   const brickWidth = brickHeight * 2.5;
   for (let row = 0, y = floor - brickHeight; y > -brickHeight; row++, y -= brickHeight) {
     const shift = ((row & 1) * brickWidth) / 2 + (cx % brickWidth);
@@ -73,8 +73,8 @@ function drawBody(g: Surface, layout: KilnLayout, colour: Colour, gap: number): 
   g.restore();
 }
 
-function drawRingAndFloor(g: Surface, layout: KilnLayout, colour: Colour, gap: number): void {
-  const { cx, floor, radius, height, brick } = layout.opening;
+function drawRingAndFloor(g: Surface, shape: KilnShape, colour: Colour, gap: number): void {
+  const { cx, floor, radius, height, brick } = shape.opening;
   const spring = floor - height + radius;
   const outer = radius + brick;
 
@@ -103,7 +103,7 @@ function drawRingAndFloor(g: Surface, layout: KilnLayout, colour: Colour, gap: n
     g.fillRect(cx + radius, y, brick, legHeight - gap);
   }
 
-  const { half } = layout.dome;
+  const { half } = shape.dome;
   const tiles = Math.max(5, Math.round((half * 2) / (brick * 1.35)));
   const tileWidth = (half * 2) / tiles;
   for (let i = 0; i < tiles; i++) {
@@ -119,25 +119,25 @@ function drawRingAndFloor(g: Surface, layout: KilnLayout, colour: Colour, gap: n
 
 function drawBricks(
   size: { width: number; height: number },
-  layout: KilnLayout,
+  shape: KilnShape,
   colours: { ring: Colour; body: Colour },
 ) {
   const surface = createSurface(size.width, size.height);
-  const gap = Math.max(1.5, layout.cellHeight * 0.13);
-  drawBody(surface.context, layout, colours.body, gap);
-  drawRingAndFloor(surface.context, layout, colours.ring, gap);
+  const gap = Math.max(1.5, shape.cellHeight * 0.13);
+  drawBody(surface.context, shape, colours.body, gap);
+  drawRingAndFloor(surface.context, shape, colours.ring, gap);
   return surface;
 }
 
-export function drawKiln(size: { width: number; height: number }, layout: KilnLayout) {
-  const cold = drawBricks(size, layout, COLD);
-  const lit = drawBricks(size, layout, LIT);
+export function drawKiln(size: { width: number; height: number }, shape: KilnShape) {
+  const cold = drawBricks(size, shape, COLD);
+  const lit = drawBricks(size, shape, LIT);
   const glow = createSurface(size.width, size.height);
   glow.context.strokeStyle = 'rgba(0,0,0,.034)';
   for (let k = 1; k <= GLOW_LAYERS; k++) {
-    glow.context.lineWidth = layout.opening.brick * 3.6 * (k / GLOW_LAYERS) ** 1.4;
+    glow.context.lineWidth = 2 * shape.glow * (k / GLOW_LAYERS) ** 1.4;
     glow.context.beginPath();
-    traceOpening(glow.context, layout);
+    traceOpening(glow.context, shape);
     glow.context.stroke();
   }
   lit.context.globalCompositeOperation = 'destination-in';

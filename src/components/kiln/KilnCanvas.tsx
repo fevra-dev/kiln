@@ -18,6 +18,7 @@ function createKilnScene(g: CanvasRenderingContext2D, size: CanvasSize): Scene {
   let time = 0;
 
   return {
+    startsBurning: true,
     step() {
       time++;
       fire.step();
