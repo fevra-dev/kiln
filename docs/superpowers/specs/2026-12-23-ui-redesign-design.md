@@ -229,7 +229,7 @@ them after a definite answer. While they are there, `/teleburn` opens on this st
 > **Your NFT is burned.**
 > From the ashes: 7a41xxxx…xxxxxxi0
 >
-> [ See the proof ]   Burn another
+> [ See the proof ]   Burn another NFT
 
 "See the proof" opens `/verify` for this NFT. The memo and the signature sit under "Technical details". The particles, the 40 px text and
 the two sound files go.

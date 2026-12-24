@@ -376,7 +376,7 @@ export function Working(props: { children: string }): JSX.Element; // role="stat
 - [ ] **Step 2: Implement** the six states with the exact sentences and actions of the spec's table. `Check again` polls with `searchHistory: true`;
   `Review again` appears only when `mayStartOver` is true. `wallet-changed` goes to Review with `The wallet changed, so nothing was signed.`
 - [ ] **Step 3: The end:** small kiln, `Your NFT is burned.`, `From the ashes:` with the inscription as `ShortId`, `See the proof` →
-  `/verify?nft=<mint>`, `Burn another`. Memo and signature under `Technical details`.
+  `/verify?nft=<mint>`, `Burn another NFT`. Memo and signature under `Technical details`.
 - [ ] **Step 4: Browser,** sending intercepted: confirmed; refused signature; tampered transaction (the script changes the memo in the answer of
   `/api/tx/burn-memo`: the wallet is never asked); failed on chain; no answer, then Back, then reload: still the Burn step; clock moved
   forward 3 minutes with `null` status: `Review again` appears; a wallet without SOL is told so in Review.
