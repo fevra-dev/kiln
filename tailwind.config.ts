@@ -9,9 +9,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Red Matrix Hacker Theme
-        background: 'var(--background)',
-        foreground: 'var(--foreground)',
+        ground: '#000000',
+        ink: '#ffffff',
+        quiet: '#c4c4c4',
+        field: '#767676',
+        line: '#3c3c3c',
+        link: '#ff4a38',
+        fire: '#ff2a1a',
         matrix: {
           red: '#ff0000',
           darkred: '#cc0000',
@@ -30,10 +34,13 @@ const config: Config = {
         },
       },
       fontFamily: {
-        mono: ['JetBrains Mono', 'Fira Code', 'Courier New', 'monospace'],
-        sans: ['JetBrains Mono', 'monospace'],
-        display: ['JetBrains Mono', 'monospace'],
-        body: ['JetBrains Mono', 'monospace'],
+        mono: ['var(--font-jetbrains-mono)', 'Menlo', 'monospace'],
+      },
+      fontSize: {
+        sm: ['15px', '24px'],
+        base: ['16px', '24px'],
+        lg: ['24px', '32px'],
+        xl: ['32px', '40px'],
       },
       animation: {
         'pulse-red': 'pulse-red 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',

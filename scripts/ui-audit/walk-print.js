@@ -47,11 +47,6 @@ async (page) => {
   await p.setViewportSize({width:1280,height:720}); await p.waitForTimeout(500);
   await shot('desktop-5-preview');
   log.push('proceed button top at 1280x720: '+JSON.stringify(await p.getByRole('button',{name:/PROCEED/}).boundingBox()));
-  // boot timing, first visit and on returning home through the logo
-  for (const label of ['first visit','back through logo']) {
-    if (label==='first visit') await p.goto('http://localhost:3111/'); else { await p.goto('http://localhost:3111/verify'); await p.waitForTimeout(800); await p.locator('a[href="/"]').first().click(); await p.getByText('Press any key').waitFor(); }
-    const t=Date.now(); await p.getByText('INITIATE TELEBURN').waitFor({timeout:20000}); log.push(label+': landing visible after '+(Date.now()-t)+' ms');
-  }
   } catch (e) { log.push('STOPPED '+String(e).slice(0,300)); await p.screenshot({path:dir+'walk-stopped.png',fullPage:true}); }
   await ctx.close();
   return log.join('\n');
