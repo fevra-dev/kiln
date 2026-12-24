@@ -28,9 +28,13 @@ effort. Commits on that branch are approved; ask before pushing.
   Chrome through a temporary page at 390, 1210 and 1920 px. Safari is not tested.
 - **Done:** Task 2, the landing page and the shared parts in `src/components/ui/` (f921861). Jest: 461 of 461 passed. The production build passed
   `scripts/ui-audit/sweep-pages.js` in Chromium: 11 window sizes, 3 short ones, reduced motion. Safari and a real phone are not tested.
-- **Next:** Task 3, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: one function that decides whether Review may burn. It is
-  safety code. Read the plan's Task 3 first, then the safeguard table under "2. Review" in the design it names, then
-  `src/lib/burn-disclosures.ts`.
+- **Done:** Task 3, `src/lib/review-gate.ts` (a748751): `reviewGate` and `mayBurn` decide whether Review may burn. No page uses them yet. Jest: 495 of
+  495 passed. 24 deliberate breakages: tests caught all 24.
+- **Next:** Task 4, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: send a burn in one tested place and survive a reload. It is
+  safety code. Read the plan's Task 4 first, then "3. Burn" in the design it names, then `src/components/wizard/Step4Execute.tsx`.
+- **Decide before Task 7:** the server keeps "not burned on Bitcoin" for ever once an inscription has 6 confirmations
+  (`TTL_CONFIRMED_DEEP` in `src/lib/inscription-preflight/index.ts`). If it is burned later, Review shows no warning until that server process
+  restarts. Recommended: keep it 30 seconds unless the answer is "burned". Cost: more requests to ordinals.com.
 - **For the later screens:** import the parts, do not restyle them. `Button` has no `disabled`; pass `missing` with the sentence that says what to
   do. The headline and buttons sit side by side from 960 px, not 900, because they did not fit. The old pages keep their old look on this
   branch until Tasks 6 to 11 replace them. Add each new page to `PAGES` in `sweep-pages.js`.
