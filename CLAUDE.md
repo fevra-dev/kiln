@@ -19,7 +19,12 @@ The user connects a wallet and signs; Kiln never touches private keys.
 
 ## Architecture — the burn path
 
-`BurnPage` (`src/components/burn/`) → `/api/tx/simulate` (preview) → `/api/tx/burn-memo` → wallet signs → `/api/rpc` sends.
+`BurnPage` (`src/components/burn/`) has three steps. **Choose:** `/api/nfts` lists the wallet's NFTs. **Review:** `/api/tx/simulate` tests the burn.
+**Burn:** `/api/tx/burn-memo` → wallet signs → `/api/rpc` sends.
+
+`src/lib/review-gate.ts` alone decides whether Review may burn, and `src/lib/send-burn.ts` alone signs, sends and confirms. Put a new safeguard there, not in
+a screen.
+
 Both tx routes call `buildBurnMemoTransaction` (`src/lib/local-burn/build-burn-memo-tx.ts`):
 
 1. `detectAssetKind` (`detect.ts`) — DAS `getAsset` plus on-chain checks, returns an `NftKind` union.
@@ -40,15 +45,18 @@ Both tx routes call `buildBurnMemoTransaction` (`src/lib/local-burn/build-burn-m
 | `unknown` | ⛔ `UnsupportedStandardError` | — |
 
 **Solana inscriptions** (Metaplex, LibrePlex) are not a kind. A `regular` or `pnft` may carry them, and it burns the
-normal way. The holder cannot close them, so they stay on chain: `solana-inscriptions.ts` finds them, and Step 3
+normal way. The holder cannot close them, so they stay on chain: `solana-inscriptions.ts` finds them, and Review
 will not continue until the user accepts that. It says "locked" only when the account proves nobody has authority.
 
 **Print editions** store only their original's edition address, not its mint. `findOriginal` reads the print's own oldest
 transactions, which strangers cannot push out of view, and accepts a mint only if its edition address matches. If one
-wallet holds both, the burn frees the print's number, so Step 3 requires a checkbox (`reprintableNumber`).
+wallet holds both, the burn frees the print's number, so Review requires a checkbox (`reprintableNumber`).
 
-**Warnings are rechecked at signing.** Step 4 compares the built burn with what the user accepted in Step 3
-(`burn-disclosures.ts`). A new warning belongs in `BurnDisclosures`.
+**Warnings are rechecked at signing.** `sendBurn` compares the built burn with what the user accepted in Review
+(`burn-disclosures.ts`). A new warning belongs in `BurnDisclosures` and in `Tick` (`review-gate.ts`).
+
+**The NFT list is a convenience, never a check.** It may show things Kiln refuses and miss some it burns. Names and pictures in it are chosen by strangers, so
+the address decides. Pictures come from `cdn.helius-rpc.com` or not at all (ADR-0020), and nothing may depend on one.
 
 **Bubblegum V2** leaves also commit to a collection, flags and an asset-data hash, held in `kind.v2`. A collection can
 name somebody who may burn its holders' NFTs, and a V1 owner can name a delegate, so `burnedCnft` counts a burn only if
@@ -60,7 +68,7 @@ Wen New Standard's own authorities. Do not use that standard's burn instruction:
 
 **FTX NFTs** have one copy but no edition account, so FTX could mint again. Never widen this to "one copy, no edition": old Orca
 and Raydium positions look the same, and the missing edition is all that stops Kiln from burning them. `classifyFtx` requires
-FTX as mint authority **and** as verified creator, because anyone can name FTX as mint authority. Step 3 asks the user to
+FTX as mint authority **and** as verified creator, because anyone can name FTX as mint authority. Review asks the user to
 accept `reissuableBy`, and `/verify` answers `reissued` when a copy exists after a teleburn. Tokens with several copies are
 refused.
 

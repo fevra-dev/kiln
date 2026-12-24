@@ -151,7 +151,7 @@ For adding metadata to existing inscriptions:
 2. Query Solana for burn tx of that mint
 3. Parse memo (teleburn:...) → extract inscription ID
 4. Confirm IDs match
-5. ✓ Verified
+5. Verified
 ```
 
 ### 6.2 Pseudocode

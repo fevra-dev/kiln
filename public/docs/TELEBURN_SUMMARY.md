@@ -1,6 +1,6 @@
 # KILN Teleburn Protocol v1.0 — Summary
 
-**Teleburn** permanently links Solana NFTs to Bitcoin Ordinals through a minimal, verifiable burn mechanism.
+A **teleburn** destroys a Solana NFT and records, in the same transaction, which Bitcoin inscription replaces it.
 
 ## The Protocol
 
@@ -28,10 +28,9 @@ teleburn:6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799i0
 
 ## How It Works
 
-1. **Burn NFT**: Permanently destroy the Solana NFT (supply → 0)
-2. **Record Memo**: Store inscription ID in simple string format: `teleburn:<inscription_id>`
-3. **Inscribe on Bitcoin**: Include metadata with Solana mint address
-4. **Verify Bidirectionally**: Check link from either chain
+1. **Inscribe on Bitcoin**: The inscription comes first. Its metadata can name the Solana mint address
+2. **Burn the NFT and record the memo**: One Solana transaction destroys the NFT (supply → 0) and carries `teleburn:<inscription_id>`
+3. **Check it from either chain**: Each side names the other
 
 ## Key Benefits
 
@@ -42,10 +41,10 @@ teleburn:6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799i0
 
 ## NFT Compatibility
 
-- **✅ Standard NFTs**: SPL Token program NFTs work perfectly
-- **✅ Programmable NFTs (pNFTs)**: Burned through Metaplex Token Metadata
-- **✅ Token-2022 NFTs**: Wen New Standard only. Others are refused, because many stand for money in a liquidity pool
-- **✅ Frozen pNFTs**: Can be burned using SPL Token program
+- **Standard NFTs**: SPL Token program NFTs work perfectly
+- **Programmable NFTs (pNFTs)**: Burned through Metaplex Token Metadata
+- **Token-2022 NFTs**: Wen New Standard only. Others are refused, because many stand for money in a liquidity pool
+- **Locked NFTs**: An NFT that is staked or listed cannot be burned. Unlock it first
 
 ## Bidirectional Verification
 
