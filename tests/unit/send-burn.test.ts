@@ -1,5 +1,7 @@
-import { SendTransactionError, VersionedTransaction } from '@solana/web3.js';
+import { Connection, SendTransactionError, VersionedTransaction } from '@solana/web3.js';
 import bs58 from 'bs58';
+import { NextRequest } from 'next/server';
+import { POST as rpcRoute } from '@/app/api/rpc/route';
 import { buildBurnMemoTransaction } from '@/lib/local-burn/build-burn-memo-tx';
 import type { BuiltBurnTx, DasAsset } from '@/lib/local-burn/types';
 import { readPendingBurn, savePendingBurn } from '@/lib/pending-burn';
@@ -211,7 +213,52 @@ describe('sendBurn', () => {
     expect(readPendingBurn()).toBeNull();
   });
 
+  it('reports a refusal by Kiln itself as not sent, although web3.js words the error', async () => {
+    const { args } = await setUp();
+    const address = 'http://localhost/api/rpc';
+    args.connection = new Connection(address, {
+      fetch: async (_url, init) =>
+        rpcRoute(new NextRequest(address, { method: 'POST', body: String(init?.body) })),
+    });
+    process.env['EMERGENCY_SHUTDOWN'] = 'true';
+    try {
+      expect(await sendBurn(args)).toEqual({
+        status: 'not-sent',
+        reason: 'Teleburn is offline for maintenance. Nothing was burned. Please try again later.',
+      });
+    } finally {
+      delete process.env['EMERGENCY_SHUTDOWN'];
+    }
+    expect(args.onSent).not.toHaveBeenCalled();
+    expect(readPendingBurn()).toBeNull();
+  });
+
   it.each([
+    [
+      'the rate limit',
+      new Error(
+        '429 Too Many Requests: {"error":"Too many requests. Try again in 9s.","errorCode":"RATE_LIMITED"}',
+      ),
+      'Too many requests. Try again in 9s.',
+    ],
+    [
+      'a wrong signature',
+      refusal('Transaction signature verification failure'),
+      'Transaction signature verification failure',
+    ],
+  ])('reports %s as not sent', async (_label, error, reason) => {
+    const { args, connection } = await setUp();
+    connection.sendRawTransaction.mockRejectedValue(error);
+    expect(await sendBurn(args)).toEqual({ status: 'not-sent', reason });
+    expect(readPendingBurn()).toBeNull();
+  });
+
+  it.each([
+    [
+      'a server that could not reach Solana',
+      new Error('503 Service Unavailable: {"error":"No answer","errorCode":"RPC_UNAVAILABLE"}'),
+    ],
+    ['an error page', new Error('502 Bad Gateway: <html>{oops}</html>')],
     [
       'already processed',
       refusal('Transaction simulation failed: This transaction has already been processed'),

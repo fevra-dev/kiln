@@ -2,6 +2,7 @@
 
 import { type Connection, SendTransactionError, VersionedTransaction } from '@solana/web3.js';
 import bs58 from 'bs58';
+import { z } from 'zod';
 import { assertAsAccepted, type BurnDisclosures } from './burn-disclosures';
 import { checkBurnTransaction, type ExpectedBurn } from './burn-tx-check';
 import { confirmSignature } from './confirm-signature';
@@ -63,9 +64,10 @@ export async function sendBurn(args: SendBurnArgs): Promise<BurnOutcome> {
   try {
     await connection.sendRawTransaction(signedBytes, { preflightCommitment: 'confirmed' });
   } catch (error) {
-    if (wasRefused(error)) {
+    const reason = whyRefused(error);
+    if (reason !== null) {
       clearPendingBurn(signature);
-      return { status: 'not-sent', reason: reasonOf(error) };
+      return { status: 'not-sent', reason };
     }
   }
   onSent(signature);
@@ -88,17 +90,31 @@ export function once<Args extends unknown[], Answer>(run: (...args: Args) => Pro
   };
 }
 
-/** Only a failed test before sending means that nothing was sent. After any other error the burn may have landed. */
-function wasRefused(error: unknown): error is SendTransactionError {
-  if (!(error instanceof SendTransactionError)) return false;
-  const { message } = error.transactionError;
-  return (
-    /^Transaction simulation failed/i.test(message) && !/already been processed/i.test(message)
-  );
+/** Why the burn certainly never reached the network, or null. After any other error it may have landed. */
+function whyRefused(error: unknown): string | null {
+  if (error instanceof SendTransactionError) {
+    const { message } = error.transactionError;
+    const isCertain = /^Transaction (simulation failed|signature verification fail)/i.test(message);
+    return isCertain && !/already been processed/i.test(message) ? message : null;
+  }
+  return error instanceof Error ? refusedByKiln(error.message) : null;
+}
+
+const KILN_REFUSAL = z.object({
+  error: z.string(),
+  errorCode: z.enum(['RATE_LIMITED', 'EMERGENCY_SHUTDOWN']),
+});
+
+/** web3.js puts the server's whole answer behind the status: `429 Too Many Requests: {"error": …}`. */
+function refusedByKiln(message: string): string | null {
+  try {
+    return KILN_REFUSAL.parse(JSON.parse(message.slice(message.indexOf('{')))).error;
+  } catch {
+    return null;
+  }
 }
 
 function reasonOf(error: unknown): string {
-  if (error instanceof SendTransactionError) return error.transactionError.message;
   return error instanceof Error && error.message ? error.message : 'The burn could not be sent.';
 }
 
