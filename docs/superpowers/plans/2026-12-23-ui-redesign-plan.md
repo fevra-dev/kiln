@@ -347,20 +347,20 @@ export function Working(props: { children: string }): JSX.Element; // role="stat
   `ReviewStep(props: { choice: Choice; onBurn(accepted: BurnDisclosures, name: string | null, testedWallet: string): void; onBack(): void })`;
   `tickText(tick: Tick, facts: ReviewFacts): { title: string; body: string[]; confirm: string }` in `src/lib/review-text.ts`.
 
-- [ ] **Step 1: Failing test:** `tickText` for every `Tick` returns a title and a confirm sentence without emoji or all-capital words other than `MEMPOOL`,
+- [x] **Step 1: Failing test:** `tickText` for every `Tick` returns a title and a confirm sentence without emoji or all-capital words other than `MEMPOOL`,
   `FTX` and `NFT`, and never contains `report.nftName`, given a report whose name is `Spam (7xKX) for good`. Texts are today's
   (`ReprintNotice`, `ReissueNotice`, `SolanaInscriptionNotice`, `InscriptionPanel`) in sentence case. New: `inscription-burned` for true: `This inscription was
   burned on Bitcoin`; for null: `We could not tell whether this inscription was burned on Bitcoin`; confirm: `I still want my NFT to point to it.`
   `final`: `I understand`.
-- [ ] **Step 2: `useReview`.** One run starts both requests, `/api/tx/simulate` and `/api/inscription/preflight`. A new run, choice or wallet aborts the old
+- [x] **Step 2: `useReview`.** One run starts both requests, `/api/tx/simulate` and `/api/inscription/preflight`. A new run, choice or wallet aborts the old
   one. `ReviewStep` keeps its ticks in a component with `key={run}`, so a new run cannot keep one. Retry for Bitcoin is a new run.
-- [ ] **Step 3: `ReviewStep`** as sketched in the spec: whole IDs, name on its own line, `Unnamed NFT` without one, fee, notices, then
+- [x] **Step 3: `ReviewStep`** as sketched in the spec: whole IDs, name on its own line, `Unnamed NFT` without one, fee, notices, then
   `This destroys NFT <8…8> for good and records inscription <8…8> in its place. Nobody can undo it.`, the final tick, `Burn this NFT`, `Back`,
   `Your wallet asks you once more after this.` A block shows its reason in place of the button. `TechnicalDetails` holds instructions, compute
   units, logs, SHA-256 and the receipt download.
-- [ ] **Step 4: Browser,** real simulations: an ordinary NFT; the reprintable print; the FTX NFT; a refused position. After "Retry" and after a wallet
+- [x] **Step 4: Browser,** real simulations: an ordinary NFT; the reprintable print; the FTX NFT; a refused position. After "Retry" and after a wallet
   change every box is empty. An 80-character name at 320 px does not push the address away.
-- [ ] **Step 5:** Commit `feat(burn): one Review screen`.
+- [x] **Step 5:** Commit `feat(burn): one Review screen`.
 
 ### Task 8: Burn, and the end
 

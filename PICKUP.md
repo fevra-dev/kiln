@@ -45,13 +45,24 @@ effort. Commits on that branch are approved; ask before pushing.
   20 deliberate breakages: tests caught all 20. Checked in Chromium through a temporary page, since deleted: every state at 390 px, before and during
   the burn at 320, 390 and 1210 px, reduced motion, keyboard, and a tab hidden while it burns (simulated). `sweep-pages.js` passed against the
   production build. Not tested: Safari, a real phone.
-- **Next:** Task 7, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: Review. Read `src/lib/review-gate.ts` first, then
-  `src/components/burn/BurnPage.tsx` and `src/components/kiln/BurnButton.tsx`.
-- **For Tasks 7 and 8, the button:** it needs free space above it, about 32 px for embers in Review and 120 px while it burns; it reserves none. It shows
-  only the `missing` sentence; the others under it are the screen's, in a `role="status"`. Keep it on the page after `onBurnedAway`: ash
-  still falls for about a second. Then show `<SmallKiln size={112} level="full" />` above it; it lights up by itself.
-- **For Tasks 7 and 8:** each new screen brings its own `h1` with `tabIndex={-1}`; `BurnPage` moves focus to it. Then delete the `h1` that `BurnPage`
-  shows for the old screens. Page Back calls `history.back()`. Burn reports its state through `onView`, and nothing saves a pending burn
+- **Done:** Task 7 (270bccc): Review is one screen, with the new Burn button. A new test, another wallet or another ID empties every box. Jest: 664 of
+  664 passed. 21 deliberate breakages: tests caught 20; the last one removes a second lock on the same rule. In Chromium against the
+  production build, with real simulations: a pNFT, the reprintable print, the FTX NFT, a refused Meteora position, an 80-character name at
+  320 px, Retry and a changed wallet (`walk-review.js`, new); `walk-burn.js` and `sweep-pages.js` passed too. Not tested: a real wallet, a real
+  phone, Safari. `walk-print.js` is gone; `walk-review.js` covers the print.
+- **Next:** Task 8, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: Burn, and the end. Read `src/lib/send-burn.ts` first, then
+  `src/components/burn/BurnPage.tsx`.
+- **For Task 8, from Review:** `BurnPage` calls `useReview` and draws the one `BurnButton`, today only in Review; draw it in Burn at the same place in
+  the tree, so it is not rebuilt. Pressing it still opens the old `Step4Execute`, which asks a second time and does not compare the wallet with the
+  tested one. `sendBurn` does. The tested wallet and the name are in `review.facts`, but leaving Review clears them, so store them on the press.
+- **For browser scripts:** scroll, wait 250 ms, then click. Right after a scroll, Chromium can send the click to the ordinals.com frame's old place:
+  6 of 40 clicks were lost in one window and 0 of 40 in another, none after the wait.
+- **Blocks the push:** the pre-push gate fails on `scripts/ui-audit/*.js`, as it did before Task 7: Oxlint wants no bare function there, which is what
+  the Playwright tool needs, and Biome wants other formatting. Nothing in `src/` or `tests/` fails. Settle it in Task 12.
+- **For Task 8, the button:** it needs free space above it, about 120 px while it burns; it reserves none. It shows only the `missing` sentence; the
+  others under it are the screen's, in a `role="status"`. Keep it on the page after `onBurnedAway`: ash still falls for about a second. Then show `<SmallKiln size={112} level="full" />` above it; it lights up by itself.
+- **For Task 8:** the new screen brings its own `h1` with `tabIndex={-1}`; `BurnPage` moves focus to it. Then delete the `h1` that `BurnPage`
+  shows for the old Burn screen. Page Back calls `history.back()`. Burn reports its state through `onView`, and nothing saves a pending burn
   until Task 8 uses `sendBurn`.
 - **For Task 8:** `sendBurn` calls `onSent` only once the burn is on its way, so "Approve the burn in your wallet" stays up while it is being sent.
 - **Done:** the server forgets "not burned on Bitcoin" after 30 seconds (ac5fe8c); only a burned answer is kept. The new test fails on the old code.
