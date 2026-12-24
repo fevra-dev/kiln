@@ -4,8 +4,9 @@
 
 ## Exact next task
 
-**The operator:** the new look has been live on kiln.hot since 2026-12-24. Merge `feat/show-both-pictures`, do the "By hand" list below, then
-step 5: the first real burns.
+**The operator:** the new look and both pictures are live on kiln.hot. Do the "By hand" list below: Safari, a real iPhone, a real wallet up to the
+signing window, then one cheap real burn. After that, step 5: a real burn of each type. **Claude:** nothing is waiting to be built. After the first real
+burn, record it for `walk-proofs.js`.
 
 | Work | Where |
 |---|---|
@@ -19,6 +20,7 @@ step 5: the first real burns.
 | Token-2022 NFTs (Wen New Standard) | on `main` since 2026-12-23 (PR 11, merge ada675a) |
 | FTX NFTs, and a clear refusal for tokens with several copies | on `main` since 2026-12-23 (PR 12, merge 8038652) |
 | The new look | on `main` since 2026-12-24 (PR 14, merge 7631974) |
+| The inscription's art, and a pasted NFT's picture | on `main` since 2026-12-24 (PR 16, merge 33acf3e) |
 
 ## The new look, live since 2026-12-24
 
@@ -42,7 +44,7 @@ the seven documents answer 200. The API lists a wallet's NFTs, simulates a regul
 **The typeface is Geist Mono**, for everything (the operator's choice on 2026-12-24, over JetBrains Mono and four others). To change it again, replace
 the file in `src/app/fonts` and its licence, edit `src/app/layout.tsx`, then remake `public/share.png` with `scripts/ui-audit/share-image.js`.
 
-**Pictures, on `feat/show-both-pictures`.** ordinals.com refuses to load inside another site, so inscriptions now come from `ord-lb.ordinalswallet.com`
+**Pictures, live since 2026-12-24.** The operator saw both on kiln.hot in their own browser. ordinals.com refuses to load inside another site, so inscriptions now come from `ord-lb.ordinalswallet.com`
 (`contentUrlFor`, and `INSCRIPTIONS` in `next.config.js`). Choose shows the art too. A pasted address that is not in the wallet's list gets its name and
 picture from `/api/nft`. Inscriptions that are web pages drawn by scripts stay blank, because Kiln blocks their scripts.
 
