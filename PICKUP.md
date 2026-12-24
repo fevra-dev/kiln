@@ -4,8 +4,8 @@
 
 ## Exact next task
 
-**The operator:** the new look is built and reviewed on the local branch `feat/ui-redesign`. It is **not pushed**. Before it goes live, it needs
-the "By hand" list below and a yes to push. The Solana key has worked on kiln.hot since 2026-12-23, and step 5 below, the first real burns, does
+**The operator:** the new look is built and reviewed on the local branch `feat/ui-redesign`. It is pushed
+as PR 14. Before the merge, it needs the "By hand" list below. The Solana key has worked on kiln.hot since 2026-12-23, and step 5 below, the first real burns, does
 not have to wait for the new look.
 
 | Work | Where |
@@ -35,6 +35,9 @@ approved; ask before pushing. Decisions Claude took while building: `docs/superp
 | Documents as pages, corrected words | ffe6cf3 |
 | Old look removed, `pnpm lint` exits 0 | 7f443d2 |
 | Fixes after the fresh review | 492ff44, 8554527, 141b68e |
+
+**PR 14 is open.** Its first preview build failed: `next/font/google` got an answer from Google that it could not read. The font is now in the repo
+and Node is pinned to 22. After the next push, check that the preview builds.
 
 **Checked on 2026-12-24** in Chrome against the production build, with a stand-in wallet and nothing sent: every script in `scripts/ui-audit/walk-*.js`,
 and `sweep-pages.js` (12 pages, 11 window sizes). Also 200% zoom, keyboard focus, reduced motion. `pnpm simulate:burns`: the 26 samples answer as

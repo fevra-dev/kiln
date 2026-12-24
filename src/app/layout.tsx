@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import { JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
+const jetbrainsMono = localFont({
+  src: './fonts/JetBrainsMono.woff2',
   variable: '--font-jetbrains-mono',
   display: 'swap',
-  weight: ['400', '700'],
+  weight: '100 800',
 });
 
 const title = 'Kiln: teleburn a Solana NFT to Bitcoin';

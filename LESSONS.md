@@ -4,6 +4,16 @@ Newest first. Words marked with * are in the glossary at the bottom.
 
 ## 2026-12-24 — The new look
 
+### 20. A build that asks the internet can fail without a change
+
+**What happened.** The first preview of the new look did not build. Next.js downloads the typeface from Google during every
+build, and that one time the answer was not in the form it expects. The same code built fine on this Mac.
+
+**Why it was dangerous.** An urgent fix could have been held up by a company that has nothing to do with Kiln.
+
+**What we do now.** The font is a file in the repo, and a lint rule refuses the old way. The Node version is set in one place,
+`package.json`: Vercel had moved to 26 by itself, GitHub ran 20 and the tests here ran on 22.
+
 ### 19. Leaving a page does not stop what it started
 
 **What happened.** Back was blocked while a burn waited for the wallet, and that was tested. The "Docs" link at the top of

@@ -110,6 +110,8 @@ Refusals are `BurnRefusedError` subclasses (`local-burn/errors.ts`). Their messa
   `@solana/spl-account-compression` (**patched** via `pnpm.patchedDependencies` — see `patches/`; a
   broken `exports` field is also aliased in `next.config.js`).
 - RPC is **Helius** (DAS). A missing or dead key is a visible 503, never a quiet switch to another endpoint.
+- **Node is 22**, set in `package.json` only; Vercel and the gate read it there. **The font is a file** in `src/app/fonts`: a build must not need
+  the internet beyond the package registry.
 - **Package manager is pnpm@8.15.1** — use `pnpm`, never `npm` (npm crashes on the patch protocol).
   Tests: `pnpm test` (Jest). `test:e2e` has no tests behind it. Types: `pnpm type-check`.
 
