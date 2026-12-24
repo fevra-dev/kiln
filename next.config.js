@@ -1,4 +1,6 @@
 const ORDINALS = 'https://ordinals.com https://turbo.ordinalswallet.com';
+/** The only host for NFT pictures (ADR-0020). `src/lib/nft-picture.ts` answers no other. */
+const NFT_PICTURES = 'https://cdn.helius-rpc.com';
 
 /**
  * The app talks only to itself; the RPC and indexers are called from the server. Inline scripts are
@@ -9,7 +11,7 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
-  `img-src 'self' data: ${ORDINALS}`,
+  `img-src 'self' data: ${ORDINALS} ${NFT_PICTURES}`,
   `media-src 'self' ${ORDINALS}`,
   `frame-src ${ORDINALS}`,
   "connect-src 'self'",

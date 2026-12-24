@@ -32,7 +32,7 @@ export function whatIsMissing(args: {
 }): string | undefined {
   const { mint, inscriptionId } = args.choice;
   if (!args.connected) return 'Connect a wallet';
-  if (!isValidPublicKey(mint)) return "Add the NFT's address";
+  if (!isValidPublicKey(mint)) return 'Choose an NFT';
   if (!isValidInscriptionId(inscriptionId)) return 'Add the inscription ID';
   const answer = answerFor(inscriptionId, args.bitcoin);
   if (answer?.exists === false && answer.reason === 'not_found') {

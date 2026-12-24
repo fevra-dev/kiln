@@ -50,6 +50,7 @@ async (page) => {
     p.on('console', (m) => m.type() === 'error' && log.push(`${name} CONSOLE ${m.text().slice(0, 160)}`));
     p.on('pageerror', (e) => log.push(`${name} ERROR ${String(e).slice(0, 160)}`));
     await context.route('**/api/rpc', (route) => route.abort());
+    await context.route('**/api/nfts', (route) => route.fulfill({ json: { nfts: [], complete: true } }));
     if (change) {
       await context.route('**/api/tx/simulate', async (route) => {
         const answer = await route.fetch();

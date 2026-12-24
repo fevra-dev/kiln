@@ -83,6 +83,7 @@ async (page) => {
       await new Promise((resolve) => setTimeout(resolve, clock ? 0 : 1500));
       return reply({ context: { slot: 1 }, value: [chain.status] });
     });
+    await answer('**/api/nfts', (route) => route.fulfill({ json: { nfts: [], complete: true } }));
     await answer(/\/api\/(tx\/simulate|inscription\/preflight)/, async (route) => route.fulfill(await realAnswer(route)));
     await answer('**/api/tx/burn-memo', async (route) => {
       seen.built += 1;

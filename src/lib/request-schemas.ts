@@ -22,3 +22,5 @@ export const burnRequestSchema = z.object({
 export const verifyRequestSchema = z.object({ mint: address });
 
 export const historyRequestSchema = z.object({ wallet: address });
+
+export const nftListRequestSchema = z.object({ wallet: address });

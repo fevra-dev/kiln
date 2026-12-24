@@ -17,6 +17,7 @@ export interface DryRunReport {
   inscriptionId: string;
   nftKind: NftKind['kind'];
   nftName: string | null;
+  nftPicture: string | null;
   solanaInscriptions: SolanaInscription[];
   reprintableNumber: string | null;
   reissuableBy: string | null;
@@ -51,6 +52,7 @@ export async function dryRunBurn(burn: ExpectedBurn, rpcUrl: string): Promise<Dr
     inscriptionId: burn.inscriptionId,
     nftKind: built.nftKind,
     nftName: built.nftName,
+    nftPicture: built.nftPicture,
     solanaInscriptions: built.solanaInscriptions,
     reprintableNumber: built.reprintableNumber,
     reissuableBy: built.reissuableBy,

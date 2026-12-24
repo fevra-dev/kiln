@@ -37,12 +37,19 @@ export function BurnPage() {
   const { burn, start, resume, checkAgain, forget, finish } = useBurn();
   const step: Step = burn === null ? page : 'burn';
   const { publicKey } = useWallet();
-  const review = useReview(step === 'review' ? choice : null, publicKey?.toBase58() ?? null);
+  const wallet = publicKey?.toBase58() ?? null;
+  const [choosingWallet, setChoosingWallet] = useState(wallet);
+  const review = useReview(step === 'review' ? choice : null, wallet);
   const { report, bitcoin, testedWallet } = review.facts;
   const { block, ticks } = reviewGate(review.facts);
   const missing = emptyBoxes(ticks, review.accepted);
   const main = useRef<HTMLElement>(null);
   const focusedStep = useRef(step);
+
+  if (step === 'choose' && wallet !== null && wallet !== choosingWallet) {
+    setChoosingWallet(wallet);
+    if (choosingWallet !== null) setChoice({ ...choice, mint: '' });
+  }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a remembered burn is read once, on opening
   useEffect(() => {

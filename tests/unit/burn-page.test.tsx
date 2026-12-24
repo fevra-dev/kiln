@@ -89,6 +89,7 @@ async function closePage() {
 }
 
 const field = (id: string) => container.querySelector<HTMLInputElement>(`#${id}`);
+const chosenNft = () => container.querySelector('main span[title]')?.getAttribute('title') ?? null;
 const currentStep = () => container.querySelector('[aria-current="step"]')?.textContent;
 
 async function type(id: string, text: string) {
@@ -159,9 +160,10 @@ async function reopenWithPending(sentAt = PENDING.sentAt) {
 
 beforeEach(async () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-  global.fetch = jest.fn(async (url: string) =>
-    httpAnswer(JSON.stringify(url.startsWith('/api/tx/simulate') ? { report: REPORT } : FOUND)),
-  ) as unknown as typeof fetch;
+  global.fetch = jest.fn(async (url: string) => {
+    if (url === '/api/nfts') return httpAnswer(JSON.stringify({ nfts: [], complete: true }));
+    return httpAnswer(JSON.stringify(url === '/api/tx/simulate' ? { report: REPORT } : FOUND));
+  }) as unknown as typeof fetch;
   jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   setReducedMotion(true);
   mockAdapter = { publicKey: { toBase58: () => WALLET } };
@@ -196,9 +198,69 @@ it('keeps both texts and moves focus to the heading on Back', async () => {
 
   await travel(-1);
   expect(currentStep()).toBe('Choose');
-  expect(field('mint')?.value).toBe(MINT);
+  expect(chosenNft()).toBe(MINT);
   expect(field('inscriptionId')?.value).toBe(INSCRIPTION);
   expect(document.activeElement?.tagName).toBe('H1');
+});
+
+describe('the choice belongs to a wallet', () => {
+  const OTHER_WALLET = '8vizj4VUCM44RJgkPgzm6oG852KgVN5iFfYyFq9HBAFR';
+  const useWalletNamed = async (address: string | null) => {
+    mockAdapter = { publicKey: address === null ? null : { toBase58: () => address } };
+    await act(async () => root.render(<BurnPage />));
+  };
+
+  it('is cleared by another wallet, but not by the same one coming back', async () => {
+    await type('mint', MINT);
+    await type('inscriptionId', INSCRIPTION);
+    await useWalletNamed(null);
+    expect(chosenNft()).toBe(MINT);
+    await useWalletNamed(WALLET);
+    expect(chosenNft()).toBe(MINT);
+    await useWalletNamed(null);
+    await useWalletNamed(OTHER_WALLET);
+    expect(chosenNft()).toBeNull();
+    expect(field('mint')?.value).toBe('');
+    expect(field('inscriptionId')?.value).toBe(INSCRIPTION);
+  });
+
+  it("shows nothing of one wallet's list while another's is being read", async () => {
+    const answers: Record<string, Promise<unknown>> = {
+      [WALLET]: Promise.resolve(
+        httpAnswer(
+          JSON.stringify({ nfts: [{ id: MINT, name: 'Lads', picture: null }], complete: true }),
+        ),
+      ),
+      [OTHER_WALLET]: new Promise(() => undefined),
+    };
+    global.fetch = jest.fn(
+      (_url: string, init: RequestInit) => answers[JSON.parse(String(init.body)).wallet],
+    ) as unknown as typeof fetch;
+    await closePage();
+    await openPage();
+    expect(text()).toContain('Lads');
+    await useWalletNamed(OTHER_WALLET);
+    expect(text()).not.toContain('Lads');
+    expect(text()).toContain('Reading the NFTs in your wallet…');
+  });
+
+  it('is cleared on Back when the wallet changed on Review', async () => {
+    await goToReview();
+    await useWalletNamed(OTHER_WALLET);
+    expect(currentStep()).toBe('Review');
+    expect(container.textContent).toContain(MINT);
+    await travel(-1);
+    expect(chosenNft()).toBeNull();
+  });
+
+  it('is kept when it was pasted before the first wallet connected', async () => {
+    await closePage();
+    mockAdapter = { publicKey: null };
+    await openPage();
+    await type('mint', MINT);
+    await useWalletNamed(WALLET);
+    expect(chosenNft()).toBe(MINT);
+  });
 });
 
 it("keeps the router's own state in every history entry", async () => {
@@ -282,7 +344,7 @@ describe('after a definite no', () => {
     expect(currentStep()).toBe('Review');
     await travel(-1);
     expect(currentStep()).toBe('Choose');
-    expect(field('mint')?.value).toBe(MINT);
+    expect(chosenNft()).toBe(MINT);
   });
 
   it('"Review again" starts a new test with an empty box and sends nothing', async () => {
@@ -363,7 +425,7 @@ describe('asking Solana again', () => {
     expect(currentStep()).toBe('Review');
     expect(readPendingBurn()).toBeNull();
     await travel(-1);
-    expect(field('mint')?.value).toBe(MINT);
+    expect(chosenNft()).toBe(MINT);
   });
 
   it('takes Review again away while it asks', async () => {

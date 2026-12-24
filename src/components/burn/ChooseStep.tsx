@@ -7,10 +7,8 @@ import { Field } from '@/components/ui/Field';
 import { WalletRow } from '@/components/wallet/WalletRow';
 import { bitcoinAnswer, type Choice, inscriptionIdFrom, whatIsMissing } from '@/lib/burn-input';
 import { useInscriptionPreflight } from '@/lib/hooks/useInscriptionPreflight';
-import { isValidPublicKey } from '@/lib/request-schemas';
 import { isValidInscriptionId } from '@/lib/teleburn';
-
-const PLAIN_INPUT = { autoComplete: 'off', autoCapitalize: 'none', spellCheck: false } as const;
+import { NftPicker } from './NftPicker';
 
 interface ChooseStepProps {
   choice: Choice;
@@ -21,11 +19,10 @@ interface ChooseStepProps {
 export function ChooseStep({ choice, onChange, onReview }: ChooseStepProps) {
   const { publicKey } = useWallet();
   const bitcoin = useInscriptionPreflight(choice.inscriptionId);
-  const [mintLeft, setMintLeft] = useState(false);
   const [inscriptionLeft, setInscriptionLeft] = useState(false);
 
   const { mint, inscriptionId } = choice;
-  const wrongMint = mintLeft && mint !== '' && !isValidPublicKey(mint);
+  const wallet = publicKey?.toBase58() ?? null;
   const wrongInscription =
     inscriptionLeft && inscriptionId !== '' && !isValidInscriptionId(inscriptionId);
 
@@ -40,20 +37,14 @@ export function ChooseStep({ choice, onChange, onReview }: ChooseStepProps) {
         Which NFT are you burning?
       </h1>
       <WalletRow />
-      <Field
-        {...PLAIN_INPUT}
-        id="mint"
-        label="The NFT's address"
-        hint="Its mint address. For a compressed NFT, its asset ID."
-        error={wrongMint ? 'That is not a Solana address.' : undefined}
+      <NftPicker
+        key={wallet}
+        wallet={wallet}
         value={mint}
-        onFocus={() => setMintLeft(false)}
-        onBlur={() => setMintLeft(true)}
-        onChange={(event) => onChange({ ...choice, mint: event.target.value.trim() })}
+        onChoose={(address) => onChange({ ...choice, mint: address })}
       />
       <div>
         <Field
-          {...PLAIN_INPUT}
           id="inscriptionId"
           label="Which Bitcoin inscription replaces it?"
           hint="Copy the ID from its page on ordinals.com. It usually ends in i0."
@@ -62,6 +53,9 @@ export function ChooseStep({ choice, onChange, onReview }: ChooseStepProps) {
               ? 'That is not an inscription ID. It has 64 characters, then i and a number.'
               : undefined
           }
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
           value={inscriptionId}
           onFocus={() => setInscriptionLeft(false)}
           onBlur={() => setInscriptionLeft(true)}
@@ -75,7 +69,7 @@ export function ChooseStep({ choice, onChange, onReview }: ChooseStepProps) {
       </div>
       <Button
         type="submit"
-        missing={whatIsMissing({ connected: publicKey !== null, choice, bitcoin })}
+        missing={whatIsMissing({ connected: wallet !== null, choice, bitcoin })}
       >
         Review
       </Button>

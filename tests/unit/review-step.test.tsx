@@ -29,12 +29,15 @@ jest.mock('@/lib/send-burn', () => ({
   },
 }));
 
+const PICTURE = 'https://cdn.helius-rpc.com/cdn-cgi/image/width=192/https://maker.test/1.png';
+
 const goodReport = {
   timestamp: '2026-12-24T00:00:00.000Z',
   mint: MINT,
   inscriptionId: INSCRIPTION,
   nftKind: 'pnft',
   nftName: 'Mad Lads #8825',
+  nftPicture: PICTURE,
   solanaInscriptions: [],
   reprintableNumber: null,
   reissuableBy: 'FTX',
@@ -121,6 +124,7 @@ beforeEach(() => {
   tests = [];
   global.fetch = jest.fn(async (url: string, init: RequestInit) => {
     if (url.startsWith('/api/inscription/preflight')) return json(bitcoin);
+    if (url === '/api/nfts') return json({ nfts: [], complete: true });
     return new Promise((resolve) => {
       tests.push({
         owner: JSON.parse(String(init.body)).owner,
@@ -130,6 +134,13 @@ beforeEach(() => {
     });
   }) as unknown as typeof fetch;
   jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  global.IntersectionObserver = class {
+    constructor(private seen: (entries: Array<{ isIntersecting: boolean }>) => void) {}
+    observe() {
+      this.seen([{ isIntersecting: true }]);
+    }
+    disconnect() {}
+  } as unknown as typeof IntersectionObserver;
   container = document.body.appendChild(document.createElement('div'));
   root = createRoot(container);
 });
@@ -173,6 +184,14 @@ it('shows both whole IDs, and the name on a line of its own', async () => {
   expect(lines).toContain(MINT);
   expect(lines).toContain(INSCRIPTION);
   expect(lines).toContain('Mad Lads #8825');
+});
+
+it('shows the picture of the NFT that was tested, once it is tested', async () => {
+  const pictures = () => [...container.querySelectorAll('img')].map((image) => image.src);
+  await openReview();
+  expect(pictures()).toEqual([]);
+  await lastTest().answer();
+  expect(pictures()).toEqual([PICTURE]);
 });
 
 it('calls an NFT without a name an unnamed NFT', async () => {

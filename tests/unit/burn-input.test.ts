@@ -46,8 +46,8 @@ describe('whatIsMissing', () => {
   it('names the first thing the user still has to do', () => {
     const empty = { mint: '', inscriptionId: '' };
     expect(ask({ connected: false, choice: empty })).toBe('Connect a wallet');
-    expect(ask({ choice: empty })).toBe("Add the NFT's address");
-    expect(ask({ choice: { ...choice, mint: 'nonsense' } })).toBe("Add the NFT's address");
+    expect(ask({ choice: empty })).toBe('Choose an NFT');
+    expect(ask({ choice: { ...choice, mint: 'nonsense' } })).toBe('Choose an NFT');
     expect(ask({ choice: { ...choice, inscriptionId: 'abc' } })).toBe('Add the inscription ID');
     expect(ask({ bitcoin: missing('not_found') })).toBe(
       'That inscription was not found on Bitcoin',

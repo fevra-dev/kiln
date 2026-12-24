@@ -9,6 +9,7 @@ import {
 } from '@solana/web3.js';
 import { accountKeysOf, type RawTransaction } from '@/lib/burn-proof';
 import { checkBurnTransaction } from '@/lib/burn-tx-check';
+import { dryRunBurn } from '@/lib/dry-run';
 import { buildBurnMemoTransaction } from '@/lib/local-burn/build-burn-memo-tx';
 import type { DasAsset } from '@/lib/local-burn/types';
 import {
@@ -245,6 +246,24 @@ describe('inscribed NFTs', () => {
       const names = checkBurnTransaction(tx, burn).map((ix) => ix.instructionName);
       expect(names).toContain('Burn NFT');
     },
+  );
+});
+
+it("reports the picture of the NFT that was tested, from Helius's copy", async () => {
+  const asset = mainnet<DasAsset>('asset-regular');
+  const copy = 'https://cdn.helius-rpc.com/cdn-cgi/image//https://maker.test/1.png';
+  asset.content.files = [{ uri: 'https://maker.test/1.png', cdn_uri: copy }];
+  mockRpc({
+    getAsset: asset,
+    getMultipleAccounts: { value: ordinary() },
+    getLatestBlockhash: { value: { blockhash: BLOCKHASH } },
+    simulateTransaction: { value: { err: null, logs: [] } },
+    getFeeForMessage: { value: 5000 },
+  });
+  const burn = { mint: asset.id, owner: asset.ownership.owner, inscriptionId: INSCRIPTION };
+  const { nftPicture } = await dryRunBurn(burn, RPC_URL);
+  expect(nftPicture).toBe(
+    'https://cdn.helius-rpc.com/cdn-cgi/image/width=192/https://maker.test/1.png',
   );
 });
 

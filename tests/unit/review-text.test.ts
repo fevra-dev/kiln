@@ -13,6 +13,7 @@ const report: DryRunReport = {
   inscriptionId: INSCRIPTION,
   nftKind: 'pnft',
   nftName: NAME,
+  nftPicture: null,
   solanaInscriptions: [
     { standard: 'Metaplex', locked: true },
     { standard: 'LibrePlex', locked: false },

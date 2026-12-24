@@ -13,6 +13,7 @@ const goodReport: DryRunReport = {
   inscriptionId: INSCRIPTION,
   nftKind: 'pnft',
   nftName: 'Mad Lads #8825',
+  nftPicture: null,
   solanaInscriptions: [],
   reprintableNumber: null,
   reissuableBy: null,

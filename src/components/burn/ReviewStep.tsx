@@ -9,6 +9,7 @@ import type { Review } from '@/lib/hooks/useReview';
 import { type Block, reviewGate } from '@/lib/review-gate';
 import { tickText } from '@/lib/review-text';
 import { InscriptionPreview } from './InscriptionPreview';
+import { NftPicture } from './NftPicture';
 import { ReviewNotices, TickBox } from './ReviewNotices';
 
 const LAMPORTS_PER_SOL = 1e9;
@@ -29,12 +30,19 @@ export function ReviewStep({ review }: { review: Review }) {
         <h2 id="this-nft" className="text-quiet">
           This NFT
         </h2>
-        {report && (
-          <p className="font-bold [overflow-wrap:anywhere]">{report.nftName ?? 'Unnamed NFT'}</p>
-        )}
-        <ShortId full value={mint}>
-          <TextLink href={`https://orb.helius.dev/address/${mint}`}>View on Solana</TextLink>
-        </ShortId>
+        <div className="mt-2 flex items-start gap-4">
+          <NftPicture src={report?.nftPicture ?? null} size={96} />
+          <div className="min-w-0">
+            {report && (
+              <p className="font-bold [overflow-wrap:anywhere]">
+                {report.nftName ?? 'Unnamed NFT'}
+              </p>
+            )}
+            <ShortId full value={mint}>
+              <TextLink href={`https://orb.helius.dev/address/${mint}`}>View on Solana</TextLink>
+            </ShortId>
+          </div>
+        </div>
       </section>
 
       <section aria-labelledby="this-inscription">
