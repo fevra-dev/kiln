@@ -39,6 +39,12 @@ approved; ask before pushing. Decisions Claude took while building: `docs/superp
 **PR 14 is open.** Its first preview build failed: `next/font/google` got an answer from Google that it could not read. The font is now in the repo
 and Node is pinned to 22. After the next push, check that the preview builds.
 
+**The typeface is Geist Mono**, for everything (the operator's choice on 2026-12-24, over JetBrains Mono and four others). To change it again, replace
+the file in `src/app/fonts` and its licence, edit `src/app/layout.tsx`, then remake `public/share.png` with `scripts/ui-audit/share-image.js`.
+
+**Open question: the Bitcoin preview in Review.** On 2026-12-24 ordinals.com answered an automated browser with a Cloudflare check (403), which cannot load
+in a frame, so a broken-page icon showed. Look at it in a normal browser before going live.
+
 **Checked on 2026-12-24** in Chrome against the production build, with a stand-in wallet and nothing sent: every script in `scripts/ui-audit/walk-*.js`,
 and `sweep-pages.js` (12 pages, 11 window sizes). Also 200% zoom, keyboard focus, reduced motion. `pnpm simulate:burns`: the 26 samples answer as
 they do on `main`. The full Jest suite, types, lint, build and `.githooks/lint-gate.sh` pass.

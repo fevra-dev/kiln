@@ -55,7 +55,7 @@ have already written.
 | link | `#ff4a38` | links, always underlined | 6.3:1 |
 | fire | `#ff2a1a` | main button (black text on it: 5.6:1), logo mark, KILN | |
 
-- **Type:** JetBrains Mono, already self-hosted. Four sizes (15, 16, 24, 32 px) and two weights (400, 700). Inputs use 16 px or more,
+- **Type:** Geist Mono, a file in the repo (JetBrains Mono until 2026-12-24). Four sizes (15, 16, 24, 32 px) and two weights (400, 700). Inputs use 16 px or more,
   so an iPhone does not zoom in. Sentence case, normal letter-spacing.
 - **Spacing:** multiples of 8 px. Text columns at most 65 characters wide. Anything you press is at least 44 px tall.
 - **Parts:** one each of page header, button, link, field, notice and "details" section. Pages use these and carry no styles of their own.

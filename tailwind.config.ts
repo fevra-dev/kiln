@@ -18,7 +18,7 @@ const config: Config = {
         fire: '#ff2a1a',
       },
       fontFamily: {
-        mono: ['var(--font-jetbrains-mono)', 'Menlo', 'monospace'],
+        mono: ['var(--font-mono)', 'Menlo', 'monospace'],
       },
       fontSize: {
         sm: ['15px', '24px'],

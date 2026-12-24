@@ -108,7 +108,7 @@ export function animateCanvas(
 } {
   const reducedMotion = window.matchMedia(STILLNESS);
   const nextFont = getComputedStyle(document.documentElement)
-    .getPropertyValue('--font-jetbrains-mono')
+    .getPropertyValue('--font-mono')
     .trim();
   const fontFamily = [nextFont, 'Menlo', 'monospace'].filter(Boolean).join(', ');
   let scene: Scene | null = null;
