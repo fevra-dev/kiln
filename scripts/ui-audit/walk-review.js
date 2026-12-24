@@ -55,6 +55,7 @@ async (page) => {
     if (change) {
       await context.route('**/api/tx/simulate', async (route) => {
         const answer = await route.fetch();
+        if (!answer.ok()) return route.fulfill({ response: answer });
         const body = await answer.json();
         await route.fulfill({ json: { report: { ...body.report, ...change.report } } });
       });

@@ -55,7 +55,7 @@ they do on `main`. The full Jest suite, types, lint, build and `.githooks/lint-g
 - No test covers `once` inside `useBurn`, or the security policy's `connect-src`, `script-src` and `frame-ancestors`.
 - Two packages in `package.json` are never imported, on `main` too: `@metaplex-foundation/umi-signer-wallet-adapters` and `@noble/hashes`.
 
-**For browser scripts:** run them one at a time and not beside `simulate:burns`, because they share the Helius quota and answer 503 when it runs out. Hold
+**For browser scripts:** run them one at a time, a minute apart (Kiln allows 10 tests a minute), and not beside `simulate:burns`, because they share the Helius quota and answer 503 when it runs out. Hold
 an answer until the page has changed instead of waiting a fixed time. Scroll, wait 250 ms, then click: right after a scroll, Chromium can send
 the click to the ordinals.com frame's old place.
 
