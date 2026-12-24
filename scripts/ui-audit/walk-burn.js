@@ -6,13 +6,11 @@ async (page) => {
   const INS = '7a414bae133fc150086a78419ec3e7a8d808fc0628a36cb85126a44d5e86c2e9i0';
   const ctx = await page.context().browser().newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage();
-  const sims = []; p.on('console', m => { if (m.type()==='error') log.push('CONSOLE '+m.text().slice(0,200)); });
-  p.on('request', r => { if (r.url().includes('/api/tx/simulate')) sims.push(r.postData()); });
+  p.on('console', m => { if (m.type()==='error') log.push('CONSOLE '+m.text().slice(0,200)); });
   // Every chain call that could send is answered here. Nothing leaves this machine as a transaction.
   await ctx.route('**/api/rpc', async route => {
     const b = route.request().postDataJSON();
     const reply = result => route.fulfill({ json: { jsonrpc: '2.0', id: b.id, result } });
-    if (b.method === 'getBalance') return reply({ context: { slot: 1 }, value: 50000000 });
     if (b.method === 'sendTransaction') { log.push('sendTransaction intercepted'); return reply('1'.repeat(64)); }
     if (b.method === 'getSignatureStatuses') return reply({ context: { slot: 1 }, value: [{ slot: 1, confirmations: null, err: null, confirmationStatus: 'finalized' }] });
     return route.abort();
@@ -34,21 +32,24 @@ async (page) => {
   };
   try {
   await p.goto('http://localhost:3111/teleburn'); await p.waitForTimeout(1500);
-  await p.fill('#mint', MINT); await p.fill('#inscriptionId', INS); await p.waitForTimeout(4000);
-  await shot('1-form-filled');
-  await p.getByRole('button', { name: /CONTINUE TO VERIFICATION/ }).click(); await p.waitForTimeout(800);
-  await shot('2-connect');
   await p.getByRole('button', { name: 'Phantom' }).click(); await p.waitForTimeout(700);
-  await shot('4-connected');
+  await p.fill('#mint', MINT); await p.fill('#inscriptionId', INS); await p.waitForTimeout(4000);
+  await shot('1-choose');
+  await p.getByRole('button', { name: 'Review', exact: true }).click(); await p.waitForTimeout(800);
   await p.getByText(/READY TO TELEBURN|WOULD FAIL|SIMULATION FAILED/).first().waitFor({ timeout: 25000 }); await p.waitForTimeout(3000);
   await shot('5-preview');
-  // Can the user go back and fix a mistake?
-  const before = sims.length;
-  await p.getByRole('button', { name: /BACK/ }).click(); 
-  const seen = [];
-  for (let i=0;i<8;i++){ await p.waitForTimeout(400); seen.push(await p.evaluate(()=>[!!document.querySelector('#mint'), document.querySelector('.step-connect')?'connect':document.querySelector('.step-preview')?'preview':'other'].join(':'))); }
-  log.push('after BACK (form visible:step) ' + seen.join(' ') + ' | new simulate calls: ' + (sims.length-before));
-  await p.getByText(/READY TO TELEBURN|WOULD FAIL|SIMULATION FAILED/).first().waitFor({ timeout: 25000 }); await p.waitForTimeout(2000);
+  const chosen = () => p.evaluate(() => [document.querySelector('[aria-current=step]')?.textContent,
+    document.querySelector('#mint')?.value, document.querySelector('#inscriptionId')?.value, document.activeElement.tagName].join(' '));
+  const review = async () => {
+    await p.getByRole('button', { name: 'Review', exact: true }).click();
+    await p.getByText(/READY TO TELEBURN|WOULD FAIL|SIMULATION FAILED/).first().waitFor({ timeout: 25000 }); await p.waitForTimeout(2000);
+  };
+  await p.goBack(); await p.waitForTimeout(500);
+  log.push('browser Back: ' + await chosen());
+  await review();
+  await p.getByRole('button', { name: /BACK/ }).click(); await p.waitForTimeout(500);
+  log.push('page Back: ' + await chosen());
+  await review();
   await p.getByRole('button', { name: /PROCEED/ }).click(); await p.waitForTimeout(600);
   await shot('6-execute');
   await p.getByRole('button', { name: /EXECUTE TELEBURN/ }).click(); await p.waitForTimeout(400);
@@ -62,6 +63,10 @@ async (page) => {
   await p.screenshot({ path: dir + 'walk-8-celebration.png' });
   await p.waitForTimeout(5000);
   await shot('9-done');
+  await p.goBack(); await p.waitForTimeout(500);
+  log.push('Back after a confirmed burn: ' + await chosen());
+  await p.goto(`http://localhost:3111/teleburn?mint=${MINT}&inscriptionId=${INS}`); await p.waitForTimeout(1500);
+  log.push('opened from a link that names both: ' + await chosen());
   await p.goto('http://localhost:3111/docs'); await p.waitForTimeout(1500);
   await p.getByText('User Guide').first().click(); await p.waitForTimeout(1500);
   await p.screenshot({ path: dir + 'walk-10-doc-phone.png' });

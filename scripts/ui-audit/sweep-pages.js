@@ -3,7 +3,10 @@
 async (page) => {
   const ORIGIN = 'http://localhost:3111';
   const FIXED = [[320, 560], [390, 740], [390, 844], [768, 1024], [900, 700], [960, 700], [1024, 768], [1210, 612], [1210, 709], [1280, 720], [1920, 1000]];
-  const PAGES = [{ path: '/', fitsWindow: true, reach: 'Start a teleburn' }];
+  const PAGES = [
+    { path: '/', fitsWindow: true, reach: 'Start a teleburn' },
+    { path: '/teleburn', fitsWindow: false, reach: 'Connect a wallet' },
+  ];
   const SHORT_WINDOWS = [[1210, 400], [1210, 320], [640, 360]];
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 200)));
@@ -57,7 +60,7 @@ async (page) => {
       await page.mouse.move(size[0] / 2, size[1] / 2);
       await page.mouse.wheel(0, 2000);
       await page.waitForTimeout(400);
-      const box = await page.getByText(reach).boundingBox();
+      const box = await page.getByText(reach).last().boundingBox();
       const ok = m.sideways <= 0 && box && box.y >= 0 && box.y + box.height <= size[1];
       lines.push(`${ok ? 'pass' : 'FAIL'} ${path} ${size.join('x')} scrolls ${m.down}px, "${reach}" at ${JSON.stringify(box)}`);
     }

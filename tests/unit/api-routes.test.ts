@@ -5,7 +5,7 @@ import { POST as burnMemo } from '@/app/api/tx/burn-memo/route';
 import { POST as simulate } from '@/app/api/tx/simulate/route';
 import { POST as verify } from '@/app/api/verify/route';
 import { clearRateLimits } from '@/lib/rate-limiter';
-import { INSCRIPTION, RPC_URL, mainnet, mockRpc } from '../helpers';
+import { INSCRIPTION, mainnet, mockRpc, RPC_URL } from '../helpers';
 
 const MINT = 'JEGrd3hGwAj9tLUjTERphJcRWBYeEvX3Gz4nBzSExib4';
 const BURN = { mint: MINT, owner: MINT, inscriptionId: INSCRIPTION };
@@ -79,11 +79,12 @@ describe('API routes', () => {
   });
 
   it('forwards only the methods the wizard needs', async () => {
-    mockRpc({ getBalance: { value: 5 }, getProgramAccounts: [] });
-    const allowed = await call('rpc', rpcBody('getBalance', [MINT]));
-    expect(await allowed.json()).toEqual({ jsonrpc: '2.0', id: 7, result: { value: 5 } });
-    expect((await call('rpc', rpcBody('getProgramAccounts', [MINT]))).status).toBe(400);
-    expect((await call('rpc', [rpcBody('getBalance')])).status).toBe(400);
+    mockRpc({ getSignatureStatuses: { value: [null] }, getBalance: { value: 5 } });
+    const allowed = await call('rpc', rpcBody('getSignatureStatuses', [[]]));
+    expect(allowed.status).toBe(200);
+    expect(await allowed.json()).toEqual({ jsonrpc: '2.0', id: 7, result: { value: [null] } });
+    expect((await call('rpc', rpcBody('getBalance', [MINT]))).status).toBe(400);
+    expect((await call('rpc', [rpcBody('getSignatureStatuses')])).status).toBe(400);
     expect((await call('rpc', 'x'.repeat(9_000))).status).toBe(413);
   });
 

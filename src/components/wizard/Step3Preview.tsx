@@ -13,7 +13,7 @@
 
 import { FC, useState, useEffect, useCallback } from 'react';
 import { useWallet } from '@solana/wallet-adapter-react';
-import { TeleburnFormData } from '../teleburn/TeleburnForm';
+import type { Choice } from '@/lib/burn-input';
 import { DryRunPreview } from '../teleburn/DryRunPreview';
 import type { BurnDisclosures } from '@/lib/burn-disclosures';
 import type { DryRunReport } from '@/lib/dry-run';
@@ -25,7 +25,7 @@ import { ReprintNotice } from '@/components/preflight/ReprintNotice';
 import { SolanaInscriptionNotice } from '@/components/preflight/SolanaInscriptionNotice';
 
 interface Step3PreviewProps {
-  formData: TeleburnFormData;
+  formData: Choice;
   onComplete: (accepted: BurnDisclosures) => void;
   onBack: () => void;
 }

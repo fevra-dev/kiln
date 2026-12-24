@@ -9,6 +9,12 @@ import { linkClass } from '@/components/ui/TextLink';
 import { NO_WALLET_FOUND } from '@/lib/wallet-problem';
 import { useWalletPress } from './WalletProviders';
 
+/** The library's name for any wallet app on an Android phone tells a user nothing. */
+const PLAIN_NAMES: Record<string, string> = {
+  'Mobile Wallet Adapter': 'Wallet app on this phone',
+};
+const plainName = (name: string) => PLAIN_NAMES[name] ?? name;
+
 function useInBrowser(): boolean {
   const [inBrowser, setInBrowser] = useState(false);
   useEffect(() => setInBrowser(true), []);
@@ -25,7 +31,7 @@ export function WalletRow() {
   if (wallet && publicKey) {
     return (
       <div className="flex flex-wrap items-center gap-x-4">
-        <span>{wallet.adapter.name}</span>
+        <span>{plainName(wallet.adapter.name)}</span>
         <ShortId value={publicKey.toBase58()} />
         <button
           type="button"
@@ -50,7 +56,7 @@ export function WalletRow() {
         <div className="flex flex-wrap gap-4">
           {usable.map(({ adapter }) => (
             <Button key={adapter.name} onClick={() => pressWallet(adapter)}>
-              {adapter.name}
+              {plainName(adapter.name)}
             </Button>
           ))}
         </div>

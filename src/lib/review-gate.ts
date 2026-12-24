@@ -29,7 +29,7 @@ export interface ReviewFacts {
   bitcoin: { state: 'loading' | 'success' | 'error'; result: PreflightResponse | null };
 }
 
-const SETTLED_CONFIRMATIONS = 6;
+export const SETTLED_CONFIRMATIONS = 6;
 
 /** What stands between the user and the Burn button. `ticks` is empty while `block` is set. */
 export function reviewGate(facts: ReviewFacts): { block: Block | null; ticks: Tick[] } {

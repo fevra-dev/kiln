@@ -2,21 +2,26 @@
 
 /** Step 4: build, check, sign and send the burn, then wait for the chain's answer. */
 
-import { FC, useState } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { SendTransactionError, VersionedTransaction } from '@solana/web3.js';
 import bs58 from 'bs58';
-import { TeleburnFormData } from '../teleburn/TeleburnForm';
 import { CopyButton } from '../ui/CopyButton';
 import { BurnCelebration } from '../ui/BurnCelebration';
 import { type BurnDisclosures, assertAsAccepted } from '@/lib/burn-disclosures';
+import type { Choice } from '@/lib/burn-input';
 import { checkBurnTransaction } from '@/lib/burn-tx-check';
 import { confirmSignature } from '@/lib/confirm-signature';
 import { KilnEventLogger } from '@/lib/event-logger';
+import { clearPendingBurn, type PendingBurn } from '@/lib/pending-burn';
+import { type BurnView, onBack as answerToBack } from '@/lib/send-burn';
 
 interface Step4ExecuteProps {
-  formData: TeleburnFormData;
-  accepted: BurnDisclosures;
+  formData: Choice;
+  /** Null for a burn found after a reload, which can only be checked, never sent again. */
+  accepted: BurnDisclosures | null;
+  pending: PendingBurn | null;
+  onView: (view: BurnView | null) => void;
   onComplete: () => void;
   onBack: () => void;
 }
@@ -37,24 +42,56 @@ interface TxState {
   error?: string;
 }
 
+function viewOf({ status, signature }: TxState): BurnView | null {
+  switch (status) {
+    case 'pending':
+      return null;
+    case 'signing':
+      return 'waiting';
+    case 'broadcasting':
+    case 'confirming':
+      return 'sending';
+    case 'success':
+      return 'confirmed';
+    case 'error':
+      return signature ? 'failed' : 'not-sent';
+    case 'unknown':
+      return 'unanswered';
+  }
+}
+
 /** Solana refusing it means nothing was sent. A lost connection does not mean that. */
 function wasRefused(error: unknown): boolean {
   return error instanceof SendTransactionError && !/already been processed/i.test(error.message);
 }
 
-export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, accepted, onComplete, onBack }) => {
+export const Step4Execute: FC<Step4ExecuteProps> = ({
+  formData,
+  accepted,
+  pending,
+  onView,
+  onComplete,
+  onBack,
+}) => {
   const { publicKey, signTransaction } = useWallet();
   const { connection } = useConnection();
-  const [tx, setTx] = useState<TxState>({ status: 'pending' });
+  const [tx, setTx] = useState<TxState>(
+    pending ? { status: 'unknown', signature: pending.signature } : { status: 'pending' },
+  );
   const [showCelebration, setShowCelebration] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [confirmChecked, setConfirmChecked] = useState(false);
 
   const completed = tx.status === 'success';
   const executing = ['signing', 'broadcasting', 'confirming'].includes(tx.status);
-  const canBurn = tx.status === 'pending' || tx.status === 'error';
+  const canBurn = accepted !== null && (tx.status === 'pending' || tx.status === 'error');
+  const view = viewOf(tx);
+  const mayGoBack = view === null || answerToBack(view) === 'review';
+
+  useEffect(() => onView(view), [view, onView]);
 
   const executeBurn = async () => {
+    if (!accepted) return;
     if (!publicKey || !signTransaction) {
       setTx({ status: 'error', error: 'Connect your wallet first.' });
       return;
@@ -103,6 +140,7 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, accepted, onComp
   const waitForOutcome = async (signature: string) => {
     setTx({ status: 'confirming', signature });
     const outcome = await confirmSignature(connection, signature);
+    if (outcome === 'confirmed' || outcome === 'failed') clearPendingBurn();
     if (outcome === 'confirmed') {
       setTx({ status: 'success', signature });
       setShowCelebration(true);
@@ -259,7 +297,7 @@ export const Step4Execute: FC<Step4ExecuteProps> = ({ formData, accepted, onComp
       <div className="flex justify-between pt-6 border-t border-terminal-text/20">
         <button
           onClick={onBack}
-          disabled={!canBurn}
+          disabled={!mayGoBack}
           className="terminal-button-secondary px-6 py-2"
         >
           ← BACK

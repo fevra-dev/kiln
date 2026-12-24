@@ -19,7 +19,7 @@ The user connects a wallet and signs; Kiln never touches private keys.
 
 ## Architecture — the burn path
 
-`TeleburnForm` → `/api/tx/simulate` (preview) → `/api/tx/burn-memo` → wallet signs → `/api/rpc` sends.
+`BurnPage` (`src/components/burn/`) → `/api/tx/simulate` (preview) → `/api/tx/burn-memo` → wallet signs → `/api/rpc` sends.
 Both tx routes call `buildBurnMemoTransaction` (`src/lib/local-burn/build-burn-memo-tx.ts`):
 
 1. `detectAssetKind` (`detect.ts`) — DAS `getAsset` plus on-chain checks, returns an `NftKind` union.
@@ -74,7 +74,7 @@ Refusals are `BurnRefusedError` subclasses (`local-burn/errors.ts`). Their messa
 ## Server boundary
 
 - **`SOLANA_RPC_URL` is the only RPC setting, and it is server-only.** Never add a `NEXT_PUBLIC_` copy or a silent
-  fallback. The browser reaches Solana through `/api/rpc`, which allows three methods.
+  fallback. The browser reaches Solana through `/api/rpc`, which allows two methods.
 - Every route calls `guard()` first and `errorResponse()` on failure (`src/lib/api-guard.ts`). Input goes through
   `request-schemas.ts`. Callers never choose an RPC URL.
 - **A memo alone is not proof.** `burn-proof.ts` requires the burn of that exact NFT and the memo in one successful

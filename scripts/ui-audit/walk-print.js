@@ -12,7 +12,6 @@ async (page) => {
   await ctx.route('**/api/rpc', async route => {
     const b = route.request().postDataJSON();
     const reply = result => route.fulfill({ json: { jsonrpc: '2.0', id: b.id, result } });
-    if (b.method === 'getBalance') return reply({ context: { slot: 1 }, value: 50000000 });
     if (b.method === 'sendTransaction') { log.push('sendTransaction intercepted'); return reply('1'.repeat(64)); }
     if (b.method === 'getSignatureStatuses') return reply({ context: { slot: 1 }, value: [{ slot: 1, confirmations: null, err: null, confirmationStatus: 'finalized' }] });
     return route.abort();
@@ -34,12 +33,10 @@ async (page) => {
   };
   try {
   await p.goto('http://localhost:3111/teleburn'); await p.waitForTimeout(1500);
-  await p.fill('#mint', MINT); await p.fill('#inscriptionId', INS); await p.waitForTimeout(4000);
-  await shot('1-form-filled');
-  await p.getByRole('button', { name: /CONTINUE TO VERIFICATION/ }).click(); await p.waitForTimeout(800);
-  await shot('2-connect');
   await p.getByRole('button', { name: 'Phantom' }).click(); await p.waitForTimeout(700);
-  await shot('4-connected');
+  await p.fill('#mint', MINT); await p.fill('#inscriptionId', INS); await p.waitForTimeout(4000);
+  await shot('1-choose');
+  await p.getByRole('button', { name: 'Review', exact: true }).click(); await p.waitForTimeout(800);
   await p.getByText(/READY TO TELEBURN|WOULD FAIL|SIMULATION FAILED/).first().waitFor({ timeout: 25000 }); await p.waitForTimeout(3000);
   await shot('5-preview');
   await p.setViewportSize({width:1280,height:720}); await p.waitForTimeout(500);
