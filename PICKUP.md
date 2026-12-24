@@ -30,8 +30,12 @@ effort. Commits on that branch are approved; ask before pushing.
   `scripts/ui-audit/sweep-pages.js` in Chromium: 11 window sizes, 3 short ones, reduced motion. Safari and a real phone are not tested.
 - **Done:** Task 3, `src/lib/review-gate.ts` (a748751): `reviewGate` and `mayBurn` decide whether Review may burn. No page uses them yet. Jest: 495 of
   495 passed. 24 deliberate breakages: tests caught all 24.
-- **Next:** Task 4, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: send a burn in one tested place and survive a reload. It is
-  safety code. Read the plan's Task 4 first, then "3. Burn" in the design it names, then `src/components/wizard/Step4Execute.tsx`.
+- **Done:** Task 4 (a0c1973): `sendBurn`, the remembered burn in `src/lib/pending-burn.ts`, `postJson`, and `confirmSignature` can answer `absent`.
+  No page uses them yet; `Step4Execute.tsx` keeps its own copy until Task 8 deletes it, so a fix before then goes in both. Jest: 537 of 537 passed.
+  24 deliberate breakages: tests caught all 24. Not tested in a browser; Task 8 does that.
+- **Next:** Task 5, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: connecting a wallet. Read the plan's Task 5 first, then
+  `src/components/wallet/WalletProviders.tsx`. It removes three packages, so its commit needs a `SECURITY-REVIEW:` trailer.
+- **For Task 8:** `sendBurn` calls `onSent` only once the burn is on its way, so "Approve the burn in your wallet" stays up while it is being sent.
 - **Decide before Task 7:** the server keeps "not burned on Bitcoin" for ever once an inscription has 6 confirmations
   (`TTL_CONFIRMED_DEEP` in `src/lib/inscription-preflight/index.ts`). If it is burned later, Review shows no warning until that server process
   restarts. Recommended: keep it 30 seconds unless the answer is "burned". Cost: more requests to ordinals.com.
