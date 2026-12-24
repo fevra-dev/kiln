@@ -48,10 +48,11 @@ effort. Commits on that branch are approved; ask before pushing.
   until Task 8 uses `sendBurn`.
 - **For Task 8:** `sendBurn` calls `onSent` only once the burn is on its way, so "Approve the burn in your wallet" stays up while it is being sent.
 - **Done:** the server forgets "not burned on Bitcoin" after 30 seconds (ac5fe8c); only a burned answer is kept. The new test fails on the old code.
-- **Decide before Task 7:** which motion the Burn button gets, and which loading animations.
-  Mockup: `docs/superpowers/specs/2026-12-24-burn-motion-mockup.html` (throwaway). Recommended: "Stoke, then burn through", and "Ember row" shown only
-  after 0.4 s, because the waits measured took 0.06 to 0.85 s. The spec has three fire rows once every box is ticked, so the choice changes the spec
-  and Tasks 7 and 8: the button must stay on screen when Review turns into Burn.
+- **Chosen on 2026-12-24:** "Stoke, then burn through" for the Burn button and "Small kiln" for loading. Round 2, with dials for the details:
+  `docs/superpowers/specs/2026-12-24-burn-motion-round-2.html` (throwaway; round 1 is `2026-12-24-burn-motion-mockup.html`).
+- **Decide before Task 7:** the settings. Recommended: fire starts where you press, medium flames, 1.6 s, a kiln lights up at the end, and the
+  beehive with bricks at 72 px, shown after 0.4 s. Then update the spec and Tasks 7 to 10: the button stays on screen when Review turns into Burn,
+  the button burns only on `confirmed`, and it goes out with smoke when refused or failed.
 - **For the later screens:** import the parts, do not restyle them. `Button` has no `disabled`; pass `missing` with the sentence that says what to
   do. The headline and buttons sit side by side from 960 px, not 900, because they did not fit. The old pages keep their old look on this
   branch until Tasks 6 to 11 replace them. Add each new page to `PAGES` in `sweep-pages.js`.
