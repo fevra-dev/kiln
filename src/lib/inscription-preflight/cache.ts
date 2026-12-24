@@ -2,7 +2,7 @@
  * In-memory LRU cache with per-entry TTL.
  * Per-instance only (Vercel serverless); no cross-instance sharing.
  *
- * Use Infinity as TTL for permanent entries (e.g. confirmed-≥6 results).
+ * Use Infinity as TTL for permanent entries (e.g. a burned inscription).
  */
 
 interface CacheEntry<V> {

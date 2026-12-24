@@ -9,8 +9,8 @@
  *  5. Normalize → cache with TTL → return
  */
 
-import { preflightCache, PreflightCache } from './cache';
-import { fetchFromOrdinals, fetchFromOrdinalsWallet, contentUrlFor } from './indexers';
+import { PreflightCache, preflightCache } from './cache';
+import { contentUrlFor, fetchFromOrdinals, fetchFromOrdinalsWallet } from './indexers';
 import type {
   IndexerCheck,
   IndexerError,
@@ -27,8 +27,8 @@ const INSCRIPTION_REGEX = /^[a-f0-9]{64}i[0-9]+$/;
 const TIP_HEIGHT_TIMEOUT_MS = 2_000;
 const BITCOIN_TIP_URL = 'https://mempool.space/api/blocks/tip/height';
 
-const TTL_CONFIRMED_DEEP = Infinity;
-const TTL_CONFIRMED_SHALLOW = 30_000;
+const TTL_BURNED = Infinity;
+const TTL_FOUND = 30_000;
 const TTL_NOT_FOUND = 30_000;
 const TTL_UNREACHABLE = 5_000;
 
@@ -87,8 +87,8 @@ export async function preflight(rawId: string): Promise<PreflightResponse> {
 
   if (final) {
     const response = buildSuccess(final);
-    const settled = response.confirmations >= 6 && response.burned !== null;
-    const ttl = settled ? TTL_CONFIRMED_DEEP : TTL_CONFIRMED_SHALLOW;
+    const settled = response.confirmations >= 6 && response.burned === true;
+    const ttl = settled ? TTL_BURNED : TTL_FOUND;
     preflightCache.set(inscriptionId, response, ttl);
     const ms = Date.now() - startTime;
     console.log(
@@ -171,5 +171,5 @@ export function __resetCacheForTests(): void {
   preflightCache.__resetCache();
 }
 
-export type { PreflightResponse, PreflightSuccess, PreflightNotFound };
-export { preflightCache, PreflightCache };
+export type { PreflightNotFound, PreflightResponse, PreflightSuccess };
+export { PreflightCache, preflightCache };

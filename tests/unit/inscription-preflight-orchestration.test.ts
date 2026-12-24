@@ -23,7 +23,12 @@ function setupTipHeightFetch(height: number = TIP_HEIGHT) {
 }
 
 function setupOrdinalsOk(
-  opts: { height?: number | null; bytes?: Uint8Array; contentLength?: number; charms?: null } = {},
+  opts: {
+    height?: number | null;
+    bytes?: Uint8Array;
+    contentLength?: number;
+    charms?: string[] | null;
+  } = {},
 ) {
   // ordinals.com path: TWO fetches (metadata + content)
   fetchMock.mockImplementationOnce(async (url: string) => {
@@ -168,16 +173,29 @@ describe('preflight()', () => {
     if (!result.exists) expect(result.reason).toBe('all_unreachable');
   });
 
-  it('caches successful results indefinitely when confirmations >= 6', async () => {
+  it('notices within 30s that a confirmed inscription was burned', async () => {
+    jest.useFakeTimers();
     setupTipHeightFetch();
     setupOrdinalsOk();
-    await preflight(VALID_ID);
+    expect(await preflight(VALID_ID)).toMatchObject({ burned: false, cached: false });
+    jest.advanceTimersByTime(25_000);
+    expect(await preflight(VALID_ID)).toMatchObject({ burned: false, cached: true });
+    jest.advanceTimersByTime(10_000);
 
-    // Second call should hit cache; no new fetches.
-    const before = fetchMock.mock.calls.length;
-    const result2 = await preflight(VALID_ID);
-    expect(fetchMock.mock.calls.length).toBe(before);
-    if (result2.exists) expect(result2.cached).toBe(true);
+    setupTipHeightFetch();
+    setupOrdinalsOk({ charms: ['burned'] });
+    expect(await preflight(VALID_ID)).toMatchObject({ burned: true, cached: false });
+    jest.useRealTimers();
+  });
+
+  it('remembers a burned inscription, because that never changes', async () => {
+    jest.useFakeTimers();
+    setupTipHeightFetch();
+    setupOrdinalsOk({ charms: ['burned'] });
+    await preflight(VALID_ID);
+    jest.advanceTimersByTime(24 * 3_600_000);
+    expect(await preflight(VALID_ID)).toMatchObject({ burned: true, cached: true });
+    jest.useRealTimers();
   });
 
   it('caches successful results 30s when confirmations < 6', async () => {
