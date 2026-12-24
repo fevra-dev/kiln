@@ -2,6 +2,7 @@ import { withoutKeys } from '@/lib/api-guard';
 import { confirmSignature } from '@/lib/confirm-signature';
 import { displayText } from '@/lib/display-text';
 import { explainFailure } from '@/lib/dry-run';
+import { postJson } from '@/lib/post-json';
 import { buildTeleburnMemo, parseAnyTeleburnMemo } from '@/lib/teleburn';
 import { INSCRIPTION } from '../helpers';
 
@@ -48,6 +49,66 @@ describe('confirmSignature', () => {
   it('never reports silence as failure', async () => {
     expect(await confirmSignature(connection(null), 's', fast)).toBe('unknown');
     expect(await confirmSignature(connection(new Error('down')), 's', fast)).toBe('unknown');
+  });
+
+  describe('searching the whole history', () => {
+    const search = { ...fast, searchHistory: true };
+
+    it('asks Solana for it', async () => {
+      const node = connection({ err: null, confirmationStatus: 'finalized' });
+      expect(await confirmSignature(node, 's', search)).toBe('confirmed');
+      expect(node.getSignatureStatuses).toHaveBeenCalledWith(['s'], {
+        searchTransactionHistory: true,
+      });
+    });
+
+    it('calls a transaction absent only when the last poll answered that', async () => {
+      const early = { err: null, confirmationStatus: 'processed' };
+      const down = new Error('down');
+      expect(await confirmSignature(connection(null), 's', search)).toBe('absent');
+      expect(await confirmSignature(connection(down, null), 's', search)).toBe('absent');
+      expect(await confirmSignature(connection(down), 's', search)).toBe('unknown');
+      expect(await confirmSignature(connection(null, down), 's', search)).toBe('unknown');
+      expect(await confirmSignature(connection(null, early), 's', search)).toBe('unknown');
+    });
+  });
+});
+
+describe('postJson', () => {
+  const PLAIN = "Kiln's server did not answer properly. Try again.";
+  const answer = (body: string, status: number) => {
+    global.fetch = jest.fn(async () => new Response(body, { status }));
+  };
+
+  it('returns the answer', async () => {
+    answer('{"a":1}', 200);
+    expect(await postJson('/api/x', { b: 2 })).toEqual({ a: 1 });
+    expect(global.fetch).toHaveBeenCalledWith(
+      '/api/x',
+      expect.objectContaining({ method: 'POST', body: '{"b":2}' }),
+    );
+  });
+
+  it("passes on the server's own reason", async () => {
+    answer('{"error":"x"}', 400);
+    await expect(postJson('/api/x', {})).rejects.toThrow(/^x$/);
+  });
+
+  it.each([
+    ['an HTML error page', '<html>Bad gateway</html>', 502],
+    ['an HTML page that claims success', '<html></html>', 200],
+    ['an error without a reason', '{}', 500],
+    ['nothing useful', 'null', 200],
+  ])('answers %s with a plain sentence', async (_label, body, status) => {
+    answer(body, status);
+    await expect(postJson('/api/x', {})).rejects.toThrow(PLAIN);
+  });
+
+  it('answers a lost connection with the same sentence', async () => {
+    global.fetch = jest.fn(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    await expect(postJson('/api/x', {})).rejects.toThrow(PLAIN);
   });
 });
 
