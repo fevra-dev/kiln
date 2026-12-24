@@ -1,7 +1,7 @@
 const NO_PROPER_ANSWER = "Kiln's server did not answer properly. Try again.";
 
 /** Throws an Error whose message can be shown to the user as it is. */
-export async function postJson<T>(path: string, body: unknown): Promise<T> {
+export async function postJson<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
   let ok = false;
   let answer: unknown;
   try {
@@ -9,6 +9,7 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      signal,
     });
     ok = response.ok;
     answer = await response.json();

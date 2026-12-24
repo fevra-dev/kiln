@@ -30,27 +30,31 @@ async (page) => {
     log.push(name + ' ' + JSON.stringify(m));
     await p.screenshot({ path: dir + 'walk-' + name + '.png', fullPage: true });
   };
+  // Chromium can send a click made right after a scroll to the ordinals.com frame's old place.
+  const settle = async (target) => { await target.scrollIntoViewIfNeeded(); await p.waitForTimeout(250); return target; };
   try {
   await p.goto('http://localhost:3111/teleburn'); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: 'Phantom' }).click(); await p.waitForTimeout(700);
   await p.fill('#mint', MINT); await p.fill('#inscriptionId', INS); await p.waitForTimeout(4000);
   await shot('1-choose');
-  await p.getByRole('button', { name: 'Review', exact: true }).click(); await p.waitForTimeout(800);
-  await p.getByText(/READY TO TELEBURN|WOULD FAIL|SIMULATION FAILED/).first().waitFor({ timeout: 25000 }); await p.waitForTimeout(3000);
-  await shot('5-preview');
-  const chosen = () => p.evaluate(() => [document.querySelector('[aria-current=step]')?.textContent,
-    document.querySelector('#mint')?.value, document.querySelector('#inscriptionId')?.value, document.activeElement.tagName].join(' '));
   const review = async () => {
     await p.getByRole('button', { name: 'Review', exact: true }).click();
-    await p.getByText(/READY TO TELEBURN|WOULD FAIL|SIMULATION FAILED/).first().waitFor({ timeout: 25000 }); await p.waitForTimeout(2000);
+    await p.getByRole('button', { name: 'Burn this NFT' }).waitFor({ timeout: 25000 });
   };
+  await review(); await p.waitForTimeout(1500);
+  await shot('5-review');
+  const chosen = () => p.evaluate(() => [document.querySelector('[aria-current=step]')?.textContent,
+    document.querySelector('#mint')?.value, document.querySelector('#inscriptionId')?.value, document.activeElement.tagName].join(' '));
   await p.goBack(); await p.waitForTimeout(500);
   log.push('browser Back: ' + await chosen());
   await review();
-  await p.getByRole('button', { name: /BACK/ }).click(); await p.waitForTimeout(500);
+  await (await settle(p.getByRole('button', { name: 'Back', exact: true }))).click(); await p.waitForTimeout(500);
   log.push('page Back: ' + await chosen());
   await review();
-  await p.getByRole('button', { name: /PROCEED/ }).click(); await p.waitForTimeout(600);
+  await (await settle(p.getByRole('button', { name: 'Burn this NFT' }))).click({ force: true }); await p.waitForTimeout(300);
+  log.push('after a press with an empty box: ' + await p.locator('[aria-current=step]').innerText());
+  for (const box of await p.locator('main input[type=checkbox]').all()) await (await settle(box)).check();
+  await (await settle(p.getByRole('button', { name: 'Burn this NFT' }))).click(); await p.waitForTimeout(600);
   await shot('6-execute');
   await p.getByRole('button', { name: /EXECUTE TELEBURN/ }).click(); await p.waitForTimeout(400);
   await p.screenshot({ path: dir + 'walk-7-modal.png' });

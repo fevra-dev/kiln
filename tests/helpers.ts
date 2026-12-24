@@ -38,6 +38,12 @@ function refusesVersion(method: string, params: unknown, result: unknown) {
   return { error: { code: -32015, message } };
 }
 
+/** What fetch resolves to, for tests in jsdom, which has no Response. */
+export const httpAnswer = (body: string, status = 200) => ({
+  ok: status < 400,
+  json: async () => JSON.parse(body),
+});
+
 /** Gives the test an empty sessionStorage, which Node does not have. */
 export function stubSessionStorage(broken: Partial<Storage> = {}): void {
   const kept = new Map<string, string>();

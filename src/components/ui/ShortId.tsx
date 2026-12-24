@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { linkClass } from './TextLink';
 
 const SHOWN_AT_EACH_END = 8;
@@ -13,7 +13,16 @@ export function shorten(value: string): string {
   return `${value.slice(0, SHOWN_AT_EACH_END)}…${value.slice(-SHOWN_AT_EACH_END)}`;
 }
 
-export function ShortId({ value, full = false }: { value: string; full?: boolean }) {
+export function ShortId({
+  value,
+  full = false,
+  children,
+}: {
+  value: string;
+  full?: boolean;
+  /** Stands beside Copy. */
+  children?: ReactNode;
+}) {
   const [answer, setAnswer] = useState<keyof typeof COPY_LABEL>('idle');
 
   useEffect(() => {
@@ -39,6 +48,7 @@ export function ShortId({ value, full = false }: { value: string; full?: boolean
       <button type="button" onClick={copy} aria-live="polite" className={linkClass}>
         {COPY_LABEL[answer]}
       </button>
+      {children}
     </span>
   );
 }

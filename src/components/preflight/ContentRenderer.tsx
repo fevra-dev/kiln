@@ -1,6 +1,7 @@
 'use client';
 
 import { FC } from 'react';
+import { TextLink } from '@/components/ui/TextLink';
 
 interface ContentRendererProps {
   contentType: string;
@@ -30,12 +31,12 @@ export const ContentRenderer: FC<ContentRendererProps> = ({
       <img
         src={contentUrl}
         alt={`Inscription ${inscriptionId}`}
-        style={{ maxWidth: 256, maxHeight: 256, objectFit: 'contain', display: 'block' }}
+        className="block h-64 w-64 border border-line object-contain"
       />
     );
   }
 
-  if (contentType === 'text/html') {
+  if (contentType.startsWith('text/html')) {
     return (
       <div>
         <iframe
@@ -44,12 +45,10 @@ export const ContentRenderer: FC<ContentRendererProps> = ({
           style={{ width: '100%', height: 256, border: '1px solid currentColor' }}
           title={`Inscription ${inscriptionId}`}
         />
-        <div style={{ fontSize: 12, marginTop: 4, opacity: 0.7 }}>
-          HTML inscription — preview disabled for safety.{' '}
-          <a href={externalUrl} target="_blank" rel="noopener noreferrer">
-            Open externally →
-          </a>
-        </div>
+        <p className="mt-2 text-sm text-quiet">
+          This is a web page. Its scripts are off here, so it may look different.{' '}
+          <TextLink href={externalUrl}>Open it on ordinals.com</TextLink>
+        </p>
       </div>
     );
   }
@@ -71,13 +70,10 @@ export const ContentRenderer: FC<ContentRendererProps> = ({
   }
 
   return (
-    <div style={{ fontSize: 12, opacity: 0.8 }}>
-      <div>{contentType}</div>
-      <div>{contentLength.toLocaleString()} bytes</div>
-      <a href={contentUrl} target="_blank" rel="noopener noreferrer" download>
-        Download →
-      </a>
-    </div>
+    <p>
+      {contentType}, {contentLength.toLocaleString('en-US')} bytes.{' '}
+      <TextLink href={contentUrl}>Open the file</TextLink>
+    </p>
   );
 };
 

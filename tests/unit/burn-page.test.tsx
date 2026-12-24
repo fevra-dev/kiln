@@ -4,23 +4,44 @@ import { createRoot, type Root } from 'react-dom/client';
 import { BurnPage } from '@/components/burn/BurnPage';
 import { savePendingBurn } from '@/lib/pending-burn';
 import type { BurnView } from '@/lib/send-burn';
-import { INSCRIPTION } from '../helpers';
+import { httpAnswer, INSCRIPTION } from '../helpers';
 
 const MINT = '98HS6b3LySdiyGmiq3LsJTsVndTd68wH7KGpi3ScQFg';
+const REPORT = {
+  mint: MINT,
+  inscriptionId: INSCRIPTION,
+  nftName: null,
+  solanaInscriptions: [],
+  reprintableNumber: null,
+  reissuableBy: null,
+  instructions: [],
+  feeLamports: 5000,
+  unitsConsumed: 1,
+  logs: [],
+  error: null,
+};
+const FOUND = {
+  exists: true,
+  inscriptionId: INSCRIPTION,
+  confirmations: 6,
+  contentType: 'application/zip',
+  contentLength: 3,
+  contentUrl: `https://ordinals.com/content/${INSCRIPTION}`,
+  burned: false,
+};
 const ROUTER_STATE = { __NA: true, tree: 'kept' };
 
 let mockSetView: (view: BurnView | null) => void;
 
-jest.mock('@solana/wallet-adapter-react', () => ({ useWallet: () => ({ publicKey: {} }) }));
+jest.mock('@solana/wallet-adapter-react', () => ({
+  useWallet: () => ({
+    publicKey: { toBase58: () => '9aK8B44zaXskqtYadaSBSqtrtp9yCiGndeDRmMzP7bBP' },
+  }),
+}));
 jest.mock('@/lib/burn-tx-check', () => ({}));
 jest.mock('@/components/wallet/WalletRow', () => ({ WalletRow: () => null }));
 jest.mock('@/lib/hooks/useInscriptionPreflight', () => ({
   useInscriptionPreflight: () => ({ state: 'loading', result: null }),
-}));
-jest.mock('@/components/wizard/Step3Preview', () => ({
-  Step3Preview: ({ onComplete }: { onComplete: (accepted: object) => void }) => (
-    <button onClick={() => onComplete({})}>proceed</button>
-  ),
 }));
 jest.mock('@/components/wizard/Step4Execute', () => ({
   Step4Execute: ({ onView, pending }: { onView: typeof mockSetView; pending: unknown }) => {
@@ -78,12 +99,17 @@ async function goToReview() {
 
 async function goToBurn(view: BurnView | null) {
   await goToReview();
-  await press('proceed');
+  await act(async () => container.querySelector<HTMLInputElement>('input[type=checkbox]')?.click());
+  await press('Burn this NFT');
   mockSetView(view);
 }
 
 beforeEach(async () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  global.fetch = jest.fn(async (url: string) =>
+    httpAnswer(JSON.stringify(url.startsWith('/api/tx/simulate') ? { report: REPORT } : FOUND)),
+  ) as unknown as typeof fetch;
+  jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   sessionStorage.clear();
   window.history.pushState(ROUTER_STATE, '', '/teleburn');
   await openPage();

@@ -1,14 +1,21 @@
 'use client';
 
+import { useWallet } from '@solana/wallet-adapter-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { BurnButton } from '@/components/kiln/BurnButton';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { Step3Preview } from '@/components/wizard/Step3Preview';
+import { linkClass } from '@/components/ui/TextLink';
 import { Step4Execute } from '@/components/wizard/Step4Execute';
 import type { BurnDisclosures } from '@/lib/burn-disclosures';
 import type { Choice } from '@/lib/burn-input';
+import { useReview } from '@/lib/hooks/useReview';
 import { type PendingBurn, readPendingBurn } from '@/lib/pending-burn';
+import { mayBurn, reviewGate } from '@/lib/review-gate';
+import { emptyBoxes } from '@/lib/review-text';
 import { type BurnView, onBack } from '@/lib/send-burn';
 import { ChooseStep } from './ChooseStep';
+import { ReviewStep } from './ReviewStep';
+import { TechnicalDetails } from './TechnicalDetails';
 
 const STEP_NAMES = { choose: 'Choose', review: 'Review', burn: 'Burn' } as const;
 type Step = keyof typeof STEP_NAMES;
@@ -21,6 +28,7 @@ const entryFor = (step: Step) => ({ ...window.history.state, step });
 const pushStep = (step: Step) => window.history.pushState(entryFor(step), '');
 const replaceStep = (step: Step) => window.history.replaceState(entryFor(step), '');
 const goBack = () => window.history.back();
+const doNothing = () => {};
 
 export function BurnPage() {
   const [step, setStep] = useState<Step>('choose');
@@ -31,6 +39,11 @@ export function BurnPage() {
   const rememberView = useCallback((view: BurnView | null) => {
     burnView.current = view;
   }, []);
+  const { publicKey } = useWallet();
+  const review = useReview(step === 'review' ? choice : null, publicKey?.toBase58() ?? null);
+  const { report, bitcoin } = review.facts;
+  const { block, ticks } = reviewGate(review.facts);
+  const missing = emptyBoxes(ticks, review.accepted);
   const main = useRef<HTMLElement>(null);
   const focusedStep = useRef(step);
 
@@ -87,6 +100,12 @@ export function BurnPage() {
     setStep(next);
   };
 
+  const burn = () => {
+    if (!mayBurn(review.facts, review.accepted)) return;
+    setAccepted(report);
+    moveOn('burn');
+  };
+
   return (
     <>
       <PageHeader />
@@ -108,20 +127,38 @@ export function BurnPage() {
         {step === 'choose' && (
           <ChooseStep choice={choice} onChange={setChoice} onReview={() => moveOn('review')} />
         )}
-        {step !== 'choose' && (
-          <h1 tabIndex={-1} className="outline-none mb-8 text-lg font-bold sm:text-xl">
-            {STEP_NAMES[step]}
-          </h1>
-        )}
+        {step === 'review' && <ReviewStep review={review} />}
         {step === 'review' && (
-          <Step3Preview
-            formData={choice}
-            onBack={goBack}
-            onComplete={(disclosures) => {
-              setAccepted(disclosures);
-              moveOn('burn');
-            }}
+          <div className="mb-8 mt-8 flex flex-wrap items-start gap-x-8 gap-y-2">
+            {block === null && (
+              <div className="w-full max-w-[328px]">
+                <BurnButton
+                  state="ready"
+                  address={choice.mint}
+                  missing={missing}
+                  onPress={burn}
+                  onBurnedAway={doNothing}
+                />
+                <p role="status" className="mt-2">
+                  {missing === undefined && 'Your wallet asks you once more after this.'}
+                </p>
+              </div>
+            )}
+            <button type="button" onClick={goBack} className={linkClass}>
+              Back
+            </button>
+          </div>
+        )}
+        {step === 'review' && report && (
+          <TechnicalDetails
+            report={report}
+            contentSha256={bitcoin.result?.exists ? bitcoin.result.contentSha256 : null}
           />
+        )}
+        {step === 'burn' && (
+          <h1 tabIndex={-1} className="outline-none mb-8 text-lg font-bold sm:text-xl">
+            {STEP_NAMES.burn}
+          </h1>
         )}
         {step === 'burn' && (
           <Step4Execute
