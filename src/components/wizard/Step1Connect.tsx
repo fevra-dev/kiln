@@ -12,7 +12,7 @@
 
 import { FC, useEffect, useState } from 'react';
 import { useWallet, useConnection } from '@solana/wallet-adapter-react';
-import { WalletButton } from '../wallet/WalletButton';
+import { WalletRow } from '../wallet/WalletRow';
 import { LAMPORTS_PER_SOL } from '@solana/web3.js';
 
 interface Step1ConnectProps {
@@ -96,7 +96,7 @@ export const Step1Connect: FC<Step1ConnectProps> = ({ onComplete }) => {
           </div>
 
           <div className="flex justify-center">
-            <WalletButton />
+            <WalletRow />
           </div>
 
           <div className="security-notice text-xs text-center space-y-2">

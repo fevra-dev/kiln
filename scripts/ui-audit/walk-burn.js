@@ -38,10 +38,8 @@ async (page) => {
   await shot('1-form-filled');
   await p.getByRole('button', { name: /CONTINUE TO VERIFICATION/ }).click(); await p.waitForTimeout(800);
   await shot('2-connect');
-  await p.locator('.wallet-adapter-button-trigger').click(); await p.waitForTimeout(600);
-  await shot('3-wallet-modal');
-  await p.locator('.wallet-adapter-modal-list button').first().click(); await p.waitForTimeout(700);
-  await shot('4-chosen-not-connected'); log.push('button after choosing: '+await p.locator('.wallet-adapter-button-trigger').innerText()); await p.locator('.wallet-adapter-button-trigger').click(); await p.waitForTimeout(700); await shot('4b-connected');
+  await p.getByRole('button', { name: 'Phantom' }).click(); await p.waitForTimeout(700);
+  await shot('4-connected');
   await p.getByText(/READY TO TELEBURN|WOULD FAIL|SIMULATION FAILED/).first().waitFor({ timeout: 25000 }); await p.waitForTimeout(3000);
   await shot('5-preview');
   // Can the user go back and fix a mistake?

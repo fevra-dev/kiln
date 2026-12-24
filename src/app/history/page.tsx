@@ -12,7 +12,7 @@
 
 import { useState, useEffect } from 'react';
 import { useWallet } from '@solana/wallet-adapter-react';
-import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
+import { WalletRow } from '@/components/wallet/WalletRow';
 import type { FoundTeleburn } from '@/lib/burn-proof';
 
 export default function HistoryPage() {
@@ -133,7 +133,9 @@ export default function HistoryPage() {
               <div className="text-terminal-text mb-6">
                 Connect your Solana wallet to view your teleburn history.
               </div>
-              <WalletMultiButton />
+              <div className="flex justify-center">
+                <WalletRow />
+              </div>
             </div>
           </div>
         )}
@@ -394,26 +396,6 @@ export default function HistoryPage() {
 
         .animate-terminal-blink {
           animation: terminal-blink 1s infinite;
-        }
-
-        /* Custom wallet button styling - red/orange theme */
-        :global(.wallet-adapter-button) {
-          background: rgba(255, 68, 0, 0.2) !important;
-          border: 1px solid rgba(255, 100, 0, 0.5) !important;
-          color: #ff6600 !important;
-          font-family: 'JetBrains Mono', monospace !important;
-        }
-
-        :global(.wallet-adapter-button:hover) {
-          background: rgba(255, 68, 0, 0.4) !important;
-          border-color: #ff6600 !important;
-          color: #ff8800 !important;
-        }
-
-        :global(.wallet-adapter-button-trigger) {
-          background: rgba(255, 68, 0, 0.2) !important;
-          border: 1px solid rgba(255, 100, 0, 0.5) !important;
-          color: #ff6600 !important;
         }
       `}</style>
     </div>

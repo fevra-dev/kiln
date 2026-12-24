@@ -31,15 +31,12 @@
     "@solana/wallet-adapter-base": "^0.9.23",
     "@solana/wallet-adapter-phantom": "0.9.30",
     "@solana/wallet-adapter-react": "^0.15.35",
-    "@solana/wallet-adapter-react-ui": "^0.9.35",
     "@solana/web3.js": "^1.87.6",
     "bs58": "^6.0.0",
-    "clsx": "^2.1.0",
     "marked": "^16.4.1",
     "next": "^15.5.31",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "tailwind-merge": "^2.2.1",
     "zod": "4.6.6"
   },
   "devDependencies": {

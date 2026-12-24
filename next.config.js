@@ -7,9 +7,8 @@ const ORDINALS = 'https://ordinals.com https://turbo.ordinalswallet.com';
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
-  // @solana/wallet-adapter-react-ui's stylesheet imports its font from Google.
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   `img-src 'self' data: ${ORDINALS}`,
   `media-src 'self' ${ORDINALS}`,
   `frame-src ${ORDINALS}`,

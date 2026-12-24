@@ -62,18 +62,12 @@ dependencies:
   '@solana/wallet-adapter-react':
     specifier: ^0.15.35
     version: 0.15.39(@solana/web3.js@1.98.4)(bs58@6.0.0)(react@18.3.1)(typescript@5.9.3)
-  '@solana/wallet-adapter-react-ui':
-    specifier: ^0.9.35
-    version: 0.9.39(@solana/web3.js@1.98.4)(bs58@6.0.0)(react-dom@18.3.1)(react@18.3.1)(typescript@5.9.3)
   '@solana/web3.js':
     specifier: ^1.87.6
     version: 1.98.4(typescript@5.9.3)
   bs58:
     specifier: ^6.0.0
     version: 6.0.0
-  clsx:
-    specifier: ^2.1.0
-    version: 2.1.1
   marked:
     specifier: ^16.4.1
     version: 16.4.1
@@ -86,9 +80,6 @@ dependencies:
   react-dom:
     specifier: ^18.2.0
     version: 18.3.1(react@18.3.1)
-  tailwind-merge:
-    specifier: ^2.2.1
-    version: 2.6.0
   zod:
     specifier: 4.6.6
     version: 4.6.6
@@ -2114,23 +2105,6 @@ packages:
       - utf-8-validate
     dev: false
 
-  /@solana/wallet-adapter-base-ui@0.1.6(@solana/web3.js@1.98.4)(bs58@6.0.0)(react@18.3.1)(typescript@5.9.3):
-    resolution: {integrity: sha512-OuxLBOXA2z3dnmuGP0agEb7xhsT3+Nttd+gAkSLgJRX2vgNEAy3Fvw8IKPXv1EE2vRdw/U6Rq0Yjpp3McqVZhw==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      '@solana/web3.js': ^1.98.0
-      react: '*'
-    dependencies:
-      '@solana/wallet-adapter-react': 0.15.39(@solana/web3.js@1.98.4)(bs58@6.0.0)(react@18.3.1)(typescript@5.9.3)
-      '@solana/web3.js': 1.98.4(typescript@5.9.3)
-      react: 18.3.1
-    transitivePeerDependencies:
-      - bs58
-      - fastestsmallesttextencoderdecoder
-      - react-native
-      - typescript
-    dev: false
-
   /@solana/wallet-adapter-base@0.9.27(@solana/web3.js@1.98.4):
     resolution: {integrity: sha512-kXjeNfNFVs/NE9GPmysBRKQ/nf+foSaq3kfVSeMcO/iVgigyRmB551OjU3WyAolLG/1jeEfKLqF9fKwMCRkUqg==}
     engines: {node: '>=20'}
@@ -2165,27 +2139,6 @@ packages:
     dependencies:
       '@solana/wallet-adapter-base': 0.9.28(@solana/web3.js@1.98.4)
       '@solana/web3.js': 1.98.4(typescript@5.9.3)
-    dev: false
-
-  /@solana/wallet-adapter-react-ui@0.9.39(@solana/web3.js@1.98.4)(bs58@6.0.0)(react-dom@18.3.1)(react@18.3.1)(typescript@5.9.3):
-    resolution: {integrity: sha512-B6GdOobwVuIgEX1qjcbTQEeo+0UGs3WPuBeUlR0dDCzQh9J3IAWRRyL/47FYSHYRp26LAu4ImWy4+M2TFD5OJg==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      '@solana/web3.js': ^1.98.0
-      react: '*'
-      react-dom: '*'
-    dependencies:
-      '@solana/wallet-adapter-base': 0.9.27(@solana/web3.js@1.98.4)
-      '@solana/wallet-adapter-base-ui': 0.1.6(@solana/web3.js@1.98.4)(bs58@6.0.0)(react@18.3.1)(typescript@5.9.3)
-      '@solana/wallet-adapter-react': 0.15.39(@solana/web3.js@1.98.4)(bs58@6.0.0)(react@18.3.1)(typescript@5.9.3)
-      '@solana/web3.js': 1.98.4(typescript@5.9.3)
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-    transitivePeerDependencies:
-      - bs58
-      - fastestsmallesttextencoderdecoder
-      - react-native
-      - typescript
     dev: false
 
   /@solana/wallet-adapter-react@0.15.39(@solana/web3.js@1.98.4)(bs58@6.0.0)(react@18.3.1)(typescript@5.9.3):
@@ -3509,11 +3462,6 @@ packages:
       strip-ansi: 6.0.1
       wrap-ansi: 7.0.0
     dev: true
-
-  /clsx@2.1.1:
-    resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
-    engines: {node: '>=6'}
-    dev: false
 
   /co@4.6.0:
     resolution: {integrity: sha512-QVb0dM5HvG+uaxitm8wONl7jltx8dqhfU33DcqtOZcLSVIKSDDLDi7+0LbAKiyI8hD9u42m2YxXSkMGWThaecQ==}
@@ -7223,10 +7171,6 @@ packages:
   /symbol-tree@3.2.4:
     resolution: {integrity: sha512-9QNk5KwDF+Bvz+PyObkmSYjI5ksVUYtjW7AU22r2NKcfLJcXp96hkDWU3+XndOsUb+AQ9QhfzfCT2O+CNWT5Tw==}
     dev: true
-
-  /tailwind-merge@2.6.0:
-    resolution: {integrity: sha512-P+Vu1qXfzediirmHOC3xKGAYeZtPcV9g76X+xg2FD4tYgR71ewMA35Y3sCz3zhiN/dwefRpJX0yBcgwi1fXNQA==}
-    dev: false
 
   /tailwindcss@3.4.18:
     resolution: {integrity: sha512-6A2rnmW5xZMdw11LYjhcI5846rt9pbLSabY5XPxo+XWdxwZaFEn47Go4NzFiHu9sNNmr/kXivP1vStfvMaK1GQ==}
