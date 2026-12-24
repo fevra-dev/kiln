@@ -47,9 +47,11 @@ effort. Commits on that branch are approved; ask before pushing.
   shows for the old screens. Page Back calls `history.back()`. Burn reports its state through `onView`, and nothing saves a pending burn
   until Task 8 uses `sendBurn`.
 - **For Task 8:** `sendBurn` calls `onSent` only once the burn is on its way, so "Approve the burn in your wallet" stays up while it is being sent.
-- **Decide before Task 7:** the server keeps "not burned on Bitcoin" for ever once an inscription has 6 confirmations
-  (`TTL_CONFIRMED_DEEP` in `src/lib/inscription-preflight/index.ts`). If it is burned later, Review shows no warning until that server process
-  restarts. Recommended: keep it 30 seconds unless the answer is "burned". Cost: more requests to ordinals.com.
+- **Done:** the server forgets "not burned on Bitcoin" after 30 seconds (ac5fe8c); only a burned answer is kept. The new test fails on the old code.
+- **Decide before Task 7:** which motion the Burn button gets, and which loading animations.
+  Mockup: `docs/superpowers/specs/2026-12-24-burn-motion-mockup.html` (throwaway). Recommended: "Stoke, then burn through", and "Ember row" shown only
+  after 0.4 s, because the waits measured took 0.06 to 0.85 s. The spec has three fire rows once every box is ticked, so the choice changes the spec
+  and Tasks 7 and 8: the button must stay on screen when Review turns into Burn.
 - **For the later screens:** import the parts, do not restyle them. `Button` has no `disabled`; pass `missing` with the sentence that says what to
   do. The headline and buttons sit side by side from 960 px, not 900, because they did not fit. The old pages keep their old look on this
   branch until Tasks 6 to 11 replace them. Add each new page to `PAGES` in `sweep-pages.js`.
