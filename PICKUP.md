@@ -20,7 +20,12 @@ one turns up, or one of the "Decisions for the operator" once it is answered.
 | Token-2022 NFTs (Wen New Standard) | on `main` since 2026-12-23 (PR 11, merge ada675a) |
 | FTX NFTs, and a clear refusal for tokens with several copies | on `main` since 2026-12-23 (PR 12, merge 8038652) |
 
-First file to read: `src/lib/local-burn/detect.ts`.
+**New look, planned but not built:** the operator approved the design, the NFT list, ADR-0020 and the plan on 2026-12-23. Everything is committed on
+the local branch `feat/ui-redesign`, which is not pushed. **Next:** Task 1, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`. Work inline, one
+task at a time, with `superpowers:executing-plans`, on Opus at high effort. Commits on that branch are approved; ask before pushing.
+Read the plan first, then the design it names.
+
+First file to read for burn work: `src/lib/local-burn/detect.ts`.
 
 ## Go-live steps, in this order
 
