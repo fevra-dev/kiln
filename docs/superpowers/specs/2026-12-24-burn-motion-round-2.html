@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Burn button and small kiln</title>
-<meta name="claude:search" content="Throwaway mock-up of a confirm button that catches fire where it is pressed and burns away to show the result, and of a small brick kiln used as a loading animation. Dials change how the fire behaves, and buttons show each outcome. Black page, white monospace text, red fire made of characters.">
+<meta name="claude:search" content="Throwaway mock-up of a confirm button that catches fire where it is pressed and burns away to show the result, and of a small brick kiln used as a loading animation. Dials and a slider change how the fire behaves, and buttons show each outcome. Black page, white monospace text, red fire made of characters.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#fff;--quiet:#c4c4c4;--field:#767676;--line:#3c3c3c;--link:#ff4a38;--fire:#ff2a1a}
@@ -29,7 +29,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 #ask input{width:24px;height:24px;margin:0;accent-color:#fff}
 #scene canvas{position:absolute;left:0;bottom:0;width:328px;height:192px;pointer-events:none}
 #plate{position:absolute;left:0;bottom:24px;width:100%;height:48px;border:0;background:none;color:transparent}
-#say{min-height:72px}
+#say{min-height:24px;text-align:center;margin-bottom:16px}
+#end{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:104px;visibility:hidden;opacity:0}
+#end.on{visibility:visible;opacity:1;transition:opacity .4s}
+#end a{color:var(--link);text-underline-offset:4px;min-height:44px;display:flex;align-items:center}
+.slide{display:flex;align-items:center;gap:8px;max-width:420px}
+.slide input{flex:1;height:44px;margin:0;accent-color:var(--fire)}
+.slide output{min-width:56px;text-align:right;font-weight:700}
+.slide button{width:44px;justify-content:center;flex:none}
+#set{overflow-wrap:anywhere}
 fieldset{border:0;margin:0 0 16px;padding:0}
 legend{padding:0;margin-bottom:8px;font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:8px}
@@ -53,7 +61,7 @@ legend{padding:0;margin-bottom:8px;font-weight:700}
 <body>
 <main>
 <h1>The button burns, the kiln waits</h1>
-<p>Tick the box and press the button. Fire catches where you press, grows while the wallet and Solana take their time, and eats the button only when Solana confirms. The result was underneath all along.</p>
+<p>Tick the box and press the button. Fire catches where you press, grows while the wallet and Solana take their time, and eats the button only when Solana confirms. The NFT's address goes up with it.</p>
 <p class="quiet">Throwaway mock-up with example data. Nothing here is sent.</p>
 
 <section>
@@ -69,10 +77,13 @@ legend{padding:0;margin-bottom:8px;font-weight:700}
     <button id="plate">Burn this NFT</button>
   </div>
   <p id="say" role="status"></p>
+  <div id="end"><button class="act main" id="proof">See the proof</button><a href="#burn" id="another">Burn another</a></div>
 </div>
 <div>
   <fieldset><legend>Go straight to</legend><div class="row" id="jump"></div></fieldset>
   <div id="dials"></div>
+  <div class="row"><button class="act main" id="replay">Burn it again</button><button class="act" id="copy">Copy these settings</button></div>
+  <p class="quiet" id="set" style="margin-top:8px"></p>
 </div>
 </div>
 </section>
@@ -122,16 +133,30 @@ function makeFire(cols,rows){
 }
 
 /* ---------- the button ---------- */
+const MINT='98HS6b3L…pi3ScQFg',INS='7a414bae…86c2e9i0';
 const DIALS={
-  from:['Fire eats the button',[['press','From where you press'],['top','From the top down'],['ends','From both ends']],'press'],
+  from:['Fire eats the button',[['press','From where you press'],['ends','From both ends'],['both','Both at once']],'ends'],
+  address:['The NFT\'s address',[['above','Above the fire'],['button','On the button'],['none','Not shown']],'above'],
+  text:['Under "Your NFT is burned."',[['replaced','Replaced by …'],['place','… takes its place.'],['label','Inscription …'],['none','Nothing'],['long','The long one']],'replaced'],
   high:['Flames while waiting',[['5','Low'],['9','Medium'],['15','High']],'9'],
-  time:['It burns away in',[['0.9','0.9 s'],['1.6','1.6 s'],['2.6','2.6 s']],'1.6'],
   left:['What is left',[['kiln','A kiln lights up'],['ash','Ash falls'],['words','Only the words']],'kiln'],
   wait:['Solana takes',[['3','3 s'],['15','15 s']],'3'],
 };
-const dial=Object.fromEntries(Object.entries(DIALS).map(([k,[,,d]])=>[k,d]));
+const TEXT={replaced:`Replaced by ${INS}`,place:`${INS} takes its place.`,label:`Inscription ${INS}`,none:'',long:`Its record on Solana names inscription ${INS}.`};
+const dial={...Object.fromEntries(Object.entries(DIALS).map(([k,[,,d]])=>[k,d])),time:2.6};
+try{const kept=JSON.parse(localStorage.getItem('kiln-burn-dials')||'{}');
+  for(const k in DIALS)if(DIALS[k][1].some(([v])=>v===kept[k]))dial[k]=kept[k];
+  if(kept.time>=.5&&kept.time<=5)dial.time=+kept.time}catch{}
 const radios=(name,opts,on)=>opts.map(([v,t])=>`<label><input type="radio" name="${name}" id="${name}-${v.replace('.','_')}" value="${v}"${v===on?' checked':''}><span>${t}</span></label>`).join('');
-$('dials').innerHTML=Object.entries(DIALS).map(([k,[t,o,d]])=>`<fieldset><legend>${t}</legend><div class="row">${radios(k,o,d)}</div></fieldset>`).join('');
+const group=k=>`<fieldset><legend>${DIALS[k][0]}</legend><div class="row">${radios(k,DIALS[k][1],dial[k])}</div></fieldset>`;
+$('dials').innerHTML=group('from')+`<fieldset><legend id="tl">It burns away in</legend><div class="slide"><button class="act" id="less" aria-label="0.1 seconds shorter">−</button><input type="range" id="time" min="0.5" max="5" step="0.1" value="${dial.time}" aria-labelledby="tl"><button class="act" id="more" aria-label="0.1 seconds longer">+</button><output id="secs"></output></div></fieldset>`+['address','text','high','left','wait'].map(group).join('');
+function noteDials(){
+  $('secs').textContent=dial.time.toFixed(1)+' s';$('time').setAttribute('aria-valuetext',dial.time.toFixed(1)+' seconds');
+  const name=k=>DIALS[k][1].find(([v])=>v===dial[k])[1];
+  $('set').textContent=`Fire: ${name('from')}. Burns away in ${dial.time.toFixed(1)} s. Address: ${name('address')}. Text: ${name('text')} Flames: ${name('high')}. Left: ${name('left')}.`;
+  try{localStorage.setItem('kiln-burn-dials',JSON.stringify(dial))}catch{}
+}
+noteDials();
 
 const STATES={
   off:{level:0,label:'Burn this NFT',say:'Tick the box first.'},
@@ -139,7 +164,7 @@ const STATES={
   wallet:{level:.7,label:'Waiting for your wallet',say:'Approve the burn in your wallet.'},
   sent:{level:1,label:'Sent',say:'Sent. Waiting for Solana to confirm.'},
   slow:{level:.35,label:'Sent, no answer yet',say:"Sent, but Solana hasn't confirmed it. It may still go through."},
-  burned:{level:0,label:'Your NFT is burned.',say:'Its record on Solana names inscription 7a414bae…86c2e9i0.'},
+  burned:{level:0,label:'Your NFT is burned.',say:''},
   refused:{level:0,label:'Not burned',say:'You refused it in your wallet. Nothing was sent.'},
   failed:{level:0,label:'Not burned',say:'Solana rejected it. Your NFT was not burned.'},
 };
@@ -150,9 +175,27 @@ const g=surface(document.querySelector('#scene canvas'),W,H);
 const front=document.createElement('canvas'),fg=surface(front,W,PLATE);
 const fire=makeFire(COLS,ABOVE+4);
 let state='off',since=0,level=0,press=[20,1.5],oldLabel=STATES.sent.label,timers=[],smoke=[];
+const labelOf=s=>dial.address==='button'&&['wallet','sent','slow'].includes(s)?MINT:STATES[s].label;
+/** The address burns when the fire below it gets there: each letter flares, breaks up and drifts away. */
+function drawAddress(k){
+  if(dial.address==='none'||state==='off'||state==='ready')return;
+  const above=dial.address==='above',size=above?24:16,step=size*.6,x0=(W-MINT.length*step)/2,y0=above?TOP-58:TOP+30;
+  if(!above&&state!=='burned')return;
+  g.textAlign='left';g.textBaseline='alphabetic';
+  [...MINT].forEach((ch,i)=>{
+    const x=x0+i*step,col=clamp(Math.round((x+step/2)/CW),0,COLS-1);
+    const t=state==='burned'?k-eatenAt(col,above?0:1)*dial.time/(1+BAND)-(above?.12:.02):-1;
+    if(t<0){if(above){const heat=state==='burned'&&t>-.25;g.font=`700 ${size}px ${FONT}`;g.fillStyle=heat?HOT[6]:'#fff';g.fillText(ch,x,y0)}return}
+    const life=.75+hash(i,3)*.5,q=t/life;if(q>=1)return;
+    const flake=q<.12?ch:'@%#*+;:.'[Math.min(7,Math.floor(q*8))];
+    g.globalAlpha=1-q*q;g.font=`700 ${size*(1-q*.35)}px ${FONT}`;g.fillStyle=q<.6?HOT[clamp(6-Math.floor(q*7),1,6)]:'#8a7a74';
+    g.fillText(flake,x+Math.sin(t*5+i*2)*5*q+(hash(i,5)-.5)*18*q,y0-q*(34+hash(i,4)*22));g.globalAlpha=1;
+  });
+}
 const eatenAt=(x,y)=>{
   const f=dial.from;
-  const d=f==='top'?y/3:f==='ends'?Math.min(x,COLS-1-x)/20:Math.hypot(x-press[0],(y-press[1])*1.5)/Math.hypot(Math.max(press[0],COLS-1-press[0]),4);
+  const ends=Math.min(x,COLS-1-x)/20,near=Math.hypot(x-press[0],(y-press[1])*1.5)/Math.hypot(Math.max(press[0],COLS-1-press[0]),4);
+  const d=f==='ends'?ends:f==='press'?near:Math.min(ends,near)*1.9;
   return clamp(d)*.72+.28*noise(x*.4,y*.9+5)};
 const BAND=.22,progress=k=>k/ +dial.time*(1+BAND);
 const plain=(c,text,y,colour)=>{c.font=`700 16px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=colour;c.fillText(text,W/2,y+1)};
@@ -176,7 +219,7 @@ function drawButton(k){
   const st=STATES[state],p=state==='burned'?progress(k):-1;
   g.clearRect(0,0,W,H);
   const red=['ready','wallet','sent','slow'].includes(state);
-  if(red){g.fillStyle=FIRE;g.fillRect(0,TOP,W,PLATE);plain(g,st.label,TOP+24,'#000')}
+  if(red){g.fillStyle=FIRE;g.fillRect(0,TOP,W,PLATE);plain(g,labelOf(state),TOP+24,'#000')}
   else if(state!=='burned'){g.strokeStyle='#767676';g.strokeRect(.5,TOP+.5,W-1,PLATE-1);plain(g,st.label,TOP+24,'#c4c4c4')}
   else{
     plain(g,st.label,TOP+24,'#fff');
@@ -192,13 +235,17 @@ function drawButton(k){
     if(y>=ABOVE&&(p<0||p<eatenAt(x,y-ABOVE)))continue;
     const v=fire.at(x,y);if(v>.1)paint(x,y,v)}
   g.fillStyle='#767676';smoke.forEach(q=>{g.globalAlpha=1-q.t/34;g.fillText(q.c,q.x,q.y)});g.globalAlpha=1;
+  drawAddress(k);
   if(p>=0&&dial.left==='ash')for(let i=0;i<34;i++){
     const x=(i*1.21)%COLS,t=(k-eatenAt(Math.floor(x),3)* +dial.time)/.9;if(t<0)continue;
     const y=TOP+PLATE-6+Math.min(1,t)*(14+hash(i,1)*8);g.fillStyle=t<1?HOT[clamp(5-Math.floor(t*4),1,6)]:'#5a4a45';g.fillText('.,\':'[i%4],x*CW+Math.sin(t*4+i)*(t<1?3:0)*(1-Math.min(1,t)),y)}
-  if(p>=0&&dial.left==='kiln'){const a=clamp((k- +dial.time*.75)/.8);if(a>0){g.save();g.globalAlpha=a;g.translate((W-endKiln.w)/2,4);endKiln.paint(g);g.restore()}}
+  if(p>=0&&dial.left==='kiln'){const a=clamp((k-dial.time*(dial.address==='above'?1.05:.8))/.8);if(a>0){g.save();g.globalAlpha=a;g.translate((W-endKiln.w)/2,4);endKiln.paint(g);g.restore()}}
 }
+let endTimer=0;
 function show(s,k0=0){
-  if(s==='burned')oldLabel=STATES[['slow','sent','wallet'].includes(state)?state:'sent'].label;
+  if(s==='burned')oldLabel=labelOf(['slow','sent','wallet'].includes(state)?state:'sent');
+  clearTimeout(endTimer);$('end').classList.remove('on');
+  if(s==='burned')endTimer=setTimeout(()=>{$('say').textContent=TEXT[dial.text];$('end').classList.add('on')},still.matches?0:dial.time*1000);
   state=s;since=performance.now()-k0*1000;smoke=[];
   const asking=s==='off'||s==='ready';
   $('ask').style.visibility=asking?'':'hidden';$('tick').checked=s!=='off';
@@ -215,7 +262,20 @@ $('plate').onclick=e=>{
   halt();show('wallet');
   timers=[setTimeout(()=>show('sent'),2400),setTimeout(()=>show('burned'),2400+dial.wait*1000)]};
 $('jump').onclick=e=>{const b=e.target.closest('button');if(b){halt();show(b.dataset.to)}};
-$('dials').onchange=e=>{dial[e.target.name]=e.target.value;if(['from','time','left'].includes(e.target.name)){halt();if(state!=='sent')show('sent');timers=[setTimeout(()=>show('burned'),700)]}};
+const replay=()=>{halt();show('sent');timers=[setTimeout(()=>show('burned'),1200)]};
+const setTime=v=>{dial.time=Math.round(clamp(v,.5,5)*10)/10;$('time').value=dial.time;noteDials()};
+$('dials').onchange=e=>{
+  const k=e.target.name;if(e.target.id==='time'){replay();return}
+  dial[k]=e.target.value;noteDials();
+  if(k==='text'){if(state==='burned'&&$('end').classList.contains('on'))$('say').textContent=TEXT[dial.text];else{halt();show('burned')}}
+  else if(k==='high'){halt();show('sent')}else if(k!=='wait')replay()};
+$('time').oninput=e=>setTime(+e.target.value);
+$('less').onclick=()=>{setTime(dial.time-.1);replay()};
+$('more').onclick=()=>{setTime(dial.time+.1);replay()};
+$('replay').onclick=replay;
+$('another').onclick=e=>{e.preventDefault();halt();show('ready')};
+$('copy').onclick=async()=>{let t='Copied';try{await navigator.clipboard.writeText($('set').textContent)}catch{t='Select the line below'}
+  $('copy').textContent=t;setTimeout(()=>{$('copy').textContent='Copy these settings'},1800)};
 
 /* ---------- the small kiln ---------- */
 const COLD=[58,42,37],LIT=[205,70,32];
@@ -308,7 +368,7 @@ function tick(now){
   if(still.matches||now-last<45)return;
   last=now;clock++;
   const k=(now-since)/1000;
-  if(visible($('scene'))){stepButton(k);endKiln.step(state==='burned'&&k> +dial.time*.6?1:0);drawButton(k)}
+  if(visible($('scene'))){stepButton(k);endKiln.step(state==='burned'&&k>dial.time*.8?1:0);drawButton(k)}
   kilns.forEach(q=>{if(visible(q.c)){stepKiln(q);q.draw()}});
 }
 document.fonts.ready.then(()=>{show('ready');load();if(still.matches)settle();requestAnimationFrame(tick)});

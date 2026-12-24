@@ -50,9 +50,12 @@ effort. Commits on that branch are approved; ask before pushing.
 - **Done:** the server forgets "not burned on Bitcoin" after 30 seconds (ac5fe8c); only a burned answer is kept. The new test fails on the old code.
 - **Chosen on 2026-12-24:** "Stoke, then burn through" for the Burn button and "Small kiln" for loading. Round 2, with dials for the details:
   `docs/superpowers/specs/2026-12-24-burn-motion-round-2.html` (throwaway; round 1 is `2026-12-24-burn-motion-mockup.html`).
-- **Decide before Task 7:** the settings. Recommended: fire starts where you press, medium flames, 1.6 s, a kiln lights up at the end, and the
-  beehive with bricks at 72 px, shown after 0.4 s. Then update the spec and Tasks 7 to 10: the button stays on screen when Review turns into Burn,
-  the button burns only on `confirmed`, and it goes out with smoke when refused or failed.
+- **Settled by the operator on 2026-12-24:** medium flames, a kiln lights up at the end, "Your NFT is burned.", and the NFT's address burns away with
+  the button. The long sentence about the record on Solana goes.
+- **Decide before Task 7:** where the fire starts (from both ends, recommended, or where you press), the exact time (2.6 s so far; the mockup has a
+  0.1 s slider), and the short text under the headline (recommended: "Replaced by 7a414bae…86c2e9i0"). Then update the spec and Tasks 7 to 10: the
+  button stays on screen when Review turns into Burn, it burns only on `confirmed`, and it goes out with smoke when refused or failed. The loading
+  kiln is the beehive with bricks at 72 px, shown after 0.4 s.
 - **For the later screens:** import the parts, do not restyle them. `Button` has no `disabled`; pass `missing` with the sentence that says what to
   do. The headline and buttons sit side by side from 960 px, not 900, because they did not fit. The old pages keep their old look on this
   branch until Tasks 6 to 11 replace them. Add each new page to `PAGES` in `sweep-pages.js`.
