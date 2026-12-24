@@ -37,10 +37,15 @@ effort. Commits on that branch are approved; ask before pushing.
   wizard and on `/history`. Three packages are gone, and Google's hosts left the security policy. Jest: 557 of 557 passed. 6 deliberate
   breakages: tests caught all 6. `scripts/ui-audit/walk-wallet.js` and `walk-burn.js` passed in Chromium against the production build, with a
   stand-in wallet. `walk-print.js` got the same edit and was not run. Not tested: a real wallet, a real phone, Safari.
-- **Next:** Task 6, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: the burn page and Choose. Read the plan's Task 6 first, then
-  `src/components/wallet/WalletRow.tsx`.
-- **For Task 6:** on Android the library names its button "Mobile Wallet Adapter", which tells a user nothing. Recommended: show
-  "Wallet app on this phone" for that one name.
+- **Done:** Task 6 (76ec1c1): `/teleburn` is `BurnPage` with Choose, Review and Burn; Choose is new, the other two still show the old screens. Back
+  keeps both fields and stays on Burn while a burn has no answer. Forward never moves the page on. Jest: 595 of 595 passed. 10 deliberate
+  breakages: tests caught all 10. In Chromium against the production build, `sweep-pages.js`, `walk-burn.js`, `walk-print.js` and `walk-wallet.js`
+  passed, and so did a remembered burn with Back and reload. Not tested: a real wallet, a real phone, Safari.
+- **Next:** Task 7, Step 1 of `docs/superpowers/plans/2026-12-23-ui-redesign-plan.md`: Review. Answer the decision below first. Read the plan's Task 7,
+  then `src/components/burn/BurnPage.tsx` and `src/lib/review-gate.ts`.
+- **For Tasks 7 and 8:** each new screen brings its own `h1` with `tabIndex={-1}`; `BurnPage` moves focus to it. Then delete the `h1` that `BurnPage`
+  shows for the old screens. Page Back calls `history.back()`. Burn reports its state through `onView`, and nothing saves a pending burn
+  until Task 8 uses `sendBurn`.
 - **For Task 8:** `sendBurn` calls `onSent` only once the burn is on its way, so "Approve the burn in your wallet" stays up while it is being sent.
 - **Decide before Task 7:** the server keeps "not burned on Bitcoin" for ever once an inscription has 6 confirmations
   (`TTL_CONFIRMED_DEEP` in `src/lib/inscription-preflight/index.ts`). If it is burned later, Review shows no warning until that server process
