@@ -4,9 +4,9 @@
 
 ## Exact next task
 
-The Solana key has worked on kiln.hot since 2026-12-23. The operator finishes steps 2, 3 and 5 below. FTX NFTs are
-built and in PR 12 (`feat/ftx-nfts`). Next: merge it once `lint-gate` passes, which deploys to kiln.hot. After that no NFT
-type is waiting to be built; take the next real example of a refused type if one turns up.
+The Solana key has worked on kiln.hot since 2026-12-23. The key clean-up is done. The operator does step 5
+below: the first real burns. No NFT type is waiting to be built. Claude's next task is a real example of a refused type, if
+one turns up, or one of the "Decisions for the operator" once it is answered.
 
 | Work | Where |
 |---|---|
@@ -18,7 +18,7 @@ type is waiting to be built; take the next real example of a refused type if one
 | `/verify` needs the owner's approval for a V1 burn | on `main` since 2026-12-23 (PR 9, merge 3804ab5) |
 | Kiln reads version 1 transactions | on `main` since 2026-12-23 (PR 10, merge 6b93469) |
 | Token-2022 NFTs (Wen New Standard) | on `main` since 2026-12-23 (PR 11, merge ada675a) |
-| FTX NFTs, and a clear refusal for tokens with several copies | PR 12, branch `feat/ftx-nfts` |
+| FTX NFTs, and a clear refusal for tokens with several copies | on `main` since 2026-12-23 (PR 12, merge 8038652) |
 
 First file to read: `src/lib/local-burn/detect.ts`.
 
@@ -26,11 +26,13 @@ First file to read: `src/lib/local-burn/detect.ts`.
 
 Checked on kiln.hot on 2026-12-23 after the new key: `/verify` answers, and a pNFT, a Wen New Standard NFT and a V2
 compressed NFT simulate without error. An Orca position is refused. No Helius address or key is in the browser code.
-Still open: `.env.local` names `NEXT_PUBLIC_SOLANA_RPC`, the old keys must be revoked, and no real burn has been signed.
+Checked again after PR 12: an FTX NFT simulates and names FTX as able to reissue it, an Orca position and a token with many
+copies are refused, and `/verify` is right for two living NFTs and a burned one.
+After the key clean-up, `/verify` on kiln.hot and the key in `.env.local` both work. Still open: no real burn has been signed.
 
 1. Done on 2026-12-23: both branches merged and deployed.
-2. Create a new Helius key. In Vercel, set it as `SOLANA_RPC_URL`. Put the same value in `.env.local`.
-3. Delete `NEXT_PUBLIC_SOLANA_RPC` from Vercel and `.env.local`. **Revoke every older Helius key**,
+2. Done on 2026-12-23. Create a new Helius key. In Vercel, set it as `SOLANA_RPC_URL`. Put the same value in `.env.local`.
+3. Done on 2026-12-23, by the operator. Delete `NEXT_PUBLIC_SOLANA_RPC` from Vercel and `.env.local`. **Revoke every older Helius key**,
    not only the one in use today.
 4. Redeploy. Check that `/verify` answers for a known NFT.
 5. Burn one cheap NFT of each supported type: regular, pNFT, compressed (V1 and V2), inscribed,
@@ -206,7 +208,7 @@ Today it refuses the types below. Items 5 and 6 each need a spec before code, be
    - Token Metadata's `burnV1` also takes Token-2022, and any token account the owner holds [read in its source]. No real
      Metaplex NFT on Token-2022 turned up.
    - 0 of 600 SMB Gen2 and Mad Lads NFTs were wallet-held outside the usual account. No real example yet.
-6. **Semi-fungible tokens: decided, FTX NFTs built** (`feat/ftx-nfts`). Decided by the operator on 2026-12-23: tokens with several
+6. **Semi-fungible tokens: decided, FTX NFTs built** (PR 12). Decided by the operator on 2026-12-23: tokens with several
    copies stay refused; NFTs that FTX issued are allowed by issuer key, with a checkbox because FTX can mint them again. Never
    allow every one-copy token without an edition: old Orca and Raydium positions look the same.
 
