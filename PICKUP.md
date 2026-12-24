@@ -52,7 +52,8 @@ effort. Commits on that branch are approved; ask before pushing.
   `docs/superpowers/specs/2026-12-24-burn-motion-round-2.html` (throwaway; round 1 is `2026-12-24-burn-motion-mockup.html`).
 - **Settled by the operator on 2026-12-24:** the motion, now in the spec under "Motion" and in the plan as Task 6b: from both ends, 2.0 s, the
   address on the button, medium flames, a kiln at the end.
-- **Open:** the phrase before the inscription at the end. Recommended: "From the ashes:". It is needed in Task 8 only, so Task 6b can start.
+- **Settled on 2026-12-24:** the line under "Your NFT is burned." is "From the ashes: 7a414bae…86c2e9i0".
+- **Open, needed in Task 8 only:** the words on the end's two actions. Recommended: keep "See the proof", and "Burn another NFT" for "Burn another".
 - **For the later screens:** import the parts, do not restyle them. `Button` has no `disabled`; pass `missing` with the sentence that says what to
   do. The headline and buttons sit side by side from 960 px, not 900, because they did not fit. The old pages keep their old look on this
   branch until Tasks 6 to 11 replace them. Add each new page to `PAGES` in `sweep-pages.js`.

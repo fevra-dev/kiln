@@ -227,7 +227,7 @@ them after a definite answer. While they are there, `/teleburn` opens on this st
 **The end.** The small kiln burns above this, centred:
 
 > **Your NFT is burned.**
-> (phrase, being chosen) 7a41xxxx…xxxxxxi0
+> From the ashes: 7a41xxxx…xxxxxxi0
 >
 > [ See the proof ]   Burn another
 
@@ -247,7 +247,7 @@ Decided by the operator on 2026-12-24 with the mockup `2026-12-24-burn-motion-ro
 | wallet open | red, the NFT's address (`8…8`); a flare where it was pressed, then medium flames | Approve the burn in your wallet. |
 | sent | the same, full flames | Sent. Waiting for Solana to confirm. |
 | no answer yet | the same, low flames | as in the table above |
-| confirmed | burns away from both ends in 2.0 seconds, the address breaks into ash, and "Your NFT is burned." is uncovered; then the kiln lights up | the phrase and the inscription |
+| confirmed | burns away from both ends in 2.0 seconds, the address breaks into ash, and "Your NFT is burned." is uncovered; then the kiln lights up | From the ashes: `8…8` of the inscription |
 | not burned | the fire goes out with a little grey smoke; outline, "Not burned" | the reason |
 
 - **It burns only on `confirmed`.** Until then the button is whole, however long Solana takes. Motion never says more than Kiln knows.
